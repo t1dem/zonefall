@@ -40,7 +40,7 @@
   },
   {
    "name": "sendgrid.net",
-   "seeds": 302,
+   "seeds": 303,
    "status": "spf",
    "own_lookups": 0
   },
@@ -106,7 +106,7 @@
   },
   {
    "name": "stspg-customer.com",
-   "seeds": 96,
+   "seeds": 97,
    "status": "spf",
    "own_lookups": 0
   },
@@ -232,7 +232,7 @@
   },
   {
    "name": "amazon.com",
-   "seeds": 30,
+   "seeds": 31,
    "status": "spf",
    "own_lookups": 0
   },
@@ -597,10 +597,10 @@
    "own_lookups": 0
   },
   {
-   "name": "spf.dynect.net",
+   "name": "service-now.com",
    "seeds": 11,
    "status": "spf",
-   "own_lookups": 0
+   "own_lookups": 1
   }
  ]
 }

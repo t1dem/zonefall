@@ -58,7 +58,7 @@ Seeds whose SPF tree reaches the record, at any depth.
 | 4 | `mail.zendesk.com` | 493 |
 | 5 | `_spf.salesforce.com` | 373 |
 | 6 | `ab.sendgrid.net` | 311 |
-| 7 | `sendgrid.net` | 302 |
+| 7 | `sendgrid.net` | 303 |
 | 8 | `servers.mcsv.net` | 191 |
 | 9 | `spf.mandrillapp.com` | 187 |
 | 10 | `_spf1.mailgun.org` | 165 |
@@ -69,7 +69,7 @@ Seeds whose SPF tree reaches the record, at any depth.
 | 15 | `mailgun.org` | 140 |
 | 16 | `mktomail.com` | 124 |
 | 17 | `%{i}._ip.%{h}._ehlo.%{d}._spf.vali.email` (macro) | 105 |
-| 18 | `stspg-customer.com` | 96 |
+| 18 | `stspg-customer.com` | 97 |
 | 19 | `et._spf.pardot.com` | 83 |
 | 20 | `spf.mailjet.com` | 63 |
 
