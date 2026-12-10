@@ -40,10 +40,11 @@ TOOLS = [
         "name": "query",
         "description": "Run one named Zonefall query on the SPF include graph of the top 5000 sites. "
         + " ".join(f"{k}: {about(v)}" for k, v in QUERIES.items())
-        + " Pass `name` (a DNS name) to every query that takes one.",
+        + " Pass the parameters the query names: `name` (a DNS name), `seed` (a site), `depth` (hops).",
         "inputSchema": {
             "type": "object",
-            "properties": {"query": {"enum": list(QUERIES)}, "name": {"type": "string"}},
+            "properties": {"query": {"enum": list(QUERIES)}, "name": {"type": "string"},
+                           "seed": {"type": "string"}, "depth": {"type": "integer"}},
             "required": ["query"],
         },
     },
@@ -72,10 +73,10 @@ def rows(conn, query, **params):
     return [dict(r) for r in conn.execute(QUERIES[query], params)]
 
 
-def query(query, name=None):
+def query(query, **params):
     conn = relate.connect(STORE, read_only=True)
     try:
-        return rows(conn, query, **({"name": name} if "$name" in QUERIES[query] else {}))
+        return rows(conn, query, **{k: v for k, v in params.items() if f"${k}" in QUERIES[query]})
     finally:
         conn.close()
 
@@ -85,6 +86,8 @@ def over_10_paths(conn, seed):
 
 
 def whatif(change, record, site=None, position="last"):
+    if change not in ("plus_one", "add_include") or position not in ("first", "last"):
+        raise ValueError("change is plus_one or add_include; position is first or last")
     digest = lambda: hashlib.sha256(Path(STORE).read_bytes()).hexdigest()
     start = digest()
     conn = relate.connect(STORE)
@@ -116,31 +119,43 @@ def whatif(change, record, site=None, position="last"):
 
 def call(name, args):
     try:
-        result, error = (query if name == "query" else whatif)(**args), False
+        result, error = {"query": query, "whatif": whatif}[name](**args), False
     except Exception as e:  # report to the agent instead of dropping the connection
-        result, error = str(e), True
+        result, error = f"{type(e).__name__}: {e}", True
     return {"content": [{"type": "text", "text": json.dumps(result)}], "isError": error}
+
+
+def answer(msg):
+    """The JSON-RPC reply to one message, or None for a notification."""
+    if not isinstance(msg, dict):
+        return {"jsonrpc": "2.0", "id": None, "error": {"code": -32600, "message": "expected one request object"}}
+    method, id_, params = msg.get("method"), msg.get("id"), msg.get("params") or {}
+    if id_ is None:
+        return None
+    if method == "initialize":
+        result = {"protocolVersion": params.get("protocolVersion", "2025-06-18"), "capabilities": {"tools": {}},
+                  "serverInfo": {"name": "zonefall", "version": "1"}}
+    elif method == "tools/list":
+        result = {"tools": TOOLS}
+    elif method == "tools/call":
+        result = call(params.get("name"), params.get("arguments") or {})
+    elif method == "ping":
+        result = {}
+    else:
+        return {"jsonrpc": "2.0", "id": id_, "error": {"code": -32601, "message": f"no method {method}"}}
+    return {"jsonrpc": "2.0", "id": id_, "result": result}
 
 
 def main():
     for line in sys.stdin:
-        msg = json.loads(line)
-        method, id_ = msg.get("method"), msg.get("id")
-        if id_ is None:
-            continue  # a notification
-        if method == "initialize":
-            result = {"protocolVersion": msg["params"]["protocolVersion"], "capabilities": {"tools": {}},
-                      "serverInfo": {"name": "zonefall", "version": "1"}}
-        elif method == "tools/list":
-            result = {"tools": TOOLS}
-        elif method == "tools/call":
-            result = call(msg["params"]["name"], msg["params"].get("arguments", {}))
-        elif method == "ping":
-            result = {}
-        else:
-            print(json.dumps({"jsonrpc": "2.0", "id": id_, "error": {"code": -32601, "message": method}}), flush=True)
+        if not line.strip():
             continue
-        print(json.dumps({"jsonrpc": "2.0", "id": id_, "result": result}), flush=True)
+        try:
+            reply = answer(json.loads(line))
+        except json.JSONDecodeError:
+            reply = {"jsonrpc": "2.0", "id": None, "error": {"code": -32700, "message": "not JSON"}}
+        if reply:
+            print(json.dumps(reply), flush=True)
 
 
 if __name__ == "__main__":

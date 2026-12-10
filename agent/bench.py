@@ -98,7 +98,8 @@ def run(task, arm):
             args += ["--mcp-config", str(Path(tmp, "mcp.json")), "--allowedTools", tools + ",mcp__zonefall"]
         else:
             args += ["--allowedTools", tools]
-        env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1")
+        # Its own TMPDIR too: four agents run at once and each writes scratch scripts.
+        env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", TMPDIR=tmp)
         try:
             proc = subprocess.run(["claude", "-p", prompt, "--tools", tools, *args], cwd=work, env=env,
                                   capture_output=True, text=True, timeout=1800)

@@ -55,8 +55,8 @@ Expect `"count": 5` (oup.com, cdiscount.com, ladepeche.fr, webflow.com, preply.c
 ## Run the benchmark
 
 ```bash
-make -C agent bench                 # 28 tasks x 2 arms, then the table
-make -C agent task ID=b07 ARM=graph # one task, one arm (ARM=both for both)
+make -C agent bench                 # round 1: 28 tasks x 2 arms; round 2: 14 tickets x 3 arms; then the tables
+make -C agent task ID=b07 ARM=graph # one task, one arm (ARM=all for every arm of its round)
 make -C agent score                 # rescore the saved transcripts
 make -C agent truth                 # recompute expected answers from data/crawl.jsonl
 ```
