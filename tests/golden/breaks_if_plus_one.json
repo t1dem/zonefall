@@ -1,0 +1,212 @@
+{
+ "query": "breaks_if_plus_one",
+ "params": {
+  "name": "sendgrid.net"
+ },
+ "rows": [
+  {
+   "seed": "github.com",
+   "rank": 34,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "nic.ru",
+   "rank": 146,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "ebay.com",
+   "rank": 205,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "stackoverflow.com",
+   "rank": 573,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "verisign.com",
+   "rank": 664,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "usatoday.com",
+   "rank": 666,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "mckinsey.com",
+   "rank": 796,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "flurry.com",
+   "rank": 891,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "classlink.com",
+   "rank": 904,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "hbr.org",
+   "rank": 926,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "playrix.com",
+   "rank": 1022,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "plos.org",
+   "rank": 1138,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "namu.wiki",
+   "rank": 1248,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "fanfiction.net",
+   "rank": 1251,
+   "lookups": 10,
+   "after": 12
+  },
+  {
+   "seed": "emag.ro",
+   "rank": 1271,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "arca.live",
+   "rank": 1329,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "stackexchange.com",
+   "rank": 1412,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "ladepeche.fr",
+   "rank": 1590,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "truecaller.com",
+   "rank": 2222,
+   "lookups": 10,
+   "after": 12
+  },
+  {
+   "seed": "photobucket.com",
+   "rank": 2259,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "crunchyroll.com",
+   "rank": 2493,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "alchemer.com",
+   "rank": 2788,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "vercel.com",
+   "rank": 2798,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "mojohost.com",
+   "rank": 2873,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "ifood.com.br",
+   "rank": 3035,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "crunchbase.com",
+   "rank": 3045,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "caltech.edu",
+   "rank": 3127,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "traveloka.com",
+   "rank": 3287,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "archdaily.com",
+   "rank": 4054,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "schoology.com",
+   "rank": 4498,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "apartments.com",
+   "rank": 4526,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "preply.com",
+   "rank": 4606,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "ebay.com.au",
+   "rank": 4803,
+   "lookups": 10,
+   "after": 11
+  },
+  {
+   "seed": "krone.at",
+   "rank": 4832,
+   "lookups": 10,
+   "after": 11
+  }
+ ]
+}

@@ -1,0 +1,13 @@
+{
+ "query": "lookups",
+ "params": {
+  "name": "github.com"
+ },
+ "rows": [
+  {
+   "name": "github.com",
+   "lookups": 10,
+   "verdict": "EDGE"
+  }
+ ]
+}

@@ -1,0 +1,1576 @@
+{
+ "query": "on_edge",
+ "params": {},
+ "rows": [
+  {
+   "seed": "github.com",
+   "rank": 34,
+   "lookups": 10
+  },
+  {
+   "seed": "intuit.com",
+   "rank": 95,
+   "lookups": 10
+  },
+  {
+   "seed": "webex.com",
+   "rank": 124,
+   "lookups": 9
+  },
+  {
+   "seed": "nic.ru",
+   "rank": 146,
+   "lookups": 10
+  },
+  {
+   "seed": "mybluehost.me",
+   "rank": 160,
+   "lookups": 10
+  },
+  {
+   "seed": "forter.com",
+   "rank": 168,
+   "lookups": 9
+  },
+  {
+   "seed": "paypal.com",
+   "rank": 174,
+   "lookups": 9
+  },
+  {
+   "seed": "ebay.com",
+   "rank": 205,
+   "lookups": 10
+  },
+  {
+   "seed": "oracle.com",
+   "rank": 227,
+   "lookups": 10
+  },
+  {
+   "seed": "forbes.com",
+   "rank": 229,
+   "lookups": 9
+  },
+  {
+   "seed": "mit.edu",
+   "rank": 235,
+   "lookups": 10
+  },
+  {
+   "seed": "canva.com",
+   "rank": 260,
+   "lookups": 9
+  },
+  {
+   "seed": "datadoghq.com",
+   "rank": 280,
+   "lookups": 9
+  },
+  {
+   "seed": "avast.com",
+   "rank": 302,
+   "lookups": 10
+  },
+  {
+   "seed": "appsflyer.com",
+   "rank": 328,
+   "lookups": 10
+  },
+  {
+   "seed": "espn.com",
+   "rank": 336,
+   "lookups": 10
+  },
+  {
+   "seed": "rubiconproject.com",
+   "rank": 337,
+   "lookups": 9
+  },
+  {
+   "seed": "cdc.gov",
+   "rank": 351,
+   "lookups": 10
+  },
+  {
+   "seed": "nasa.gov",
+   "rank": 385,
+   "lookups": 9
+  },
+  {
+   "seed": "steamcommunity.com",
+   "rank": 432,
+   "lookups": 10
+  },
+  {
+   "seed": "indeed.com",
+   "rank": 453,
+   "lookups": 10
+  },
+  {
+   "seed": "braze.com",
+   "rank": 461,
+   "lookups": 9
+  },
+  {
+   "seed": "oraclecloud.com",
+   "rank": 495,
+   "lookups": 10
+  },
+  {
+   "seed": "scribd.com",
+   "rank": 497,
+   "lookups": 9
+  },
+  {
+   "seed": "quora.com",
+   "rank": 508,
+   "lookups": 9
+  },
+  {
+   "seed": "npr.org",
+   "rank": 510,
+   "lookups": 9
+  },
+  {
+   "seed": "conviva.com",
+   "rank": 514,
+   "lookups": 9
+  },
+  {
+   "seed": "eset.com",
+   "rank": 556,
+   "lookups": 10
+  },
+  {
+   "seed": "oup.com",
+   "rank": 562,
+   "lookups": 10
+  },
+  {
+   "seed": "timeweb.ru",
+   "rank": 572,
+   "lookups": 10
+  },
+  {
+   "seed": "stackoverflow.com",
+   "rank": 573,
+   "lookups": 10
+  },
+  {
+   "seed": "adsrvr.org",
+   "rank": 588,
+   "lookups": 10
+  },
+  {
+   "seed": "fandom.com",
+   "rank": 594,
+   "lookups": 9
+  },
+  {
+   "seed": "ft.com",
+   "rank": 597,
+   "lookups": 9
+  },
+  {
+   "seed": "mdpi.com",
+   "rank": 608,
+   "lookups": 9
+  },
+  {
+   "seed": "hotjar.com",
+   "rank": 621,
+   "lookups": 10
+  },
+  {
+   "seed": "bitrix24.ru",
+   "rank": 633,
+   "lookups": 9
+  },
+  {
+   "seed": "verisign.com",
+   "rank": 664,
+   "lookups": 10
+  },
+  {
+   "seed": "usatoday.com",
+   "rank": 666,
+   "lookups": 10
+  },
+  {
+   "seed": "tencent.com",
+   "rank": 675,
+   "lookups": 10
+  },
+  {
+   "seed": "cambridge.org",
+   "rank": 688,
+   "lookups": 9
+  },
+  {
+   "seed": "redhat.com",
+   "rank": 699,
+   "lookups": 9
+  },
+  {
+   "seed": "itch.io",
+   "rank": 700,
+   "lookups": 9
+  },
+  {
+   "seed": "anydesk.com",
+   "rank": 738,
+   "lookups": 9
+  },
+  {
+   "seed": "newrelic.com",
+   "rank": 740,
+   "lookups": 10
+  },
+  {
+   "seed": "agora.io",
+   "rank": 752,
+   "lookups": 10
+  },
+  {
+   "seed": "sedo.com",
+   "rank": 758,
+   "lookups": 9
+  },
+  {
+   "seed": "globalsign.com",
+   "rank": 763,
+   "lookups": 10
+  },
+  {
+   "seed": "lenovo.com",
+   "rank": 767,
+   "lookups": 10
+  },
+  {
+   "seed": "criteo.net",
+   "rank": 792,
+   "lookups": 9
+  },
+  {
+   "seed": "2gis.com",
+   "rank": 794,
+   "lookups": 9
+  },
+  {
+   "seed": "steamstatic.com",
+   "rank": 795,
+   "lookups": 10
+  },
+  {
+   "seed": "mckinsey.com",
+   "rank": 796,
+   "lookups": 10
+  },
+  {
+   "seed": "kargo.com",
+   "rank": 827,
+   "lookups": 9
+  },
+  {
+   "seed": "ebay.de",
+   "rank": 873,
+   "lookups": 10
+  },
+  {
+   "seed": "flurry.com",
+   "rank": 891,
+   "lookups": 10
+  },
+  {
+   "seed": "classlink.com",
+   "rank": 904,
+   "lookups": 10
+  },
+  {
+   "seed": "flashtalking.com",
+   "rank": 916,
+   "lookups": 9
+  },
+  {
+   "seed": "hbr.org",
+   "rank": 926,
+   "lookups": 10
+  },
+  {
+   "seed": "coupang.com",
+   "rank": 928,
+   "lookups": 10
+  },
+  {
+   "seed": "patreon.com",
+   "rank": 933,
+   "lookups": 9
+  },
+  {
+   "seed": "posthog.com",
+   "rank": 955,
+   "lookups": 10
+  },
+  {
+   "seed": "porkbun.com",
+   "rank": 988,
+   "lookups": 10
+  },
+  {
+   "seed": "ancestry.com",
+   "rank": 996,
+   "lookups": 10
+  },
+  {
+   "seed": "trendyol.com",
+   "rank": 1001,
+   "lookups": 10
+  },
+  {
+   "seed": "xing.com",
+   "rank": 1011,
+   "lookups": 9
+  },
+  {
+   "seed": "playrix.com",
+   "rank": 1022,
+   "lookups": 10
+  },
+  {
+   "seed": "datadome.co",
+   "rank": 1043,
+   "lookups": 10
+  },
+  {
+   "seed": "adblockplus.org",
+   "rank": 1084,
+   "lookups": 9
+  },
+  {
+   "seed": "gofundme.com",
+   "rank": 1093,
+   "lookups": 9
+  },
+  {
+   "seed": "ameba.jp",
+   "rank": 1096,
+   "lookups": 9
+  },
+  {
+   "seed": "tabelog.com",
+   "rank": 1099,
+   "lookups": 9
+  },
+  {
+   "seed": "fortune.com",
+   "rank": 1100,
+   "lookups": 10
+  },
+  {
+   "seed": "battle.net",
+   "rank": 1113,
+   "lookups": 9
+  },
+  {
+   "seed": "xerox.com",
+   "rank": 1117,
+   "lookups": 9
+  },
+  {
+   "seed": "plos.org",
+   "rank": 1138,
+   "lookups": 10
+  },
+  {
+   "seed": "mercadolibre.com.mx",
+   "rank": 1142,
+   "lookups": 9
+  },
+  {
+   "seed": "typeform.com",
+   "rank": 1150,
+   "lookups": 9
+  },
+  {
+   "seed": "idnes.cz",
+   "rank": 1169,
+   "lookups": 10
+  },
+  {
+   "seed": "ultradns.com",
+   "rank": 1173,
+   "lookups": 10
+  },
+  {
+   "seed": "gismeteo.ru",
+   "rank": 1210,
+   "lookups": 9
+  },
+  {
+   "seed": "giphy.com",
+   "rank": 1223,
+   "lookups": 9
+  },
+  {
+   "seed": "ubi.com",
+   "rank": 1235,
+   "lookups": 9
+  },
+  {
+   "seed": "idealista.com",
+   "rank": 1236,
+   "lookups": 9
+  },
+  {
+   "seed": "namu.wiki",
+   "rank": 1248,
+   "lookups": 10
+  },
+  {
+   "seed": "fanfiction.net",
+   "rank": 1251,
+   "lookups": 10
+  },
+  {
+   "seed": "he.net",
+   "rank": 1253,
+   "lookups": 10
+  },
+  {
+   "seed": "ebay.it",
+   "rank": 1267,
+   "lookups": 9
+  },
+  {
+   "seed": "emag.ro",
+   "rank": 1271,
+   "lookups": 10
+  },
+  {
+   "seed": "livescore.com",
+   "rank": 1282,
+   "lookups": 10
+  },
+  {
+   "seed": "cdiscount.com",
+   "rank": 1300,
+   "lookups": 10
+  },
+  {
+   "seed": "suumo.jp",
+   "rank": 1312,
+   "lookups": 9
+  },
+  {
+   "seed": "singular.net",
+   "rank": 1320,
+   "lookups": 10
+  },
+  {
+   "seed": "businesswire.com",
+   "rank": 1327,
+   "lookups": 9
+  },
+  {
+   "seed": "arca.live",
+   "rank": 1329,
+   "lookups": 10
+  },
+  {
+   "seed": "bmj.com",
+   "rank": 1332,
+   "lookups": 9
+  },
+  {
+   "seed": "tabor.ru",
+   "rank": 1336,
+   "lookups": 9
+  },
+  {
+   "seed": "dw.com",
+   "rank": 1337,
+   "lookups": 10
+  },
+  {
+   "seed": "larazon.es",
+   "rank": 1338,
+   "lookups": 9
+  },
+  {
+   "seed": "funpay.com",
+   "rank": 1341,
+   "lookups": 10
+  },
+  {
+   "seed": "justdial.com",
+   "rank": 1375,
+   "lookups": 9
+  },
+  {
+   "seed": "adroll.com",
+   "rank": 1382,
+   "lookups": 10
+  },
+  {
+   "seed": "stackexchange.com",
+   "rank": 1412,
+   "lookups": 10
+  },
+  {
+   "seed": "hollywoodbets.net",
+   "rank": 1426,
+   "lookups": 10
+  },
+  {
+   "seed": "sectigo.com",
+   "rank": 1448,
+   "lookups": 10
+  },
+  {
+   "seed": "leroymerlin.es",
+   "rank": 1480,
+   "lookups": 9
+  },
+  {
+   "seed": "smartthings.com",
+   "rank": 1506,
+   "lookups": 9
+  },
+  {
+   "seed": "rakuten-sec.co.jp",
+   "rank": 1559,
+   "lookups": 10
+  },
+  {
+   "seed": "ladepeche.fr",
+   "rank": 1590,
+   "lookups": 10
+  },
+  {
+   "seed": "ecnavi.jp",
+   "rank": 1709,
+   "lookups": 10
+  },
+  {
+   "seed": "salonboard.com",
+   "rank": 1713,
+   "lookups": 10
+  },
+  {
+   "seed": "bpcl.in",
+   "rank": 1767,
+   "lookups": 10
+  },
+  {
+   "seed": "bitdefender.com",
+   "rank": 1792,
+   "lookups": 9
+  },
+  {
+   "seed": "iscorp.com",
+   "rank": 1794,
+   "lookups": 9
+  },
+  {
+   "seed": "akamai.com",
+   "rank": 1817,
+   "lookups": 10
+  },
+  {
+   "seed": "kochava.com",
+   "rank": 1824,
+   "lookups": 9
+  },
+  {
+   "seed": "pewresearch.org",
+   "rank": 1841,
+   "lookups": 10
+  },
+  {
+   "seed": "synology.com",
+   "rank": 1849,
+   "lookups": 10
+  },
+  {
+   "seed": "sec.gov",
+   "rank": 1852,
+   "lookups": 10
+  },
+  {
+   "seed": "one.com",
+   "rank": 1854,
+   "lookups": 9
+  },
+  {
+   "seed": "liftoff.io",
+   "rank": 1858,
+   "lookups": 9
+  },
+  {
+   "seed": "ticketmaster.com",
+   "rank": 1863,
+   "lookups": 9
+  },
+  {
+   "seed": "buzzfeed.com",
+   "rank": 1868,
+   "lookups": 10
+  },
+  {
+   "seed": "usgs.gov",
+   "rank": 1873,
+   "lookups": 10
+  },
+  {
+   "seed": "home.pl",
+   "rank": 1975,
+   "lookups": 9
+  },
+  {
+   "seed": "fox.com",
+   "rank": 1979,
+   "lookups": 9
+  },
+  {
+   "seed": "hover.com",
+   "rank": 2037,
+   "lookups": 9
+  },
+  {
+   "seed": "dhl.com",
+   "rank": 2043,
+   "lookups": 10
+  },
+  {
+   "seed": "ninjarmm.com",
+   "rank": 2049,
+   "lookups": 10
+  },
+  {
+   "seed": "sony.com",
+   "rank": 2083,
+   "lookups": 9
+  },
+  {
+   "seed": "toasttab.com",
+   "rank": 2091,
+   "lookups": 9
+  },
+  {
+   "seed": "thousandeyes.com",
+   "rank": 2109,
+   "lookups": 9
+  },
+  {
+   "seed": "ubnt.com",
+   "rank": 2115,
+   "lookups": 9
+  },
+  {
+   "seed": "globenewswire.com",
+   "rank": 2135,
+   "lookups": 9
+  },
+  {
+   "seed": "semrush.com",
+   "rank": 2153,
+   "lookups": 9
+  },
+  {
+   "seed": "truecaller.com",
+   "rank": 2222,
+   "lookups": 10
+  },
+  {
+   "seed": "ycombinator.com",
+   "rank": 2234,
+   "lookups": 9
+  },
+  {
+   "seed": "matterport.com",
+   "rank": 2239,
+   "lookups": 9
+  },
+  {
+   "seed": "brightspace.com",
+   "rank": 2250,
+   "lookups": 9
+  },
+  {
+   "seed": "photobucket.com",
+   "rank": 2259,
+   "lookups": 10
+  },
+  {
+   "seed": "asana.com",
+   "rank": 2261,
+   "lookups": 10
+  },
+  {
+   "seed": "nielsen.com",
+   "rank": 2263,
+   "lookups": 9
+  },
+  {
+   "seed": "innovid.com",
+   "rank": 2275,
+   "lookups": 9
+  },
+  {
+   "seed": "sharethis.com",
+   "rank": 2340,
+   "lookups": 9
+  },
+  {
+   "seed": "lefigaro.fr",
+   "rank": 2365,
+   "lookups": 10
+  },
+  {
+   "seed": "nubank.com.br",
+   "rank": 2415,
+   "lookups": 9
+  },
+  {
+   "seed": "sweb.ru",
+   "rank": 2436,
+   "lookups": 9
+  },
+  {
+   "seed": "chartboost.com",
+   "rank": 2437,
+   "lookups": 9
+  },
+  {
+   "seed": "oculus.com",
+   "rank": 2439,
+   "lookups": 9
+  },
+  {
+   "seed": "garena.com",
+   "rank": 2447,
+   "lookups": 9
+  },
+  {
+   "seed": "gameanalytics.com",
+   "rank": 2463,
+   "lookups": 10
+  },
+  {
+   "seed": "expedia.com",
+   "rank": 2478,
+   "lookups": 9
+  },
+  {
+   "seed": "umd.edu",
+   "rank": 2479,
+   "lookups": 9
+  },
+  {
+   "seed": "iheart.com",
+   "rank": 2480,
+   "lookups": 9
+  },
+  {
+   "seed": "arizona.edu",
+   "rank": 2484,
+   "lookups": 9
+  },
+  {
+   "seed": "zeit.de",
+   "rank": 2490,
+   "lookups": 9
+  },
+  {
+   "seed": "crunchyroll.com",
+   "rank": 2493,
+   "lookups": 10
+  },
+  {
+   "seed": "istockphoto.com",
+   "rank": 2520,
+   "lookups": 10
+  },
+  {
+   "seed": "wurl.com",
+   "rank": 2547,
+   "lookups": 9
+  },
+  {
+   "seed": "tenable.com",
+   "rank": 2563,
+   "lookups": 9
+  },
+  {
+   "seed": "ucl.ac.uk",
+   "rank": 2604,
+   "lookups": 10
+  },
+  {
+   "seed": "wipo.int",
+   "rank": 2609,
+   "lookups": 10
+  },
+  {
+   "seed": "steamcontent.com",
+   "rank": 2626,
+   "lookups": 10
+  },
+  {
+   "seed": "infomaniak.com",
+   "rank": 2638,
+   "lookups": 10
+  },
+  {
+   "seed": "wayfair.com",
+   "rank": 2640,
+   "lookups": 9
+  },
+  {
+   "seed": "kandji.io",
+   "rank": 2647,
+   "lookups": 10
+  },
+  {
+   "seed": "malwarebytes.com",
+   "rank": 2693,
+   "lookups": 9
+  },
+  {
+   "seed": "webflow.com",
+   "rank": 2697,
+   "lookups": 10
+  },
+  {
+   "seed": "iea.org",
+   "rank": 2702,
+   "lookups": 9
+  },
+  {
+   "seed": "ilo.org",
+   "rank": 2722,
+   "lookups": 9
+  },
+  {
+   "seed": "2gis.ru",
+   "rank": 2736,
+   "lookups": 9
+  },
+  {
+   "seed": "northwestern.edu",
+   "rank": 2748,
+   "lookups": 9
+  },
+  {
+   "seed": "itv.com",
+   "rank": 2751,
+   "lookups": 9
+  },
+  {
+   "seed": "sportradar.com",
+   "rank": 2760,
+   "lookups": 10
+  },
+  {
+   "seed": "alchemer.com",
+   "rank": 2788,
+   "lookups": 10
+  },
+  {
+   "seed": "vercel.com",
+   "rank": 2798,
+   "lookups": 10
+  },
+  {
+   "seed": "treasury.gov",
+   "rank": 2799,
+   "lookups": 10
+  },
+  {
+   "seed": "paddypower.com",
+   "rank": 2806,
+   "lookups": 10
+  },
+  {
+   "seed": "tamu.edu",
+   "rank": 2830,
+   "lookups": 9
+  },
+  {
+   "seed": "prezi.com",
+   "rank": 2837,
+   "lookups": 9
+  },
+  {
+   "seed": "tidal.com",
+   "rank": 2845,
+   "lookups": 9
+  },
+  {
+   "seed": "mojohost.com",
+   "rank": 2873,
+   "lookups": 10
+  },
+  {
+   "seed": "edna.ru",
+   "rank": 2879,
+   "lookups": 10
+  },
+  {
+   "seed": "tsinghua.edu.cn",
+   "rank": 2881,
+   "lookups": 9
+  },
+  {
+   "seed": "dot.gov",
+   "rank": 2887,
+   "lookups": 9
+  },
+  {
+   "seed": "zapier.com",
+   "rank": 2895,
+   "lookups": 9
+  },
+  {
+   "seed": "hybrid.ai",
+   "rank": 2908,
+   "lookups": 10
+  },
+  {
+   "seed": "venturebeat.com",
+   "rank": 2928,
+   "lookups": 9
+  },
+  {
+   "seed": "blismedia.com",
+   "rank": 2945,
+   "lookups": 9
+  },
+  {
+   "seed": "justia.com",
+   "rank": 2965,
+   "lookups": 10
+  },
+  {
+   "seed": "rsc.org",
+   "rank": 2991,
+   "lookups": 10
+  },
+  {
+   "seed": "kinopoisk.ru",
+   "rank": 3015,
+   "lookups": 9
+  },
+  {
+   "seed": "ubisoft.com",
+   "rank": 3023,
+   "lookups": 9
+  },
+  {
+   "seed": "ifood.com.br",
+   "rank": 3035,
+   "lookups": 10
+  },
+  {
+   "seed": "crunchbase.com",
+   "rank": 3045,
+   "lookups": 10
+  },
+  {
+   "seed": "pandasecurity.com",
+   "rank": 3077,
+   "lookups": 10
+  },
+  {
+   "seed": "nfl.com",
+   "rank": 3099,
+   "lookups": 9
+  },
+  {
+   "seed": "caltech.edu",
+   "rank": 3127,
+   "lookups": 10
+  },
+  {
+   "seed": "brightcove.com",
+   "rank": 3133,
+   "lookups": 9
+  },
+  {
+   "seed": "revcontent.com",
+   "rank": 3149,
+   "lookups": 10
+  },
+  {
+   "seed": "fool.com",
+   "rank": 3158,
+   "lookups": 10
+  },
+  {
+   "seed": "jampp.com",
+   "rank": 3167,
+   "lookups": 9
+  },
+  {
+   "seed": "videolan.org",
+   "rank": 3175,
+   "lookups": 9
+  },
+  {
+   "seed": "unimelb.edu.au",
+   "rank": 3207,
+   "lookups": 9
+  },
+  {
+   "seed": "e-recht24.de",
+   "rank": 3230,
+   "lookups": 9
+  },
+  {
+   "seed": "aa.com",
+   "rank": 3258,
+   "lookups": 9
+  },
+  {
+   "seed": "immobilienscout24.de",
+   "rank": 3259,
+   "lookups": 10
+  },
+  {
+   "seed": "tagesspiegel.de",
+   "rank": 3275,
+   "lookups": 9
+  },
+  {
+   "seed": "joomla.org",
+   "rank": 3280,
+   "lookups": 9
+  },
+  {
+   "seed": "isc.org",
+   "rank": 3285,
+   "lookups": 9
+  },
+  {
+   "seed": "traveloka.com",
+   "rank": 3287,
+   "lookups": 10
+  },
+  {
+   "seed": "wdr.de",
+   "rank": 3295,
+   "lookups": 9
+  },
+  {
+   "seed": "spglobal.com",
+   "rank": 3304,
+   "lookups": 9
+  },
+  {
+   "seed": "orf.at",
+   "rank": 3321,
+   "lookups": 9
+  },
+  {
+   "seed": "brookings.edu",
+   "rank": 3368,
+   "lookups": 9
+  },
+  {
+   "seed": "tcgplayer.com",
+   "rank": 3380,
+   "lookups": 9
+  },
+  {
+   "seed": "spacex.com",
+   "rank": 3382,
+   "lookups": 10
+  },
+  {
+   "seed": "jio.com",
+   "rank": 3433,
+   "lookups": 9
+  },
+  {
+   "seed": "unl.edu",
+   "rank": 3444,
+   "lookups": 9
+  },
+  {
+   "seed": "register.it",
+   "rank": 3481,
+   "lookups": 10
+  },
+  {
+   "seed": "razer.com",
+   "rank": 3483,
+   "lookups": 9
+  },
+  {
+   "seed": "bitnami.com",
+   "rank": 3507,
+   "lookups": 9
+  },
+  {
+   "seed": "loveholidays.com",
+   "rank": 3562,
+   "lookups": 9
+  },
+  {
+   "seed": "aruba.it",
+   "rank": 3576,
+   "lookups": 9
+  },
+  {
+   "seed": "hotels.com",
+   "rank": 3585,
+   "lookups": 9
+  },
+  {
+   "seed": "ebsco.com",
+   "rank": 3621,
+   "lookups": 10
+  },
+  {
+   "seed": "houzz.com",
+   "rank": 3628,
+   "lookups": 10
+  },
+  {
+   "seed": "activision.com",
+   "rank": 3634,
+   "lookups": 10
+  },
+  {
+   "seed": "gap.com",
+   "rank": 3642,
+   "lookups": 9
+  },
+  {
+   "seed": "blackboard.com",
+   "rank": 3648,
+   "lookups": 10
+  },
+  {
+   "seed": "mimecast.com",
+   "rank": 3651,
+   "lookups": 9
+  },
+  {
+   "seed": "honeywell.com",
+   "rank": 3685,
+   "lookups": 9
+  },
+  {
+   "seed": "dazn.com",
+   "rank": 3715,
+   "lookups": 9
+  },
+  {
+   "seed": "hbs.edu",
+   "rank": 3742,
+   "lookups": 9
+  },
+  {
+   "seed": "stern.de",
+   "rank": 3750,
+   "lookups": 10
+  },
+  {
+   "seed": "magazineluiza.com.br",
+   "rank": 3753,
+   "lookups": 9
+  },
+  {
+   "seed": "itau.com.br",
+   "rank": 3764,
+   "lookups": 10
+  },
+  {
+   "seed": "boston.com",
+   "rank": 3826,
+   "lookups": 9
+  },
+  {
+   "seed": "smi2.ru",
+   "rank": 3838,
+   "lookups": 9
+  },
+  {
+   "seed": "bitly.com",
+   "rank": 3889,
+   "lookups": 9
+  },
+  {
+   "seed": "connectad.io",
+   "rank": 3891,
+   "lookups": 10
+  },
+  {
+   "seed": "kaltura.com",
+   "rank": 3892,
+   "lookups": 9
+  },
+  {
+   "seed": "vkusvill.ru",
+   "rank": 3901,
+   "lookups": 10
+  },
+  {
+   "seed": "hudl.com",
+   "rank": 3924,
+   "lookups": 9
+  },
+  {
+   "seed": "chewy.com",
+   "rank": 3933,
+   "lookups": 9
+  },
+  {
+   "seed": "hotstar.com",
+   "rank": 3943,
+   "lookups": 9
+  },
+  {
+   "seed": "jagex.com",
+   "rank": 3961,
+   "lookups": 10
+  },
+  {
+   "seed": "thescore.com",
+   "rank": 4004,
+   "lookups": 9
+  },
+  {
+   "seed": "thestar.com",
+   "rank": 4025,
+   "lookups": 10
+  },
+  {
+   "seed": "kobo.com",
+   "rank": 4033,
+   "lookups": 9
+  },
+  {
+   "seed": "apnic.net",
+   "rank": 4036,
+   "lookups": 9
+  },
+  {
+   "seed": "sports.ru",
+   "rank": 4049,
+   "lookups": 10
+  },
+  {
+   "seed": "archdaily.com",
+   "rank": 4054,
+   "lookups": 10
+  },
+  {
+   "seed": "dmca.com",
+   "rank": 4062,
+   "lookups": 9
+  },
+  {
+   "seed": "wargaming.net",
+   "rank": 4077,
+   "lookups": 9
+  },
+  {
+   "seed": "buzzoola.com",
+   "rank": 4079,
+   "lookups": 9
+  },
+  {
+   "seed": "redislabs.com",
+   "rank": 4101,
+   "lookups": 9
+  },
+  {
+   "seed": "dynadot.com",
+   "rank": 4111,
+   "lookups": 9
+  },
+  {
+   "seed": "ezoic.net",
+   "rank": 4137,
+   "lookups": 9
+  },
+  {
+   "seed": "20minutos.es",
+   "rank": 4149,
+   "lookups": 9
+  },
+  {
+   "seed": "elcorteingles.es",
+   "rank": 4154,
+   "lookups": 9
+  },
+  {
+   "seed": "tds.net",
+   "rank": 4159,
+   "lookups": 9
+  },
+  {
+   "seed": "steamconnecttest.com",
+   "rank": 4167,
+   "lookups": 10
+  },
+  {
+   "seed": "appboy.com",
+   "rank": 4168,
+   "lookups": 10
+  },
+  {
+   "seed": "tilda.ws",
+   "rank": 4199,
+   "lookups": 9
+  },
+  {
+   "seed": "brother.com",
+   "rank": 4219,
+   "lookups": 9
+  },
+  {
+   "seed": "opensea.io",
+   "rank": 4237,
+   "lookups": 9
+  },
+  {
+   "seed": "barracuda.com",
+   "rank": 4266,
+   "lookups": 10
+  },
+  {
+   "seed": "gmarket.co.kr",
+   "rank": 4278,
+   "lookups": 9
+  },
+  {
+   "seed": "mynavi.jp",
+   "rank": 4288,
+   "lookups": 9
+  },
+  {
+   "seed": "gwu.edu",
+   "rank": 4293,
+   "lookups": 10
+  },
+  {
+   "seed": "britishcouncil.org",
+   "rank": 4325,
+   "lookups": 9
+  },
+  {
+   "seed": "qunar.com",
+   "rank": 4327,
+   "lookups": 10
+  },
+  {
+   "seed": "catonetworks.com",
+   "rank": 4328,
+   "lookups": 10
+  },
+  {
+   "seed": "cpi.ad.jp",
+   "rank": 4352,
+   "lookups": 10
+  },
+  {
+   "seed": "phpbb.com",
+   "rank": 4368,
+   "lookups": 9
+  },
+  {
+   "seed": "belkin.com",
+   "rank": 4391,
+   "lookups": 10
+  },
+  {
+   "seed": "kia.com",
+   "rank": 4394,
+   "lookups": 10
+  },
+  {
+   "seed": "niceincontact.com",
+   "rank": 4452,
+   "lookups": 10
+  },
+  {
+   "seed": "lilly.com",
+   "rank": 4487,
+   "lookups": 9
+  },
+  {
+   "seed": "schoology.com",
+   "rank": 4498,
+   "lookups": 10
+  },
+  {
+   "seed": "justwatch.com",
+   "rank": 4503,
+   "lookups": 9
+  },
+  {
+   "seed": "qualys.com",
+   "rank": 4506,
+   "lookups": 10
+  },
+  {
+   "seed": "voskhod.ru",
+   "rank": 4524,
+   "lookups": 10
+  },
+  {
+   "seed": "apartments.com",
+   "rank": 4526,
+   "lookups": 10
+  },
+  {
+   "seed": "johnlewis.com",
+   "rank": 4537,
+   "lookups": 9
+  },
+  {
+   "seed": "vrt.be",
+   "rank": 4555,
+   "lookups": 10
+  },
+  {
+   "seed": "preply.com",
+   "rank": 4606,
+   "lookups": 10
+  },
+  {
+   "seed": "domain.com",
+   "rank": 4647,
+   "lookups": 10
+  },
+  {
+   "seed": "infura.io",
+   "rank": 4650,
+   "lookups": 9
+  },
+  {
+   "seed": "thetrainline.com",
+   "rank": 4668,
+   "lookups": 9
+  },
+  {
+   "seed": "pearson.com",
+   "rank": 4672,
+   "lookups": 9
+  },
+  {
+   "seed": "dr.dk",
+   "rank": 4675,
+   "lookups": 10
+  },
+  {
+   "seed": "litres.ru",
+   "rank": 4678,
+   "lookups": 10
+  },
+  {
+   "seed": "dji.com",
+   "rank": 4705,
+   "lookups": 9
+  },
+  {
+   "seed": "ebay.ca",
+   "rank": 4720,
+   "lookups": 9
+  },
+  {
+   "seed": "biglobe.ne.jp",
+   "rank": 4721,
+   "lookups": 10
+  },
+  {
+   "seed": "dyn.com",
+   "rank": 4727,
+   "lookups": 10
+  },
+  {
+   "seed": "aps.org",
+   "rank": 4747,
+   "lookups": 9
+  },
+  {
+   "seed": "capgemini.com",
+   "rank": 4762,
+   "lookups": 10
+  },
+  {
+   "seed": "nd.edu",
+   "rank": 4766,
+   "lookups": 10
+  },
+  {
+   "seed": "gamestop.com",
+   "rank": 4779,
+   "lookups": 9
+  },
+  {
+   "seed": "bitrix24.com",
+   "rank": 4794,
+   "lookups": 10
+  },
+  {
+   "seed": "ebay.com.au",
+   "rank": 4803,
+   "lookups": 10
+  },
+  {
+   "seed": "krone.at",
+   "rank": 4832,
+   "lookups": 10
+  },
+  {
+   "seed": "dominos.com",
+   "rank": 4848,
+   "lookups": 9
+  },
+  {
+   "seed": "zohopublic.com",
+   "rank": 4851,
+   "lookups": 10
+  },
+  {
+   "seed": "sankuai.com",
+   "rank": 4877,
+   "lookups": 10
+  },
+  {
+   "seed": "michelin.com",
+   "rank": 4893,
+   "lookups": 9
+  },
+  {
+   "seed": "sydney.edu.au",
+   "rank": 4901,
+   "lookups": 10
+  },
+  {
+   "seed": "sedoparking.com",
+   "rank": 4917,
+   "lookups": 9
+  },
+  {
+   "seed": "zappos.com",
+   "rank": 4948,
+   "lookups": 9
+  },
+  {
+   "seed": "helsinki.fi",
+   "rank": 4965,
+   "lookups": 10
+  },
+  {
+   "seed": "pressreader.com",
+   "rank": 4994,
+   "lookups": 9
+  }
+ ]
+}

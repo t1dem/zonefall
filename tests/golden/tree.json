@@ -1,0 +1,108 @@
+{
+ "query": "tree",
+ "params": {
+  "name": "github.com"
+ },
+ "rows": [
+  {
+   "path": [
+    "github.com",
+    "_netblocks.google.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 5,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "_netblocks2.google.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 6,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "_spf.salesforce.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 8,
+   "status": "spf",
+   "own_lookups": 1,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "mail.zendesk.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 7,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "mktomail.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 10,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "sendgrid.net"
+   ],
+   "kind": "INCLUDES",
+   "pos": 11,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "sendgrid.net",
+    "ab.sendgrid.net"
+   ],
+   "kind": "INCLUDES",
+   "pos": 11,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "servers.mcsv.net"
+   ],
+   "kind": "INCLUDES",
+   "pos": 9,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  },
+  {
+   "path": [
+    "github.com",
+    "spf.protection.outlook.com"
+   ],
+   "kind": "INCLUDES",
+   "pos": 4,
+   "status": "spf",
+   "own_lookups": 0,
+   "redacted": false
+  }
+ ]
+}

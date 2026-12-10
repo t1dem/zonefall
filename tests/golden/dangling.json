@@ -1,0 +1,24 @@
+{
+ "query": "dangling",
+ "params": {
+  "name": "withgoogle.com"
+ },
+ "rows": [
+  {
+   "path": [
+    "withgoogle.com",
+    "_spf.a.bluestatedigital.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "path": [
+    "withgoogle.com",
+    "_spf.ip.bluestatedigital.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  }
+ ]
+}

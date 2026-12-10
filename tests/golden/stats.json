@@ -1,0 +1,17 @@
+{
+ "query": "stats",
+ "params": {},
+ "rows": [
+  {
+   "seeds": 5000,
+   "seeds_with_spf": 3733,
+   "over_limit": 93,
+   "on_edge": 314,
+   "deepest_chain": 10,
+   "domains": 8449,
+   "orgs": 5753,
+   "dangling_targets": 14,
+   "takeover_candidates": 1
+  }
+ ]
+}

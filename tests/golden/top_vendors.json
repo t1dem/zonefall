@@ -1,0 +1,606 @@
+{
+ "query": "top_vendors",
+ "params": {},
+ "rows": [
+  {
+   "name": "_spf.google.com",
+   "seeds": 1131,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.protection.outlook.com",
+   "seeds": 760,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "amazonses.com",
+   "seeds": 560,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "mail.zendesk.com",
+   "seeds": 493,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.salesforce.com",
+   "seeds": 374,
+   "status": "spf",
+   "own_lookups": 1
+  },
+  {
+   "name": "ab.sendgrid.net",
+   "seeds": 311,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "sendgrid.net",
+   "seeds": 302,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "servers.mcsv.net",
+   "seeds": 191,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.mandrillapp.com",
+   "seeds": 187,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf1.mailgun.org",
+   "seeds": 165,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf2.mailgun.org",
+   "seeds": 165,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.mailgun.org",
+   "seeds": 157,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.eu.mailgun.org",
+   "seeds": 154,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "%{ir}.%{v}.%{d}.spf.has.pphosted.com",
+   "seeds": 142,
+   "status": "macro",
+   "own_lookups": 0
+  },
+  {
+   "name": "mailgun.org",
+   "seeds": 140,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "mktomail.com",
+   "seeds": 124,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "%{i}._ip.%{h}._ehlo.%{d}._spf.vali.email",
+   "seeds": 105,
+   "status": "macro",
+   "own_lookups": 0
+  },
+  {
+   "name": "stspg-customer.com",
+   "seeds": 96,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "et._spf.pardot.com",
+   "seeds": 83,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.mailjet.com",
+   "seeds": 63,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "aspmx.pardot.com",
+   "seeds": 60,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.mx.cloudflare.net",
+   "seeds": 46,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv4-x.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv4-yc-a.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv4-yc-b.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv4-yc-d.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv4-yc.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf-ipv6.yandex.ru",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "cust-spf.exacttarget.com",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "helpscoutemail.com",
+   "seeds": 38,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.yandex.ru",
+   "seeds": 37,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "aspmx.sailthru.com",
+   "seeds": 37,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "mg-spf.greenhouse.io",
+   "seeds": 37,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.qualtrics.com",
+   "seeds": 36,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.mtasv.net",
+   "seeds": 32,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf1.amazon.com",
+   "seeds": 32,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf2.amazon.com",
+   "seeds": 32,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf3.amazon.com",
+   "seeds": 32,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "amazon.com",
+   "seeds": 30,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf_s1.oraclecloud.com",
+   "seeds": 29,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf_c.oraclecloud.com",
+   "seeds": 28,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf_s2.oraclecloud.com",
+   "seeds": 28,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "us._netblocks.mimecast.com",
+   "seeds": 27,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.atlassian.net",
+   "seeds": 25,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "docebosaas.com",
+   "seeds": 24,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.sendinblue.com",
+   "seeds": 24,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.yandex.net",
+   "seeds": 23,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.tipalti.com",
+   "seeds": 23,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.mlsend.com",
+   "seeds": 21,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "eu._netblocks.mimecast.com",
+   "seeds": 21,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.unisender.com",
+   "seeds": 21,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_netblocks.google.com",
+   "seeds": 20,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.psm.knowbe4.com",
+   "seeds": 20,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "de._netblocks.mimecast.com",
+   "seeds": 20,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "mailsenders.netsuite.com",
+   "seeds": 20,
+   "status": "spf",
+   "own_lookups": 1
+  },
+  {
+   "name": "relay.mailchannels.net",
+   "seeds": 20,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_netblocks2.google.com",
+   "seeds": 19,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.zoho.com",
+   "seeds": 19,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "zcsend.net",
+   "seeds": 19,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.protonmail.ch",
+   "seeds": 18,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf2.protonmail.ch",
+   "seeds": 18,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "fdspfus.freshemail.io",
+   "seeds": 18,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.efwd.registrar-servers.com",
+   "seeds": 18,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.mail.ru",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "biz-a.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "biz-b.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "biz-c.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "biz-d.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "qq-a.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "qq-b.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "qq-c.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.mail.qq.com",
+   "seeds": 17,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_netblocks3.google.com",
+   "seeds": 16,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.createsend.com",
+   "seeds": 16,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "sparkpostmail.com",
+   "seeds": 16,
+   "status": "spf",
+   "own_lookups": 1
+  },
+  {
+   "name": "spf.braintreegateway.com",
+   "seeds": 16,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.messagingengine.com",
+   "seeds": 15,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spfa-a.cpmails.com",
+   "seeds": 15,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spfa.cpmails.com",
+   "seeds": 15,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.intacct.com",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "a.hichina.mail.aliyun.com",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "b.hichina.mail.aliyun.com",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "fdspfeuc.freshemail.io",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.zohomail.com",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "usb._netblocks.mimecast.com",
+   "seeds": 14,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "1amer.rp.oracleemaildelivery.com",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.elasticemail.com",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 1
+  },
+  {
+   "name": "_spf.hostedemail.com",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "rp.oracleemaildelivery.com",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "shops.shopify.com",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.sendsay.ru",
+   "seeds": 13,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_netblocks.m.feishu.cn",
+   "seeds": 12,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "au._netblocks.mimecast.com",
+   "seeds": 12,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf1.m.feishu.cn",
+   "seeds": 12,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "_spf.myorderbox.com",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "a.staff.mail.aliyun.com",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "b.staff.mail.aliyun.com",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "fdspfaus.freshemail.io",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "fdspfind.freshemail.io",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "spf.dynect.net",
+   "seeds": 11,
+   "status": "spf",
+   "own_lookups": 0
+  }
+ ]
+}
