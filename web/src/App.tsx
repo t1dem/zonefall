@@ -55,7 +55,7 @@ export function App() {
         ) : route.view === 'findings' ? (
           <Findings />
         ) : (
-          <Check domain={domain} add={route.params.get('add')} />
+          <Check domain={domain} add={route.params.get('add')} first={route.params.get('at') === 'first'} />
         )}
       </main>
 

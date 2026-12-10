@@ -8,9 +8,9 @@ import { range } from '../ui/bits';
 
 type Report = Result<'addInclude'>['before'];
 
-/** I add include:vendor to my record: the same meter before and inside the change, and the sender paths past 10. */
-export function AddPreview({ me, vendor }: { me: string; vendor: string }) {
-  const add = useRelate('addInclude', me, vendor);
+/** I add include:vendor to my record, first or last: the same meter before and inside the change, and the sender paths past 10. */
+export function AddPreview({ me, vendor, first = false }: { me: string; vendor: string; first?: boolean }) {
+  const add = useRelate('addInclude', me, vendor, first);
   if (add.error) {
     return (
       <p role="alert" className="text-fail">

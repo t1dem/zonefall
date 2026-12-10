@@ -38,6 +38,9 @@ FOREACH (_ IN CASE WHEN e.kind = 'include' THEN [1] ELSE [] END | MERGE (a)-[:IN
 FOREACH (_ IN CASE WHEN e.kind = 'redirect' THEN [1] ELSE [] END | MERGE (a)-[:REDIRECTS]->(b))`,
 ];
 
+// Asking DNS again for a snapshot record replaces its edges; rank and seed stay.
+export const UNLINK = 'MATCH (:Domain {name: $name})-[r:INCLUDES|REDIRECTS]->() DELETE r';
+
 export const KNOWN = 'MATCH (d:Domain) WHERE d.name IN $names RETURN d.name AS name';
 
 export const RECORD = 'MATCH (d:Domain {name: $name}) RETURN d.status AS status, d.spf AS spf, d.rank AS rank';
@@ -55,13 +58,13 @@ WITH d, r, t ORDER BY d.name, type(r), r.pos, t.name
 RETURN d.name AS name, d.seed AS seed, d.status AS status, d.spf AS spf, d.own_lookups AS own, d.own_pos AS own_pos,
        type(r) AS rel, r.pos AS pos, t.name AS target`;
 
-// Each takes its values as parameters. add_vendor puts the include right after the last
-// term that costs a lookup, so it is evaluated after every sender already listed.
+// Each takes its values as parameters. add_vendor puts the include first (pos -1 sorts
+// before every term) or right after the last term that costs a lookup, as the agent's MCP tool does.
 export const MUTATIONS = {
   plus_one: 'MATCH (d:Domain {name: $vendor}) SET d.own_lookups = d.own_lookups + 1',
   add_vendor: `MATCH (me:Domain {name: $me}), (v:Domain {name: $vendor})
 WITH me, v, reduce(m = -1, p IN coalesce(me.own_pos, []) + [(me)-[i:INCLUDES]->() | i.pos] | CASE WHEN p > m THEN p ELSE m END) AS last
-CREATE (me)-[:INCLUDES {pos: last + 1}]->(v)`,
+CREATE (me)-[:INCLUDES {pos: CASE WHEN $first THEN -1 ELSE last + 1 END}]->(v)`,
   nxdomain: `MATCH (d:Domain {name: $vendor})
 OPTIONAL MATCH (d)-[r:INCLUDES|REDIRECTS]->()
 DELETE r

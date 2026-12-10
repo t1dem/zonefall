@@ -12,20 +12,23 @@ import { AddPreview } from './AddPreview';
 
 const EXAMPLES = ['github.com', 'meesho.com', 'neo4j.com', 'who.int'];
 
-export function Check({ domain, add }: { domain: string; add: string | null }) {
+export function Check({ domain, add, first }: { domain: string; add: string | null; first: boolean }) {
   const [input, setInput] = useState(domain);
   const [problem, setProblem] = useState<string | null>(null);
   const [active, setActive] = useState<string | null>(null);
+  // The name whose snapshot record the user asked to replace with a live DNS answer.
+  const [fresh, setFresh] = useState<string | null>(null);
   useEffect(() => {
     setInput(domain);
     setProblem(null);
+    setFresh(null);
   }, [domain]);
   // A link that writes the name another way (a URL, www., upper case) goes to its DNS form.
   useEffect(() => {
     const parsed = parseDomain(domain);
-    if ('name' in parsed && parsed.name !== domain) location.replace(href('check', parsed.name, { add }));
-  }, [domain, add]);
-  const check = useRelate('check', domain);
+    if ('name' in parsed && parsed.name !== domain) location.replace(href('check', parsed.name, { add, at: first ? 'first' : null }));
+  }, [domain, add, first]);
+  const check = useRelate('check', domain, fresh === domain);
   const result = check.data?.lookups.rows[0]?.name === domain ? check.data : undefined;
 
   const submit = (event: React.FormEvent) => {
@@ -81,7 +84,7 @@ export function Check({ domain, add }: { domain: string; add: string | null }) {
         ) : !result ? (
           <p className="text-ink-3">{check.data ? `Asking Cloudflare DNS for ${domain} and every record it includes…` : 'Starting Relate in this tab and loading the snapshot…'}</p>
         ) : (
-          <Report result={result} add={add} active={active} onActive={setActive} />
+          <Report result={result} add={add} first={first} active={active} onActive={setActive} onRefresh={check.loading ? null : () => setFresh(domain)} />
         )}
       </div>
     </div>
@@ -90,24 +93,40 @@ export function Check({ domain, add }: { domain: string; add: string | null }) {
 
 type CheckResult = Result<'check'>;
 
-function Report({ result, add, active, onActive }: { result: CheckResult; add: string | null; active: string | null; onActive: (key: string | null) => void }) {
-  const { name, lookups, verdict } = result.lookups.rows[0] as { name: string; lookups: number; verdict: string };
+type Lookups = { name: string; status: string; lookups: number; opaque: number; dangling: number; verdict: string };
+
+function Report({
+  result,
+  add,
+  first,
+  active,
+  onActive,
+  onRefresh,
+}: {
+  result: CheckResult;
+  add: string | null;
+  first: boolean;
+  active: string | null;
+  onActive: (key: string | null) => void;
+  onRefresh: (() => void) | null;
+}) {
+  const { name, lookups, opaque, dangling, verdict } = result.lookups.rows[0] as Lookups;
   const { status, rank, spf } = result.record;
   const root = buildTree(name, status, result.tree.rows, lookups);
   const groups = meterGroups(root, result.senders.rows);
   const hidden = groups.reduce((s, g) => s + g.hidden, 0);
-  const source = result.dns
-    ? `live DNS · ${plural(result.dns.names, 'record')} in ${Math.round(result.dns.ms)} ms${result.dns.unresolved ? ` · ${result.dns.unresolved} could not be read` : ''}`
-    : result.live
-      ? 'live DNS · read earlier in this tab'
-      : rank
-        ? `Tranco #${rank} · snapshot`
-        : 'snapshot';
+  const source =
+    (rank ? `Tranco #${rank} · ` : '') +
+    (result.dns
+      ? `live DNS · ${plural(result.dns.names, 'record')} in ${Math.round(result.dns.ms)} ms${result.dns.unresolved ? ` · ${result.dns.unresolved} could not be read` : ''}`
+      : result.live
+        ? 'live DNS · read earlier in this tab'
+        : 'snapshot');
 
   const title = (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
       <h1 className="min-w-0 font-mono text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[28px]">{name}</h1>
-      {status === 'spf' && <Verdict verdict={verdict} />}
+      <Verdict verdict={verdict} lookups={lookups} />
       <span className="text-xs text-ink-3 sm:ml-auto">{source}</span>
     </div>
   );
@@ -116,6 +135,21 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
       <section className="max-w-3xl">
         {title}
         <p className="mt-6 text-2xl leading-snug text-ink-2">{statusLine(name, status, result.several)}</p>
+        {!result.live && result.snapshot && (
+          <div className="mt-5 flex flex-wrap items-center gap-x-4 gap-y-3 text-[15px] text-ink-3">
+            <p>
+              Read from the DNS snapshot of {new Date(result.snapshot).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}. Some name servers give different answers from
+              one read to the next.
+            </p>
+            <button
+              onClick={onRefresh ?? undefined}
+              disabled={!onRefresh}
+              className="h-10 shrink-0 rounded-md border border-line bg-sunk px-4 text-sm font-medium text-ink hover:border-ink-3 disabled:opacity-60"
+            >
+              {onRefresh ? 'Ask DNS now' : 'Asking DNS…'}
+            </button>
+          </div>
+        )}
         <Cypher runs={[result.lookups]} />
       </section>
     );
@@ -129,6 +163,17 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
           <span className={`text-[80px] leading-none font-semibold tracking-tighter tabular-nums sm:text-[104px] ${lookups > 10 ? 'text-fail' : toneOf(lookups)}`}>{lookups}</span>
           <span className="text-lg text-ink-2">of 10 allowed lookups, read to the end</span>
         </p>
+        {dangling > 0 && (
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-fail">
+            {dangling === 1 ? 'An include chain ends' : `${dangling} include chains end`} in a name that does not exist or has no SPF record. A check that reaches one returns
+            permerror, whatever the count.
+          </p>
+        )}
+        {opaque > 0 && (
+          <p className="mt-3 max-w-2xl text-[15px] leading-relaxed text-ink-2">
+            {opaque === 1 ? 'One include uses' : `${opaque} includes use`} an SPF macro, filled in from each message. Each counts as one lookup here and can cost more, so {lookups} is a floor.
+          </p>
+        )}
         <div className="mt-6">
           <Meter groups={groups} active={active} onActive={onActive} />
           <p className="mt-3 flex flex-wrap gap-x-5 gap-y-1 text-xs text-ink-2">
@@ -144,7 +189,7 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
           </p>
         </div>
 
-        <AddInclude me={name} vendor={add} />
+        <AddInclude me={name} vendor={add} first={first} taken={new Set(result.senders.rows.map((s) => String(s.sender)))} />
 
         <div className="mt-8 border-t border-line pt-5">
           <div className="mb-2 flex items-baseline justify-between gap-4">
@@ -164,7 +209,7 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
         <div className="pb-6 lg:pt-1">
           <Heading>What this means</Heading>
           <div className="mt-2 space-y-3 text-[15px] leading-relaxed text-ink-2 [overflow-wrap:anywhere]">
-            {explain(name, lookups, verdict, root, result.senders.rows, result.dangling.rows).map((p) => (
+            {explain(name, result.lookups.rows[0] as Lookups, root, result.senders.rows).map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
@@ -198,8 +243,11 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
   );
 }
 
-/** The one step from a result to a preview: what if I add this sender to my record? */
-function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
+// Placeholder: the first of these the domain does not include yet, so it never suggests a refused change.
+const SUGGEST = ['amazonses.com', 'sendgrid.net', 'mailgun.org', 'spf.protection.outlook.com'];
+
+/** The one step from a result to a preview: what if I add this sender to my record, first or last? */
+function AddInclude({ me, vendor, first, taken }: { me: string; vendor: string | null; first: boolean; taken: Set<string> }) {
   const records = useRelate('run', 'top_vendors');
   const [input, setInput] = useState(vendor ?? '');
   const [problem, setProblem] = useState<string | null>(null);
@@ -207,6 +255,7 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
     setInput(vendor ?? '');
   }, [vendor]);
   const known = new Set(records.data?.rows.map((r) => String(r.name)));
+  const at = (isFirst: boolean) => (isFirst ? 'first' : null);
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -215,7 +264,8 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
     const parsed = known.has(typed) ? { name: typed } : parseDomain(input);
     if ('error' in parsed) setProblem(parsed.error);
     else if (parsed.name === me) setProblem(`${me} cannot include itself.`);
-    else location.hash = href('check', me, { add: parsed.name });
+    else if (taken.has(parsed.name)) setProblem(`${me} already includes ${parsed.name}.`);
+    else location.hash = href('check', me, { add: parsed.name, at: at(first) });
   };
 
   return (
@@ -238,7 +288,7 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
               autoCapitalize="none"
               autoComplete="off"
               maxLength={300}
-              placeholder="amazonses.com"
+              placeholder={SUGGEST.find((n) => n !== me && !taken.has(n)) ?? 'example.com'}
               aria-invalid={problem ? true : undefined}
               aria-describedby={problem ? 'add-problem' : undefined}
               className="h-full min-w-0 flex-1 bg-transparent pr-3 pl-0.5 placeholder:text-ink-3 focus-visible:outline-none"
@@ -251,8 +301,24 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
             </a>
           )}
         </div>
+        <fieldset className="mt-2.5 flex items-center gap-x-4 text-sm text-ink-2">
+          <legend className="float-left mr-4 text-ink-3">Put it</legend>
+          {[true, false].map((isFirst) => (
+            <label key={String(isFirst)} className="flex cursor-pointer items-center gap-1.5">
+              <input
+                type="radio"
+                name="at"
+                checked={first === isFirst}
+                // With a preview open, moving the include re-runs it; otherwise the choice waits for Preview.
+                onChange={() => location.replace(href('check', me, { add: vendor, at: at(isFirst) }))}
+                className="accent-ink"
+              />
+              {isFirst ? 'first' : 'last'}
+            </label>
+          ))}
+        </fieldset>
         <datalist id="records">
-          {records.data?.rows.map((r) => <option key={String(r.name)} value={String(r.name)} />)}
+          {records.data?.rows.flatMap((r) => (taken.has(String(r.name)) || r.name === me ? [] : [<option key={String(r.name)} value={String(r.name)} />]))}
         </datalist>
       </form>
       {problem && (
@@ -262,7 +328,7 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
       )}
       {vendor && (
         <div className="mt-5">
-          <AddPreview me={me} vendor={vendor} />
+          <AddPreview me={me} vendor={vendor} first={first} />
         </div>
       )}
     </section>
@@ -272,25 +338,26 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
 function statusLine(name: string, status: string, several: boolean) {
   if (status === 'nxdomain') return `${name} does not exist in DNS.`;
   if (status === 'no_spf') return `${name} publishes no SPF record, so receivers cannot tell which servers may send its mail.`;
+  if (status === 'macro') return `${name} is an SPF macro, filled in from each message. There is no record to read until a message arrives.`;
   if (several) return `${name} publishes more than one SPF record. Receivers return permerror for every check.`;
   return `DNS gave no usable answer for ${name}: it timed out, failed, or the name publishes more than one SPF record.`;
 }
 
-function explain(name: string, lookups: number, verdict: string, root: TreeNode, senders: Row[], dangling: Row[]) {
+function explain(name: string, { lookups, verdict, dangling, opaque }: Lookups, root: TreeNode, senders: Row[]) {
   const includes = root.children.length;
   const vendors = root.children.filter((c) => c.cost > 1);
   const out = [
     `A receiver reads the record left to right, follows each include, and stops at the first sender that matches. It may spend 10 DNS lookups on that; past 10 the check returns permerror.`,
-    `${name} lists ${plural(includes, 'include')}. Read to the end, the record needs ${plural(lookups, 'lookup')}` +
+    `${name} lists ${plural(includes, 'include')}. Read to the end, the record needs ${opaque > 0 ? 'at least ' : ''}${plural(lookups, 'lookup')}` +
       (vendors.length > 0
         ? `, ${lookups - includes - root.own} of them inside vendors' records: ${vendors.map((v) => `${v.name} adds ${v.cost - 1}`).join(', ')}.`
         : '.'),
   ];
   const over = senders.find((s) => (s.max_lookups as number) > 10);
   if (over) out.push(`Mail matched through ${over.sender}${over === senders.at(-1) ? '' : ' or a sender after it'} needs up to ${over.max_lookups} of 10 allowed lookups on its path, so its check can return permerror. Senders listed before it stay within 10.`);
-  else if (verdict === 'PERMERROR') out.push(`Every include stays within 10, but mail that matches none of them needs ${lookups} of 10 allowed lookups and returns permerror.`);
+  else if (lookups > 10) out.push(`Every include stays within 10, but mail that matches none of them needs ${lookups} of 10 allowed lookups and returns permerror.`);
+  else if (dangling > 0) out.push(`The count stays within 10, but a check stops with permerror at the first name that does not exist or has no SPF record. Mail matched by a sender listed before it is not affected.`);
   else if (verdict === 'EDGE') out.push(`${lookups === 10 ? 'One more lookup' : 'Two more lookups'} in any vendor's record and mail from the last sender needs 11 of 10 allowed lookups. Vendors change their records without notice.`);
-  else out.push(`${plural(10 - lookups, 'lookup')} to spare on the longest path.`);
-  if (dangling.length > 0) out.push(`${plural(dangling.length, 'include chain')} ${dangling.length === 1 ? 'ends' : 'end'} in a name that does not exist or has no SPF record. A check that reaches it returns permerror.`);
+  else out.push(`${opaque > 0 ? 'At most ' : ''}${plural(10 - lookups, 'lookup')} to spare on the longest path.`);
   return out;
 }

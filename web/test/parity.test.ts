@@ -39,6 +39,19 @@ for (const file of readdirSync(new URL('tests/golden/', root))) {
   });
 }
 
+test('an include added first is evaluated before every sender', () => {
+  const senders = (first: boolean) => {
+    db.begin();
+    run(MUTATIONS.add_vendor, { me: 'posthog.com', vendor: 'spf.protection.outlook.com', first });
+    const rows = run(query('senders'), { name: 'posthog.com' });
+    db.rollback();
+    return rows.map((s: { sender: string; max_lookups: number }) => [s.sender, s.max_lookups]);
+  };
+  const first = senders(true);
+  assert.deepEqual([first[0], first.at(-1)], [['spf.protection.outlook.com', 1], ['mailgun.org', 11]]);
+  assert.deepEqual(senders(false).slice(-2), [['mailgun.org', 10], ['spf.protection.outlook.com', 11]]);
+});
+
 test('a rolled-back what-if leaves the graph unchanged', () => {
   const before = run(FINGERPRINT);
   db.begin();
