@@ -1,15 +1,18 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useMemo, useRef, useState } from 'react';
 import type { Site } from '../engine/client';
 import { LIMIT } from './Meter';
 import { fmt } from './bits';
 
 /**
- * Every site that depends on a record, one column each in rank order, as tall as the
- * lookups it needs read to the end. Columns start at their height before the change and
+ * Every site that depends on a record, one column each, as tall as the lookups it needs read
+ * to the end. Sorted from fewest lookups to most, so 1,131 columns read as one staircase and the
+ * sites that cross the line sit together in one block instead of a barcode. Columns start at their height before the change and
  * grow to their height inside it; the ones past the line, or returning permerror, turn red.
  * One SVG with a column unit of 1, stretched to the width: legible for 60 sites and for 1,131.
  */
-export function Skyline({ sites, selected, onSelect }: { sites: Site[]; selected: string | null; onSelect: (seed: string) => void }) {
+export function Skyline({ sites: given, selected, onSelect }: { sites: Site[]; selected: string | null; onSelect: (seed: string) => void }) {
+  // Sorted by the count before the change, so no column moves while the heights animate.
+  const sites = useMemo(() => [...given].sort((a, b) => a.before - b.before || a.after - b.after || a.rank - b.rank), [given]);
   const [applied, setApplied] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -45,7 +48,7 @@ export function Skyline({ sites, selected, onSelect }: { sites: Site[]; selected
         ref={box}
         role="slider"
         tabIndex={0}
-        aria-label="Sites that depend on this record, in rank order"
+        aria-label="Sites that depend on this record, from fewest lookups to most"
         aria-valuemin={1}
         aria-valuemax={n}
         aria-valuenow={at + 1}
@@ -106,8 +109,8 @@ export function Skyline({ sites, selected, onSelect }: { sites: Site[]; selected
         )}
       </div>
       <div className="mt-4 flex justify-between text-[13px] tabular-nums text-ink-3">
-        <span>#{fmt(sites[0]?.rank)} · most visited</span>
-        <span>#{fmt(sites.at(-1)?.rank)}</span>
+        <span>Fewest lookups</span>
+        <span>Most lookups</span>
       </div>
     </div>
   );
