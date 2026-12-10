@@ -7,7 +7,7 @@ import { Budget, LIMIT } from '../ui/Meter';
 import { Skyline } from '../ui/Skyline';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
-import { Heading, fmt, range } from '../ui/bits';
+import { Heading, Name, fmt, range } from '../ui/bits';
 import { AddPreview } from './AddPreview';
 
 const SCENARIOS: Scenario[] = ['plus_one', 'nxdomain', 'add_vendor'];
@@ -29,7 +29,7 @@ export function WhatIf({ vendor, params, me }: { vendor: string; params: URLSear
 
       <section className="order-1 min-w-0 lg:order-2 lg:pl-8">
         <p className="text-sm text-ink-3">What if this record changes</p>
-        <h1 className="mt-0.5 font-mono text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[28px]">{vendor}</h1>
+        <h1 className="mt-0.5 font-mono text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[28px]"><Name name={vendor} /></h1>
         <nav aria-label="Change" className="mt-4 inline-flex max-w-full flex-wrap gap-0.5 rounded-md border border-line p-0.5">
           {tabs.map(([id, label, link]) => (
             <a
@@ -120,9 +120,10 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
       </p>
     );
   }
-  if (!impact.data) return <p className="text-ink-3">Running the change inside a transaction…</p>;
+  // The previous record's result stays in state while the next one runs: never show it under the new name.
+  const data = impact.data?.vendor === vendor && impact.data.scenario === scenario ? impact.data : undefined;
+  if (!data) return <p className="text-ink-3">Running the change inside a transaction…</p>;
 
-  const data = impact.data;
   const hit = data.sites.filter((s) => (data.scenario === 'plus_one' ? s.crossed : s.permerror));
   const current = data.sites.find((s) => s.seed === site) ?? hit[0] ?? null;
   const select = (seed: string) => location.replace(href('what-if', vendor, { change: scenario === 'plus_one' ? null : scenario, site: seed }));
@@ -274,7 +275,7 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
 /** One site under the change: the chains that reach the record, and its sender paths before and inside it. */
 function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; site: Site }) {
   const detail = useRelate('detail', scenario, vendor, site.seed);
-  const d = detail.data;
+  const d = detail.data?.paths.params.seed === site.seed ? detail.data : undefined;
   const paths = (d?.paths.rows ?? []).map((r) => r.path as string[]);
   const reaching = new Set(paths.map((p) => p[1]));
   const gone = scenario === 'nxdomain';
@@ -287,7 +288,7 @@ function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; 
   return (
     <section aria-live="polite" aria-label={`${site.seed} under this change`} className="min-w-0 rounded-md border border-line bg-surface p-4 sm:p-5">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
-        <h2 className="min-w-0 font-mono text-lg font-semibold [overflow-wrap:anywhere]">{site.seed}</h2>
+        <h2 className="min-w-0 font-mono text-lg font-semibold [overflow-wrap:anywhere]"><Name name={site.seed} /></h2>
         <span className="font-mono text-xs text-ink-3">#{fmt(site.rank)}</span>
         <a href={href('check', site.seed)} className="ml-auto text-sm text-ink-2 underline decoration-line underline-offset-4 hover:text-ink">
           Open in Check

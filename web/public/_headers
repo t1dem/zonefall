@@ -1,7 +1,8 @@
 # Cloudflare Pages response headers.
-# The app runs Relate (WebAssembly) in a module worker and asks only Cloudflare DNS over HTTPS.
+# The app runs Relate (WebAssembly) in a module worker and asks DNS over HTTPS at Cloudflare,
+# and at Google when Cloudflare's answer holds no SPF record.
 /*
-  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://cloudflare-dns.com; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
+  Content-Security-Policy: default-src 'none'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self'; connect-src 'self' https://cloudflare-dns.com https://dns.google; style-src 'self'; font-src 'self'; img-src 'self'; base-uri 'none'; form-action 'none'; frame-ancestors 'none'
   X-Content-Type-Options: nosniff
   Referrer-Policy: no-referrer
   Cross-Origin-Opener-Policy: same-origin

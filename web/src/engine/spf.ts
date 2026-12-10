@@ -69,9 +69,9 @@ function orgOf(name: string) {
 }
 
 /** One TXT question. Throws when Cloudflare cannot give an answer. */
-async function fetchTxt(name: string): Promise<{ status: number; txt: string[] }> {
+async function fetchTxt(name: string, resolver = 'https://cloudflare-dns.com/dns-query'): Promise<{ status: number; txt: string[] }> {
   if (!navigator.onLine) throw new Error('This browser is offline, so DNS cannot be asked.');
-  const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`;
+  const url = `${resolver}?name=${encodeURIComponent(name)}&type=TXT`;
   let res: Response | undefined;
   for (let attempt = 0; !res; attempt++) {
     try {
@@ -94,11 +94,11 @@ async function fetchTxt(name: string): Promise<{ status: number; txt: string[] }
   // A TXT answer is one or more quoted strings that join into one record, with \" and \DDD escapes.
   const txt = (Array.isArray(Answer) ? Answer : [])
     .filter((a): a is { type: 16; data: string } => a?.type === 16 && typeof a.data === 'string')
-    .map((a) =>
-      [...a.data.matchAll(/"((?:[^"\\]|\\.)*)"/g)]
-        .map((m) => m[1]!.replace(/\\(\d{3}|.)/g, (_, c: string) => (c.length === 3 ? String.fromCharCode(Number(c)) : c)))
-        .join(''),
-    );
+    .map((a) => {
+      const strings = [...a.data.matchAll(/"((?:[^"\\]|\\.)*)"/g)];
+      if (strings.length === 0) return a.data; // Google sends the joined record without quotes
+      return strings.map((m) => m[1]!.replace(/\\(\d{3}|.)/g, (_, c: string) => (c.length === 3 ? String.fromCharCode(Number(c)) : c))).join('');
+    });
   return { status: Status, txt };
 }
 
@@ -114,7 +114,14 @@ async function resolveOne(name: string): Promise<Resolved> {
   const answer = await fetchTxt(name);
   if (answer.status === 3) return { row: { ...row, status: 'nxdomain' }, edges: [] };
   if (answer.status !== 0) return { row, edges: [] };
-  const records = answer.txt.filter((t) => t.toLowerCase() === 'v=spf1' || t.toLowerCase().startsWith('v=spf1 '));
+  const spfIn = (txt: string[]) => txt.filter((t) => t.toLowerCase() === 'v=spf1' || t.toLowerCase().startsWith('v=spf1 '));
+  let records = spfIn(answer.txt);
+  if (records.length === 0) {
+    // Some name servers send only part of a large TXT set in some replies (disneyplus.com), so
+    // "no SPF" is believed only when a second resolver says it too. The crawler does the same.
+    const second = await fetchTxt(name, 'https://dns.google/resolve').catch(() => null);
+    if (second?.status === 0) records = spfIn(second.txt);
+  }
   if (records.length === 0) return { row: { ...row, status: 'no_spf' }, edges: [] };
   if (records.length > 1) return { row, edges: [], several: true };
   const spf = records[0]!;

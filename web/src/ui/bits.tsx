@@ -1,4 +1,4 @@
-import type { ReactNode } from 'react';
+import { Fragment, type ReactNode } from 'react';
 
 // The verdict column of queries/lookups.cypher. PERMERROR within 10 lookups means the tree reaches a missing name.
 const VERDICT: Record<string, [string, string]> = {
@@ -14,6 +14,17 @@ const VERDICT: Record<string, [string, string]> = {
 export function Verdict({ verdict, lookups }: { verdict: string; lookups: number }) {
   const [label, tone] = verdict === 'PERMERROR' && lookups <= 10 ? ['returns permerror', 'text-fail'] : (VERDICT[verdict] ?? [verdict, '']);
   return <span className={`text-sm font-medium ${tone}`}>{label}</span>;
+}
+
+/** A DNS name that wraps after a dot, not in the middle of a label. */
+export function Name({ name }: { name: string }) {
+  const labels = name.split('.');
+  return labels.map((label, i) => (
+    <Fragment key={i}>
+      {label}
+      {i < labels.length - 1 && <>.<wbr /></>}
+    </Fragment>
+  ));
 }
 
 export const fmt = (n: unknown) => Number(n).toLocaleString('en-US');

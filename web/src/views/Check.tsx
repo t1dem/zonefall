@@ -7,7 +7,7 @@ import { href } from '../route';
 import { Meter, plural, toneOf } from '../ui/Meter';
 import { Tree } from '../ui/Tree';
 import { Cypher } from '../ui/Cypher';
-import { Heading, Verdict } from '../ui/bits';
+import { Heading, Name, Verdict } from '../ui/bits';
 import { AddPreview } from './AddPreview';
 
 const EXAMPLES = ['github.com', 'meesho.com', 'neo4j.com', 'who.int'];
@@ -125,7 +125,7 @@ function Report({
 
   const title = (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
-      <h1 className="min-w-0 font-mono text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[28px]">{name}</h1>
+      <h1 className="min-w-0 font-mono text-2xl font-semibold tracking-tight [overflow-wrap:anywhere] sm:text-[28px]"><Name name={name} /></h1>
       <Verdict verdict={verdict} lookups={lookups} />
       <span className="text-xs text-ink-3 sm:ml-auto">{source}</span>
     </div>
