@@ -7,10 +7,12 @@ const SLOW_MS = 150;
 
 /** Calls the worker when the arguments change. Keeps the last data, not the last error, while the next call runs; `loading` turns on only for a slow call. */
 export function useRelate<M extends keyof Api>(method: M, ...args: Parameters<Api[M]>) {
-  const [state, setState] = useState<{ data?: Result<M>; error?: string; loading: boolean }>({ loading: true });
+  const [state, setState] = useState<{ data?: Result<M>; error?: string; loading: boolean }>({ loading: false });
   const key = JSON.stringify(args);
   useEffect(() => {
     let current = true;
+    // An error belongs to the last arguments; there is nothing in it worth keeping on screen.
+    setState((s) => (s.error ? { data: s.data, loading: true } : s));
     const slow = setTimeout(() => setState((s) => ({ data: s.data, loading: true })), SLOW_MS);
     relate(method, ...args).then(
       (data) => current && setState({ data, loading: false }),

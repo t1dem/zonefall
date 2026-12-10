@@ -18,15 +18,18 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
       </p>
     );
   }
-  if (!add.data) return <p className="text-[15px] text-ink-3">Running include:{vendor} on {me} inside a transaction…</p>;
+  // A quick first answer appears in one step, without a line of placeholder before it.
+  if (!add.data) return add.loading ? <p className="text-[15px] text-ink-3">Running include:{vendor} on {me} inside a transaction…</p> : null;
 
   const { before, after, status, through, proof } = add.data;
+  // The previous preview stays, faded and inert, while this one runs.
+  const stale = proof.params.me !== me || proof.params.vendor !== vendor || proof.params.first !== first;
   const via = [...new Set(through.rows.map((r) => (r.path as string[])[1]!))];
   const now = lookupsOf(before);
   const then = lookupsOf(after);
   const past = after.senders.rows.filter((s) => (s.max_lookups as number) > 10);
   return (
-    <div className={`transition-opacity ${add.loading ? 'opacity-60' : ''}`}>
+    <div aria-busy={stale} className={`transition-opacity ${stale ? 'pointer-events-none opacity-40' : ''}`}>
       <div className="grid max-w-2xl grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-8">
         <Label text="now" lookups={now} />
         <Meter groups={groupsOf(me, before)} span={Math.max(now, then)} />

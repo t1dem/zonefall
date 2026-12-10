@@ -29,8 +29,9 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
     if ('name' in parsed && parsed.name !== domain) location.replace(href('check', parsed.name, { add, at: first ? 'first' : null }));
   }, [domain, add, first]);
   const check = useRelate('check', domain, fresh === domain);
-  // Until the next answer is slow enough to say so, the last one stays on screen instead of a flash of placeholder.
-  const result = check.data?.lookups.rows[0]?.name === domain || !check.loading ? check.data : undefined;
+  // The last answer stays, faded and inert, until the next one arrives: the page keeps its shape.
+  const result = check.data;
+  const stale = result !== undefined && result.lookups.rows[0]?.name !== domain;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();
@@ -78,13 +79,13 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
         </p>
       )}
 
-      <div className={`mt-10 transition-opacity ${check.loading && result ? 'opacity-60' : ''}`}>
+      <div aria-busy={check.loading} className={`mt-10 transition-opacity ${stale ? 'pointer-events-none opacity-40' : check.loading ? 'opacity-60' : ''}`}>
         {check.error ? (
           <p role="alert" className="max-w-2xl text-lg text-fail">
             {check.error}
           </p>
         ) : !result ? (
-          <p className="text-[15px] text-ink-3">{check.data ? `Asking Cloudflare DNS for ${domain} and every record it includes…` : 'Starting Relate in this tab and loading the snapshot…'}</p>
+          <p className="text-[15px] text-ink-3">Starting Relate in this tab and reading the SPF records of {domain}…</p>
         ) : (
           <Report result={result} add={add} first={first} active={active} onActive={setActive} onRefresh={check.loading ? null : () => setFresh(domain)} />
         )}
