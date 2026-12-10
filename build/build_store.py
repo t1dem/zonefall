@@ -24,7 +24,7 @@ LOAD_ORGS = "UNWIND $rows AS name CREATE (:Org {name: name})"
 LOAD_DOMAINS = """
 UNWIND $rows AS row
 CREATE (d:Domain {name: row.name, seed: row.seed, rank: row.rank, status: row.status, spf: row.spf,
-                  own_lookups: row.own_lookups, all: row.all, redacted: row.redacted})
+                  own_lookups: row.own_lookups, own_pos: row.own_pos, all: row.all, redacted: row.redacted})
 WITH d, row WHERE row.org IS NOT NULL
 MATCH (o:Org {name: row.org})
 CREATE (d)-[:OPERATED_BY]->(o)
@@ -45,11 +45,11 @@ def graph(records):
     """The contract's export shape: one row per Domain, one per INCLUDES or REDIRECTS edge."""
     domains, edges = [], []
     for r in records:
-        parsed = parse(r["spf"]) if r["status"] == "spf" else {"includes": [], "redirect": None, "own_lookups": 0, "all": ""}
+        parsed = parse(r["spf"]) if r["status"] == "spf" else {"includes": [], "redirect": None, "own_pos": [], "all": ""}
         domains.append({
             "name": r["name"], "seed": r["rank"] is not None, "rank": r["rank"], "status": r["status"],
-            "spf": r.get("spf"), "own_lookups": parsed["own_lookups"], "all": parsed["all"],
-            "redacted": r["redacted"], "org": r["org"],
+            "spf": r.get("spf"), "own_lookups": len(parsed["own_pos"]), "own_pos": parsed["own_pos"],
+            "all": parsed["all"], "redacted": r["redacted"], "org": r["org"],
         })
         edges += [{"from": r["name"], "to": to, "pos": pos, "kind": "include"} for pos, to in parsed["includes"]]
         if parsed["redirect"]:

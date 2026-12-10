@@ -16,11 +16,11 @@ def target(domain_spec):
 
 
 def parse(record):
-    """Return {'includes': [(pos, name)], 'redirect': name|None, 'own_lookups': int, 'all': str}.
+    """Return {'includes': [(pos, name)], 'redirect': name|None, 'own_pos': [pos], 'all': str}.
 
-    pos is the 0-based index of the term after 'v=spf1'.
+    pos is the 0-based index of the term after 'v=spf1'; own_pos lists the a, mx, exists and ptr terms.
     """
-    includes, redirect, own, all_q = [], None, 0, ""
+    includes, redirect, own_pos, all_q = [], None, [], ""
     for pos, term in enumerate(record.split()[1:]):
         modifier = MODIFIER.match(term)
         if modifier:
@@ -33,13 +33,13 @@ def parse(record):
         if name == "include" and rest:
             includes.append((pos, target(rest)))
         elif name in LOOKUP_MECHANISMS:
-            own += 1
+            own_pos.append(pos)
         elif name == "all":
             all_q = qualifier or "+"
     # RFC 7208 6.1: redirect is ignored when the record has an 'all' mechanism.
     if all_q:
         redirect = None
-    return {"includes": includes, "redirect": redirect, "own_lookups": own, "all": all_q}
+    return {"includes": includes, "redirect": redirect, "own_pos": own_pos, "all": all_q}
 
 
 def is_macro(name):
