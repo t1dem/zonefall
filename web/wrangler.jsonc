@@ -1,0 +1,8 @@
+{
+  // Static site on Workers Static Assets: no worker code, routing is hash-based.
+  // public/_headers (CSP, caching) is applied by the asset layer.
+  "$schema": "node_modules/wrangler/config-schema.json",
+  "name": "zonefall",
+  "compatibility_date": "2026-12-01",
+  "assets": { "directory": "dist" }
+}
