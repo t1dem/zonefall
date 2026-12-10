@@ -18,9 +18,20 @@ export function App() {
   useEffect(() => {
     setMe(domain);
   }, [domain]);
+  // A new view opens at the top; back and forward return to where it was left. The place is kept in
+  // the history entry, written once scrolling settles (Safari limits how often replaceState may run).
   useEffect(() => {
-    scrollTo(0, 0);
+    scrollTo(0, (history.state as { y?: number } | null)?.y ?? 0);
   }, [route.view]);
+  useEffect(() => {
+    let timer = 0;
+    const keep = () => {
+      clearTimeout(timer);
+      timer = window.setTimeout(() => history.replaceState({ ...(history.state as object | null), y: scrollY }, ''), 200);
+    };
+    addEventListener('scroll', keep, { passive: true });
+    return () => (clearTimeout(timer), removeEventListener('scroll', keep));
+  }, []);
   // Findings opens without a wait: its queries run once the first view has had its turn.
   useEffect(() => {
     const timer = setTimeout(prefetchFindings, 1500);
@@ -92,7 +103,7 @@ function Header({ view, me }: { view: View; me: string }) {
               key={id}
               href={id === 'check' ? href('check', me) : href(id)}
               aria-current={view === id ? 'page' : undefined}
-              className={`relative flex h-8 items-center rounded-md px-3.5 font-medium whitespace-nowrap transition-colors sm:px-4 ${view === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}
+              className={`relative flex h-8 items-center after:absolute after:inset-x-0 after:-inset-y-1.5 rounded-md px-3.5 font-medium whitespace-nowrap transition-colors sm:px-4 ${view === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}
             >
               {label}
             </a>

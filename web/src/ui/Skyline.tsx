@@ -10,7 +10,8 @@ import { fmt } from './bits';
  * grow to their height inside it; the ones past the line, or returning permerror, turn red.
  * One SVG with a column unit of 1, stretched to the width: legible for 60 sites and for 1,131.
  */
-export function Skyline({ sites: given, selected, onSelect }: { sites: Site[]; selected: string | null; onSelect: (seed: string) => void }) {
+// onPick runs after a click or tap only, not after arrow keys: it may scroll the page to the site.
+export function Skyline({ sites: given, selected, onSelect, onPick }: { sites: Site[]; selected: string | null; onSelect: (seed: string) => void; onPick: () => void }) {
   // Sorted by the count before the change, so no column moves while the heights animate.
   const sites = useMemo(() => [...given].sort((a, b) => a.before - b.before || a.after - b.after || a.rank - b.rank), [given]);
   const [applied, setApplied] = useState(false);
@@ -56,7 +57,7 @@ export function Skyline({ sites: given, selected, onSelect }: { sites: Site[]; s
         className="relative mt-6 h-[168px] cursor-crosshair touch-pan-y select-none sm:h-[240px]"
         onPointerMove={(e) => setHover(indexAt(e.clientX))}
         onPointerLeave={() => setHover(null)}
-        onClick={(e) => move(indexAt(e.clientX))}
+        onClick={(e) => (move(indexAt(e.clientX)), onPick())}
         onKeyDown={(e) => {
           const step = { ArrowRight: 1, ArrowLeft: -1, ArrowUp: 1, ArrowDown: -1, PageUp: 10, PageDown: -10 }[e.key];
           if (step !== undefined) move((at < 0 ? -1 : at) + step * (e.shiftKey ? 10 : 1));

@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useRef, useState } from 'react';
 import { useRelate } from '../useRelate';
 import type { Impact as Change, Result, Row, Site } from '../engine/client';
 import type { Scenario } from '../engine/writes';
@@ -184,7 +184,7 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
                 </span>
               </p>
             </div>
-            <Skyline key={`${data.scenario} ${data.vendor}`} sites={data.sites} selected={current?.seed ?? null} onSelect={select} />
+            <Skyline key={`${data.scenario} ${data.vendor}`} sites={data.sites} selected={current?.seed ?? null} onSelect={select} onPick={reveal} />
           </div>
           <div className="mt-6 max-w-3xl space-y-1 text-[15px] leading-relaxed text-ink-2 lg:min-h-[49px]">
             {data.hidden.rows.length > 0 && (
@@ -330,9 +330,15 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
 }
 
 /** One site under the change: the chains that reach the record, and its sender paths before and inside it. */
-function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; site: Site }) {
-  const detail = useRelate('detail', scenario, vendor, site.seed);
-  const d = detail.data?.paths.params.seed === site.seed || !detail.loading ? detail.data : undefined;
+function Detail({ scenario, vendor, site: picked }: { scenario: Change; vendor: string; site: Site }) {
+  const detail = useRelate('detail', scenario, vendor, picked.seed);
+  // The card shows one site at a time: the last one whose paths have arrived. Until the picked site's
+  // answer lands, the whole card (name and numbers too) stays on the previous site, dimmed if the wait is slow.
+  const ready = detail.data?.paths.params.seed === picked.seed;
+  const last = useRef(picked);
+  if (ready) last.current = picked;
+  const site = ready || !detail.data ? picked : last.current;
+  const d = detail.data;
   const paths = (d?.paths.rows ?? []).map((r) => r.path as string[]);
   const reaching = new Set(paths.map((p) => p[1]));
   const gone = scenario === 'nxdomain';
@@ -343,11 +349,11 @@ function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; 
   const firstReach = senders.findIndex((s) => reaching.has(String(s.sender)));
 
   return (
-    <section id="site-detail" aria-live="polite" aria-label={`${site.seed} under this change`} className="min-w-0 scroll-mt-20 rounded-2xl bg-surface p-5 sm:p-6 xl:sticky xl:top-24">
+    <section id="site-detail" aria-live="polite" aria-label={`${site.seed} under this change`} className={`min-w-0 scroll-mt-20 rounded-2xl bg-surface p-5 transition-opacity sm:p-6 xl:sticky xl:top-24 ${detail.loading ? 'opacity-60' : ''}`}>
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="min-w-0 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]"><Name name={site.seed} /></h2>
         <span className="text-[13px] text-ink-3">#{fmt(site.rank)}</span>
-        <a href={href('check', site.seed)} className="ml-auto text-[15px] font-medium text-accent hover:underline hover:underline-offset-4">
+        <a href={href('check', site.seed)} className="-my-2.5 ml-auto py-2.5 text-[15px] font-medium text-accent hover:underline hover:underline-offset-4">
           Open in Check
         </a>
       </div>
@@ -378,7 +384,7 @@ function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; 
 
       {detail.error && <p className="mt-4 text-sm text-fail">{detail.error}</p>}
       {d && (
-        <div className={detail.loading ? 'opacity-60' : ''}>
+        <div>
           {paths.length > 0 && (
             <div className="mt-6">
               <Heading>

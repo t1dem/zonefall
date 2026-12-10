@@ -70,20 +70,22 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
           />
           <button className="h-11 shrink-0 rounded-md bg-accent px-5 text-[15px] font-semibold text-page transition-colors hover:bg-accent/90 focus-visible:outline-2 focus-visible:outline-offset-2 focus-visible:outline-accent">Check</button>
         </div>
-        <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4 text-[14px] text-ink-3">
-          Try
-          {EXAMPLES.filter((e) => e !== domain).map((e) => (
-            <a key={e} href={href('check', e)} className="font-medium text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
-              {e}
-            </a>
-          ))}
-        </p>
+        {/* A problem with the name takes the place of the examples, so nothing below moves. */}
+        {problem ? (
+          <p id="domain-problem" role="alert" className="mt-3 pl-4 text-[14px] text-fail">
+            {problem}
+          </p>
+        ) : (
+          <p className="mt-3 flex flex-wrap items-center gap-x-4 gap-y-1 pl-4 text-[14px] text-ink-3">
+            Try
+            {EXAMPLES.filter((e) => e !== domain).map((e) => (
+              <a key={e} href={href('check', e)} className="-my-2.5 py-2.5 font-medium text-ink-2 underline decoration-line underline-offset-4 transition-colors hover:text-accent hover:decoration-accent">
+                {e}
+              </a>
+            ))}
+          </p>
+        )}
       </form>
-      {problem && (
-        <p id="domain-problem" role="alert" className="mt-2 text-sm text-fail">
-          {problem}
-        </p>
-      )}
 
       <div aria-busy={check.loading} className={`mt-10 transition-opacity ${stale ? 'pointer-events-none opacity-40' : check.loading ? 'opacity-60' : ''}`}>
         {check.error ? (

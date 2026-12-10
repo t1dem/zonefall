@@ -160,7 +160,7 @@ function List({ title, note, run, children }: { title: string; note?: string; ru
       {/* Opened, the list scrolls in place, about twelve rows high: the page keeps its length and Show fewer stays in reach. */}
       <ul className={`-mx-2 mt-4 ${all ? 'quiet-scroll max-h-[480px] overflow-y-auto' : ''}`}>{all ? rows : rows.slice(0, FIRST)}</ul>
       {rows.length > FIRST && (
-        <button onClick={() => setAll(!all)} className="mt-2 text-[14px] font-medium text-accent hover:underline hover:underline-offset-4">
+        <button onClick={() => setAll(!all)} className="mt-2 -mb-2.5 py-2.5 text-[14px] font-medium text-accent hover:underline hover:underline-offset-4">
           {all ? 'Show fewer' : `Show all ${fmt(rows.length)}`}
         </button>
       )}
