@@ -74,6 +74,41 @@ body {
   background: color-mix(in srgb, currentColor 28%, var(--color-page));
 }
 
+/* The loading chart: columns rise and fall in a wave; those taller than 10 lookups turn red near the top of it. */
+@keyframes wave {
+  from {
+    transform: scaleY(0.3);
+  }
+  to {
+    transform: scaleY(1);
+  }
+}
+@keyframes wave-past {
+  from {
+    transform: scaleY(0.3);
+    background-color: var(--color-spent);
+  }
+  70% {
+    background-color: var(--color-spent);
+  }
+  to {
+    transform: scaleY(1);
+    background-color: var(--color-fail);
+  }
+}
+.wave {
+  transform-origin: bottom;
+  animation: wave 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+}
+.wave-past {
+  animation-name: wave-past;
+}
+@media (prefers-reduced-motion: reduce) {
+  .wave {
+    animation: none;
+  }
+}
+
 /* Skyline columns grow from the baseline to their height inside the change. */
 .column {
   transform-box: fill-box;

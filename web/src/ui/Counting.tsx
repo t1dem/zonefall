@@ -1,93 +1,34 @@
-import { useEffect, useState, type ReactNode } from 'react';
+import type { ReactNode } from 'react';
+import { LIMIT } from './Meter';
 
-// A record (the centre) and ten includes a check follows from it: [parent, angle in degrees, ring].
-// Parent -1 is the record; rings 1 and 2 are the first and second level of includes.
-const NODES: [number, number, 1 | 2][] = [
-  [-1, 200, 1],
-  [-1, 290, 1],
-  [-1, 20, 1],
-  [-1, 110, 1],
-  [0, 182, 2],
-  [0, 218, 2],
-  [1, 290, 2],
-  [2, 2, 2],
-  [2, 38, 2],
-  [3, 110, 2],
-];
-const RINGS = { 1: [74, 44], 2: [136, 72] };
-const POINTS = NODES.map(([, deg, ring]) => {
-  const [rx, ry] = RINGS[ring];
-  const a = (deg * Math.PI) / 180;
-  return [Math.cos(a) * rx!, Math.sin(a) * ry!] as const;
+// The chart What if draws, in miniature: one column per site, as tall as the lookups its record needs.
+// The heights are a fixed made-up spread (most sites well within 10, a few past it), not data.
+const TOP = LIMIT + 4;
+const COLUMNS = Array.from({ length: 72 }, (_, i) => {
+  const n = ((i * 7919) % 97) / 97;
+  return n > 0.9 ? 11 + Math.round(n * 30) % 3 : 3 + Math.round(n * 7);
 });
-const STEP_MS = 150;
-// Steps the finished graph stays on screen; it fades out over the last two, then the count starts again.
-const HOLD = 6;
-const CYCLE = NODES.length + HOLD;
 
 /**
- * A real wait (Relate starting, DNS answering): the graph of a record grows one include at a time and
- * the centre counts the lookups, the way a check does. The text is there from the first frame.
+ * A real wait (Relate starting, DNS answering): a wave runs through the columns, and the tall ones turn
+ * red as they cross the line at 10. The text is there from the first frame.
  */
 export function Counting({ children }: { children: ReactNode }) {
-  const [step, setStep] = useState(0);
-  useEffect(() => {
-    if (matchMedia('(prefers-reduced-motion: reduce)').matches) return setStep(NODES.length);
-    const timer = setInterval(() => setStep((s) => (s >= CYCLE ? 0 : s + 1)), STEP_MS);
-    return () => clearInterval(timer);
-  }, []);
-  const shown = Math.min(step, NODES.length);
-  const latest = step >= 1 && step <= NODES.length ? POINTS[step - 1]! : null;
-  // Step 0 puts every node back while the graph is invisible, so nothing is seen shrinking.
-  const still = step === 0 ? 'transition-none' : '';
-
   return (
-    <div role="status" className="flex flex-col items-start gap-5">
-      <svg viewBox="-160 -90 320 180" className="h-auto w-[320px] max-w-full overflow-visible" aria-hidden>
-        <g className={`transition-opacity duration-300 ${step >= CYCLE - 1 ? 'opacity-0' : ''}`}>
-          {NODES.map(([parent], i) => {
-            const [x, y] = POINTS[i]!;
-            const [px, py] = parent < 0 ? [0, 0] : POINTS[parent]!;
-            return (
-              <line
-                key={i}
-                x1={px}
-                y1={py}
-                x2={x}
-                y2={y}
-                pathLength={1}
-                strokeDasharray="1"
-                strokeDashoffset={i < shown ? 0 : 1}
-                strokeWidth={1.5}
-                strokeLinecap="round"
-                className={`stroke-spent transition-[stroke-dashoffset] duration-200 ease-out ${still}`}
-              />
-            );
-          })}
-          {/* The include being read right now: the halo travels the chain the way a check does. */}
-          <circle
-            r={13}
-            className={`fill-accent/15 transition-[translate,opacity] duration-200 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${latest ? '' : 'opacity-0'} ${still}`}
-            style={{ translate: latest ? `${latest[0]}px ${latest[1]}px` : '0 0' }}
+    <div role="status" className="max-w-2xl space-y-4">
+      <div className="relative flex h-32 items-end gap-[3px]" aria-hidden>
+        {COLUMNS.map((lookups, i) => (
+          <span
+            key={i}
+            className={`wave min-w-0 flex-1 rounded-t-[2px] bg-spent ${lookups > LIMIT ? 'wave-past' : ''}`}
+            // Negative delays start every column mid-wave, so the first frame is already moving.
+            style={{ height: `${(lookups / TOP) * 100}%`, animationDelay: `${-i * 55}ms` }}
           />
-          {NODES.map(([, , ring], i) => (
-            <circle
-              key={i}
-              cx={POINTS[i]![0]}
-              cy={POINTS[i]![1]}
-              r={ring === 1 ? 6.5 : 5}
-              // The edge draws first, then its include pops in with a small overshoot.
-              className={`origin-center transition-[scale,fill] delay-100 duration-500 ease-[cubic-bezier(0.34,1.56,0.64,1)] [transform-box:fill-box] ${i === shown - 1 && step <= NODES.length ? 'fill-accent' : 'fill-bar'} ${still}`}
-              style={{ scale: i < shown ? 1 : 0 }}
-            />
-          ))}
-        </g>
-        <circle r={17} className="origin-center animate-ping fill-accent/25 [animation-duration:1.6s] [transform-box:fill-box] motion-reduce:hidden" />
-        <circle r={17} className="fill-ink" />
-        <text textAnchor="middle" dominantBaseline="central" className="fill-page text-[13px] font-semibold tabular-nums">
-          {shown}
-        </text>
-      </svg>
+        ))}
+        <div className="absolute inset-x-0 h-0.5 bg-fail" style={{ bottom: `calc(${(LIMIT / TOP) * 100}% - 1px)` }}>
+          <span className="absolute right-0 bottom-1.5 rounded bg-page px-1.5 text-[13px] font-semibold text-fail">10 lookups</span>
+        </div>
+      </div>
       <p className="text-[15px] text-ink-3">{children}</p>
     </div>
   );
