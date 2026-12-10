@@ -41,21 +41,47 @@ https://relatedb.ai/docs/reference/api/wasm.md and the package's `relate.d.ts`.
 
 ## Measured
 
-Production build (`npm run build`, served by `vite preview`), headless Chrome at 1440 px, cold cache:
+Production build served by `npx wrangler pages dev dist` (so `_headers` applies), headless Chrome at 1440 px, cold cache:
 
-- The domain input is usable 60 ms after navigation (190 ms with the network throttled to 1.6 MB/s and 40 ms latency).
-- The first result (github.com, answered from the snapshot) shows at 2.4 s locally and 4.5 s throttled.
-- The snapshot load (parse `graph.json` and the one `LOAD_SNAPSHOT` statement) takes 1.4 s; the page footer shows the
-  measured figure. Transfer sizes: `relate_bg.wasm` 9.5 MB (3.4 MB gzip), `graph.json` 3.5 MB (0.5 MB gzip), app JS 77 kB gzip.
-- A live check of a domain outside the snapshot (neo4j.com, 4 records over Cloudflare DoH) resolved in about 140 ms.
-- A what-if on `_spf.google.com` (+1 lookup) takes 350 to 400 ms from `begin()` to `rollback()`, including
-  `over_limit.cypher` and one `senders.cypher` per affected site inside the transaction.
+| | local | throttled (1.6 MB/s, 40 ms) |
+|---|---|---|
+| shell and input usable | 71 to 81 ms | about 200 ms |
+| `#/check/github.com` result (snapshot) | 2.4 s | 5.0 s |
+| `#/what-if/_spf.google.com` result | 2.9 s | 5.5 s |
+| `#/check/neo4j.com` result (live DoH) | 2.4 s | 5.0 s |
+
+- Most of the wait is the engine: `relate_bg.wasm` is 9.5 MB (3.4 MB gzip). The snapshot load (parse `graph.json` and
+  the one `LOAD_SNAPSHOT` statement) takes 1.4 s; the header shows the measured figure. App JS 82 kB gzip, worker 18 kB.
+- A what-if takes 170 to 290 ms from `begin()` to `rollback()`, including `radius.cypher` and one `senders.cypher`
+  per site that crosses 10.
+
+## Routes
+
+Hash routes, so a link survives reload and the back button works: `#/check/<domain>?add=<record>`,
+`#/what-if/<record>?change=plus_one|nxdomain|add_vendor&to=<domain>&site=<seed>`, `#/findings`. Picking a site
+replaces the entry instead of pushing one, so the back button leaves the what-if rather than stepping through sites.
+
+## Hardening
+
+- Every statement takes its values as parameters; the read path (`run`, named queries) runs with `readOnly: true`,
+  which Relate enforces inside a transaction too. The worker answers only the methods in its `api` object.
+- Typed names go through `src/domain.ts`: trim, lowercase, strip scheme, `user@`, path, port, trailing dot and
+  `www.`, IDN to punycode, LDH labels, 63/253 length limits, IP addresses refused. Underscores are allowed in labels,
+  unlike strict LDH, because `_spf.google.com` style names are the point of the What if view.
+- The live resolver (`src/engine/spf.ts`) is bounded: depth 10, 100 names per check, 5 s per DoH request with one
+  retry, duplicate and loop guards, and a cap of 2,000 include paths checked before anything is written to the graph
+  (an include loop with fan-out would otherwise make the path queries explode). NXDOMAIN, no SPF, several SPF records,
+  DoH errors, HTTP 429, bad JSON and offline each have their own message.
+- `public/_headers` sets the CSP (`script-src 'self' 'wasm-unsafe-eval'`, `connect-src 'self' https://cloudflare-dns.com`,
+  everything else `self` or `none`), `nosniff`, `no-referrer` and cache rules. The built app runs under it in
+  `wrangler pages dev` with no console errors or warnings.
+- No `dangerouslySetInnerHTML`; record text, including hostile TXT strings, renders as text.
+- If `graph.json` is missing, live checks still work and the header and Findings say so.
 
 ## Where the app differs from the contract
 
 - The snapshot comes from `graph.json`, not `store/zonefall.rl`: the WASM build cannot open `.rl` files.
 - Live checks set `Org` to a two-label guess (three labels for `co.uk`-style suffixes) instead of the public suffix list.
   Snapshot rows keep the crawler's exact org.
-- Findings has no list of dangling includes yet: no named query returns them for all seeds. `build/findings.py` keeps
-  that query privately (`DANGLING_FROM_SEEDS`). Moved to `queries/dangling_from_seeds.cypher` with the same columns
-  (`seed, rank, path, status, redacted`), it shows up in Findings with no web change.
+- `radius.cypher` counts the record's own site when the record is itself a seed (`*0..10`), `top_vendors.cypher` does
+  not (`*1..10`). So What if shows 303 sites reaching `sendgrid.net` where the list says 302.
