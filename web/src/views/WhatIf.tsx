@@ -25,10 +25,12 @@ export function WhatIf({ vendor, params, me }: { vendor: string; params: URLSear
   ];
 
   return (
-    <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-14">
+    // The page's bottom padding moves into the right column, so the records column can reach the bottom of the
+    // window and still has room to stay put at the end of the page.
+    <div className="grid gap-6 lg:-mb-16 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-14">
       <Records vendor={vendor} link={(name) => href('what-if', name, change === 'add_vendor' ? { change, to } : { change })} />
 
-      <section className="min-w-0">
+      <section className="min-w-0 lg:pb-16">
         <p className="text-[15px] text-ink-3">What if this record changes</p>
         <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-4xl"><Name name={vendor} /></h1>
         <nav aria-label="Change" className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-sunk p-1 sm:inline-flex">
@@ -65,8 +67,7 @@ function Records({ vendor, link }: { vendor: string; link: (name: string) => str
   const matches = text ? (names.data ?? []).filter((n) => n.includes(text)).sort((a, b) => (seeds.get(b) ?? 0) - (seeds.get(a) ?? 0)) : null;
 
   return (
-    // Its height leaves room for the page's bottom padding, so at the end of a short page it does not slide up under the header.
-    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-9.5rem)] lg:self-start lg:overflow-y-auto lg:px-2">
+    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:overflow-y-auto lg:px-2 lg:pb-6">
       <button
         type="button"
         onClick={() => setOpen(!open)}
