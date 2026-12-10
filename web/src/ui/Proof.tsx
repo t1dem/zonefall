@@ -27,7 +27,7 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
         <li className={step}>
           <span className="text-ink">change</span>
           <details className="group min-w-0">
-            <summary className="cursor-pointer list-none font-sans text-ink-3 hover:text-ink">
+            <summary className="tap cursor-pointer list-none font-sans text-ink-3 hover:text-ink">
               <span className="inline-block transition-transform group-open:rotate-90">›</span> show write
             </summary>
             <code className="mt-1 block break-words whitespace-pre-wrap">{proof.cypher}</code>

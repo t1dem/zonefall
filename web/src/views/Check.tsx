@@ -192,7 +192,7 @@ function Report({
         </div>
         {spf && (
           <details className="group">
-            <summary className="flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold text-ink select-none">
+            <summary className="tap flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold text-ink select-none">
               <span className="text-ink-3 transition-transform group-open:rotate-90">›</span> The record as published
             </summary>
             <p className="mt-3 rounded-lg bg-page p-3.5 font-mono text-[13px] leading-relaxed text-ink ring-1 ring-line [overflow-wrap:anywhere]">{spf}</p>
@@ -269,7 +269,7 @@ function AddInclude({ me, vendor, first, taken }: { me: string; vendor: string |
               {[true, false].map((isFirst) => (
                 <label
                   key={String(isFirst)}
-                  className={`cursor-pointer rounded-md px-3 py-1 font-medium has-focus-visible:outline-2 has-focus-visible:outline-accent ${first === isFirst ? 'bg-page text-ink shadow-[0_1px_2px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
+                  className={`tap cursor-pointer rounded-md px-3 py-1 font-medium has-focus-visible:outline-2 has-focus-visible:outline-accent ${first === isFirst ? 'bg-page text-ink shadow-[0_1px_2px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
                 >
                   <input
                     type="radio"

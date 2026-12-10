@@ -5,7 +5,7 @@ import { fmt } from './bits';
 export function Cypher({ runs, note }: { runs: Run[]; note?: string }) {
   return (
     <details className="group mt-4 text-[13px] text-ink-3">
-      <summary className="inline-flex max-w-full cursor-pointer list-none items-center gap-1.5 select-none hover:text-ink">
+      <summary className="tap inline-flex max-w-full cursor-pointer list-none items-center gap-1.5 select-none hover:text-ink">
         <span className="shrink-0 transition-transform group-open:rotate-90">›</span>
         <span className="truncate">Cypher: {[...new Set(runs.map((r) => r.query))].join(', ')}</span>
       </summary>

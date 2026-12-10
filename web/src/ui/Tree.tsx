@@ -73,7 +73,7 @@ function TreeRow({ node, range, dim, onActive }: { node: TreeNode; range?: Range
       {isRoot ? (
         <div className="flex min-w-0 flex-1 items-center gap-2.5 px-2">{body}</div>
       ) : (
-        <a href={href('what-if', node.name)} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-2 py-1.5 hover:bg-sunk" title={`What if ${node.name} changes?`}>
+        <a href={href('what-if', node.name)} className="group flex min-w-0 flex-1 items-center gap-2.5 rounded-sm px-2 py-1.5 pointer-coarse:self-stretch pointer-coarse:py-0 hover:bg-sunk" title={`What if ${node.name} changes?`}>
           {body}
         </a>
       )}

@@ -103,7 +103,7 @@ function Records({ vendor, link }: { vendor: string; link: (name: string) => str
             autoComplete="off"
             maxLength={100}
             placeholder={names.data ? `Filter ${fmt(names.data.length)} records` : 'Filter records'}
-            className="mt-3 h-10 w-full rounded-md border border-line bg-page px-3 text-base placeholder:text-ink-3 sm:text-[15px] focus:border-accent focus:ring-3 focus:ring-accent/15 focus-visible:outline-none"
+            className="mt-3 h-10 w-full rounded-md border border-line pointer-coarse:h-11 bg-page px-3 text-base placeholder:text-ink-3 sm:text-[15px] focus:border-accent focus:ring-3 focus:ring-accent/15 focus-visible:outline-none"
           />
           {matches && (
             <p className="mt-2 text-[13px] text-ink-3" aria-live="polite">
@@ -353,7 +353,7 @@ function Detail({ scenario, vendor, site: picked }: { scenario: Change; vendor: 
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="min-w-0 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]"><Name name={site.seed} /></h2>
         <span className="text-[13px] text-ink-3">#{fmt(site.rank)}</span>
-        <a href={href('check', site.seed)} className="-my-2.5 ml-auto py-2.5 text-[15px] font-medium text-accent hover:underline hover:underline-offset-4">
+        <a href={href('check', site.seed)} className="tap -my-2.5 ml-auto py-2.5 text-[15px] font-medium text-accent hover:underline hover:underline-offset-4">
           Open in Check
         </a>
       </div>
