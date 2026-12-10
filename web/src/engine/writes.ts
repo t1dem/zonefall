@@ -41,6 +41,8 @@ export const KNOWN = 'MATCH (d:Domain) WHERE d.name IN $names RETURN d.name AS n
 
 export const RECORD = 'MATCH (d:Domain {name: $name}) RETURN d.status AS status, d.spf AS spf, d.rank AS rank';
 
+export const INCLUDED = 'MATCH (:Domain {name: $me})-[i:INCLUDES]->(:Domain {name: $vendor}) RETURN count(i) AS n';
+
 export const VERSION = "CALL dbms.components() YIELD name, versions WHERE name = 'Relate' RETURN versions[0] AS version";
 
 // Every node, relationship and property the queries read, in a stable order.
@@ -49,7 +51,8 @@ export const FINGERPRINT = `
 MATCH (d:Domain)
 OPTIONAL MATCH (d)-[r:INCLUDES|REDIRECTS]->(t:Domain)
 WITH d, r, t ORDER BY d.name, type(r), r.pos, t.name
-RETURN d.name AS name, d.status AS status, d.own_lookups AS own, type(r) AS rel, r.pos AS pos, t.name AS target`;
+RETURN d.name AS name, d.seed AS seed, d.status AS status, d.spf AS spf, d.own_lookups AS own, d.own_pos AS own_pos,
+       type(r) AS rel, r.pos AS pos, t.name AS target`;
 
 // Each takes its values as parameters. add_vendor puts the include right after the last
 // term that costs a lookup, so it is evaluated after every sender already listed.

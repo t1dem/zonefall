@@ -3,7 +3,7 @@
 import type { RelateDb } from '@relate/relate-wasm';
 import { parseDomain } from '../domain';
 import { resolveTree, type DomainRow, type EdgeRow } from './spf';
-import { FINGERPRINT, KNOWN, RECORD, LOAD_SNAPSHOT, MUTATIONS, SCHEMA, VERSION, WRITE_LIVE, type Scenario } from './writes';
+import { FINGERPRINT, INCLUDED, KNOWN, RECORD, LOAD_SNAPSHOT, MUTATIONS, SCHEMA, VERSION, WRITE_LIVE, type Scenario } from './writes';
 
 const files = import.meta.glob<string>('../../../queries/*.cypher', { query: '?raw', import: 'default', eager: true });
 const QUERIES = new Map(Object.entries(files).map(([path, text]) => [path.split('/').pop()!.replace('.cypher', ''), text.trim().replace(/;$/, '')]));
@@ -63,6 +63,8 @@ const known = (names: string[]) => new Set(exec(KNOWN, { names }).rows.map((r) =
 
 /** Names whose live answer held more than one SPF record (status 'error' in the graph). */
 const severalSpf = new Set<string>();
+/** Names read from DNS in this tab, as opposed to the snapshot. */
+const live = new Set<string>();
 
 /** Puts a name that is not in the graph yet there, from live DNS. */
 async function ensure(name: string) {
@@ -74,6 +76,7 @@ async function ensure(name: string) {
   const tree = await resolveTree(name, known);
   WRITE_LIVE.forEach((s) => exec(s, { domains: tree.rows, edges: tree.edges }));
   tree.several.forEach((n) => severalSpf.add(n));
+  tree.rows.forEach((r) => live.add(r.name));
   return { names: tree.rows.length, unresolved: tree.unresolved, ms: performance.now() - t0 };
 }
 
@@ -138,7 +141,7 @@ const api = {
     const dns = await ensure(name);
     const params = { name };
     const record = exec(RECORD, params).rows[0] as { status: string; spf: string | null; rank: number | null };
-    return { dns, several: severalSpf.has(name), record, ...site(name), dangling: run('dangling', params) };
+    return { dns, live: live.has(name), several: severalSpf.has(name), record, ...site(name), dangling: run('dangling', params) };
   },
 
   // Every site that depends on the record, its lookups before and inside the change,
@@ -178,6 +181,8 @@ const api = {
     if (me === vendor) throw new Error(`${me} cannot include itself.`);
     await ensure(me);
     await ensure(vendor);
+    // A second include of the same record is legal, but it is not the change anyone means to preview.
+    if (exec(INCLUDED, { me, vendor }).rows[0]!.n) throw new Error(`${me} already includes ${vendor}.`);
     const status = (exec(RECORD, { name: vendor }).rows[0]?.status as string) ?? 'error';
     const before = site(me);
     const { value: after, proof } = await transaction('add_vendor', { vendor, me }, () => site(me));

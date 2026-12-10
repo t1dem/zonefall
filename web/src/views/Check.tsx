@@ -98,9 +98,11 @@ function Report({ result, add, active, onActive }: { result: CheckResult; add: s
   const hidden = groups.reduce((s, g) => s + g.hidden, 0);
   const source = result.dns
     ? `live DNS · ${plural(result.dns.names, 'record')} in ${Math.round(result.dns.ms)} ms${result.dns.unresolved ? ` · ${result.dns.unresolved} could not be read` : ''}`
-    : rank
-      ? `Tranco #${rank} · snapshot`
-      : 'snapshot';
+    : result.live
+      ? 'live DNS · read earlier in this tab'
+      : rank
+        ? `Tranco #${rank} · snapshot`
+        : 'snapshot';
 
   const title = (
     <div className="flex flex-wrap items-baseline gap-x-4 gap-y-1">
@@ -236,7 +238,7 @@ function AddInclude({ me, vendor }: { me: string; vendor: string | null }) {
               autoCapitalize="none"
               autoComplete="off"
               maxLength={300}
-              placeholder="sendgrid.net"
+              placeholder="amazonses.com"
               aria-invalid={problem ? true : undefined}
               aria-describedby={problem ? 'add-problem' : undefined}
               className="h-full min-w-0 flex-1 bg-transparent pr-3 pl-0.5 placeholder:text-ink-3 focus-visible:outline-none"

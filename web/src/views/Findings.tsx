@@ -43,7 +43,7 @@ export function Findings() {
 
       <div className="mt-8 grid gap-x-8 gap-y-10 lg:grid-cols-2 2xl:grid-cols-3">
         <Sites title="Already over the limit" note="Read to the end, their record needs more than 10 allowed lookups. A check that gets that far returns permerror." run={over.data} />
-        <Sites title="On the edge" note="One more lookup anywhere in their tree and the last sender needs 11 of 10 allowed lookups." run={edge.data} />
+        <Sites title="On the edge" note="They need 9 or 10 of 10 allowed lookups, read to the end. One or two more anywhere in their tree and the last sender is past 10." run={edge.data} />
         <List title="One more lookup here moves the most sites past 10" note="If this record cost one lookup more, this many sites would need more than 10." run={worst.data}>
           {worst.data?.rows.map((w) => (
             <Row key={String(w.name)} href={href('what-if', String(w.name))}>
