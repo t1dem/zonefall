@@ -134,6 +134,12 @@ The benchmark also caught Zonefall leaving out a fact that mattered (the site al
 vendor inside another include); the tool reports it now. Method, tables, transcripts and limits are
 in [agent/RESULTS.md](agent/RESULTS.md).
 
+Round 2 showed that the graph only helps when the model decides to ask. So there is also a Claude
+Code hook, [agent/spf_hook.py](agent/spf_hook.py): after every edit it counts the SPF records in the
+file against the store and blocks one that needs more than 10. In a follow-up run, designed after
+round 2, an agent with no rule and no tools wrote a record past 10 three times; the hook caught each
+one and the agent fixed the file.
+
 ## Reproduce the data
 
 ```bash

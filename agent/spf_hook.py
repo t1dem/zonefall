@@ -18,6 +18,8 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 STORE = ROOT / "store/zonefall.rl"
+sys.path.insert(0, str(ROOT))
+from crawler.spf import parse  # noqa: E402  (one parser for the crawl and for the hook)
 
 
 def spf_in(text):
@@ -29,20 +31,10 @@ def spf_in(text):
 
 
 def terms(record):
-    """[(kind, target)] up to the first all term; kind is 'include', 'redirect' or 'own'."""
-    out = []
-    for term in record.split()[1:]:
-        low = term.lower().lstrip("+-~?")
-        mech = low.split(":")[0].split("/")[0]
-        if low.startswith("include:"):
-            out.append(("include", low[8:].rstrip(".")))
-        elif low.startswith("redirect="):
-            out.append(("redirect", low[9:].rstrip(".")))
-        elif mech in ("a", "mx", "exists", "ptr"):
-            out.append(("own", None))
-        elif mech == "all":  # RFC 7208 5.1: nothing after all is tested, and redirect is ignored
-            return [t for t in out if t[0] != "redirect"]
-    return out
+    """[(kind, target)] in record order, from the crawler's parser; kind is 'include', 'redirect' or 'own'."""
+    p = parse(record)
+    ordered = sorted([(pos, "include", t) for pos, t in p["includes"]] + [(pos, "own", None) for pos in p["own_pos"]])
+    return [(kind, t) for _, kind, t in ordered] + ([("redirect", p["redirect"])] if p["redirect"] else [])
 
 
 def check(conn, query, record):

@@ -30,7 +30,7 @@ build:
 	$(PY) -m build.findings
 
 test:
-	$(PY) -m pytest -q tests
+	$(PY) -m pytest -q tests agent/test_hook.py
 
 # make query Q=lookups NAME=github.com
 # make query Q=paths SEED=github.com NAME=ab.sendgrid.net
