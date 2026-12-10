@@ -58,7 +58,8 @@ def main():
     for seed in sorted(crossed.keys() - {path[0] for path in paths}):
         print(f"{seed}: mail matched after its last include needs {crossed[seed]} of 10 allowed lookups")
     unchanged = digest() == start
-    print(f"{len(crossed)} seeds need more than 10 lookups on some sender path if {name} costs one more")
+    sites = "1 more site needs" if len(crossed) == 1 else f"{len(crossed)} more sites need"
+    print(f"{sites} more than 10 lookups, read to the end, if {name} costs one more")
     print(f"same seeds as breaks_if_plus_one.cypher: {crossed == predicted}")
     print(f"store unchanged: {unchanged} (sha256 {start[:16]})")
     if crossed != predicted or not unchanged:
