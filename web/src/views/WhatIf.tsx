@@ -64,7 +64,8 @@ function Records({ vendor, link }: { vendor: string; link: (name: string) => str
   const matches = text ? (names.data ?? []).filter((n) => n.includes(text)).sort((a, b) => (seeds.get(b) ?? 0) - (seeds.get(a) ?? 0)) : null;
 
   return (
-    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:px-2">
+    // Its height leaves room for the page's bottom padding, so at the end of a short page it does not slide up under the header.
+    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-9.5rem)] lg:self-start lg:overflow-y-auto lg:px-2">
       <button
         type="button"
         onClick={() => setOpen(!open)}

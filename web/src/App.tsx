@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { href, useRoute, type View } from './route';
 import { Check } from './views/Check';
 import { WhatIf } from './views/WhatIf';
@@ -24,26 +24,7 @@ export function App() {
 
   return (
     <div className="flex min-h-dvh flex-col">
-      <header className="sticky top-0 z-20 border-b border-line bg-page/95 backdrop-blur-sm">
-        <div className="mx-auto flex h-14 max-w-[1440px] items-center gap-3 px-4 sm:gap-8 sm:px-8">
-          <a href={href('check', me)} className="flex items-center gap-2 text-base font-semibold tracking-tight">
-            <img src="/favicon.svg" alt="" className="size-5" />
-            Zonefall
-          </a>
-          <nav className="flex h-full text-[15px]" aria-label="Views">
-            {TABS.map(([id, label]) => (
-              <a
-                key={id}
-                href={id === 'check' ? href('check', me) : href(id)}
-                aria-current={route.view === id ? 'page' : undefined}
-                className={`-mb-px flex items-center border-b-2 px-2.5 font-medium sm:px-3 ${route.view === id ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink'}`}
-              >
-                {label}
-              </a>
-            ))}
-          </nav>
-        </div>
-      </header>
+      <Header view={route.view} me={me} />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-16 sm:px-8 sm:pt-8">
         {route.view === 'what-if' ? (
@@ -55,5 +36,62 @@ export function App() {
         )}
       </main>
     </div>
+  );
+}
+
+/** Logo and the three views. Flat at the top of the page; a hairline appears once the page scrolls under it. */
+function Header({ view, me }: { view: View; me: string }) {
+  const [scrolled, setScrolled] = useState(false);
+  useEffect(() => {
+    const update = () => setScrolled(scrollY > 4);
+    update();
+    addEventListener('scroll', update, { passive: true });
+    return () => removeEventListener('scroll', update);
+  }, []);
+
+  // One white pill slides to the current view instead of each tab switching its own background.
+  const nav = useRef<HTMLElement>(null);
+  const [pill, setPill] = useState<{ x: number; width: number } | null>(null);
+  useLayoutEffect(() => {
+    const el = nav.current!;
+    const place = () => {
+      const tab = el.querySelector<HTMLElement>('[aria-current=page]');
+      if (tab) setPill({ x: tab.offsetLeft, width: tab.offsetWidth });
+    };
+    place();
+    // The tabs change width when the web font arrives.
+    const observer = new ResizeObserver(place);
+    observer.observe(el);
+    return () => observer.disconnect();
+  }, [view]);
+
+  return (
+    <header className={`sticky top-0 z-20 bg-page transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_0_var(--color-line)]' : ''}`}>
+      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-8">
+        <a href={href('check', me)} className="flex items-center gap-2 justify-self-start text-[17px] font-semibold tracking-tight">
+          <img src="/favicon.svg" alt="" className="size-6" />
+          <span className="max-[359px]:sr-only">Zonefall</span>
+        </a>
+        <nav ref={nav} aria-label="Views" className="relative flex rounded-lg bg-sunk p-1 text-[14px] sm:text-[15px]">
+          {pill && (
+            <span
+              aria-hidden
+              className="absolute inset-y-1 left-0 rounded-[7px] bg-page shadow-[0_1px_3px_oklch(0.2_0.015_260/0.12)] transition-[translate,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+              style={{ translate: `${pill.x}px 0`, width: pill.width }}
+            />
+          )}
+          {TABS.map(([id, label]) => (
+            <a
+              key={id}
+              href={id === 'check' ? href('check', me) : href(id)}
+              aria-current={view === id ? 'page' : undefined}
+              className={`relative flex h-9 items-center rounded-[7px] px-3.5 font-medium whitespace-nowrap transition-colors sm:px-4 ${view === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}
+            >
+              {label}
+            </a>
+          ))}
+        </nav>
+      </div>
+    </header>
   );
 }
