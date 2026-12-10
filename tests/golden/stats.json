@@ -9,9 +9,9 @@
    "on_edge": 314,
    "deepest_chain": 10,
    "domains": 8449,
-   "orgs": 5753,
+   "orgs": 5754,
    "dangling_targets": 14,
-   "takeover_candidates": 1
+   "takeover_candidates": 0
   }
  ]
 }

@@ -16,7 +16,7 @@
   },
   {
    "name": "amazonses.com",
-   "seeds": 560,
+   "seeds": 561,
    "status": "spf",
    "own_lookups": 0
   },
@@ -28,7 +28,7 @@
   },
   {
    "name": "_spf.salesforce.com",
-   "seeds": 374,
+   "seeds": 373,
    "status": "spf",
    "own_lookups": 1
   },
@@ -262,7 +262,7 @@
   },
   {
    "name": "_spf.atlassian.net",
-   "seeds": 25,
+   "seeds": 26,
    "status": "spf",
    "own_lookups": 0
   },
@@ -459,6 +459,18 @@
    "own_lookups": 0
   },
   {
+   "name": "a.hichina.mail.aliyun.com",
+   "seeds": 15,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
+   "name": "b.hichina.mail.aliyun.com",
+   "seeds": 15,
+   "status": "spf",
+   "own_lookups": 0
+  },
+  {
    "name": "spf.messagingengine.com",
    "seeds": 15,
    "status": "spf",
@@ -478,18 +490,6 @@
   },
   {
    "name": "_spf.intacct.com",
-   "seeds": 14,
-   "status": "spf",
-   "own_lookups": 0
-  },
-  {
-   "name": "a.hichina.mail.aliyun.com",
-   "seeds": 14,
-   "status": "spf",
-   "own_lookups": 0
-  },
-  {
-   "name": "b.hichina.mail.aliyun.com",
    "seeds": 14,
    "status": "spf",
    "own_lookups": 0
