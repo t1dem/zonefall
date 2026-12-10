@@ -30,6 +30,7 @@ ATTEMPTS = 4
 LIMIT = asyncio.Semaphore(32)
 # ICANN suffixes only: the Org is who you pay a registrar for, and an unknown TLD cannot be registered.
 PSL = PublicSuffixList(only_icann=True, accept_unknown=False)
+HOSTNAME = re.compile(r"^[a-z0-9-]+(\.[a-z0-9-]+)+$")
 DATA = Path("data")
 
 
@@ -104,7 +105,8 @@ async def crawl(seeds):
 async def unregistered(name):
     """True when the registrable domain of a dangling name does not exist at all (NS and SOA NXDOMAIN)."""
     org = PSL.privatesuffix(name)
-    if org is None:
+    # A broken record can glue terms into one name ('x.jpinclude:y.net'); a registrar only sells LDH names.
+    if org is None or not HOSTNAME.match(org):
         return False
     answers = await asyncio.gather(ask(org, "NS", 0), ask(org, "SOA", 1))
     return all(a is not None and a.rcode() == dns.rcode.NXDOMAIN for a in answers)
