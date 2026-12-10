@@ -1,0 +1,42 @@
+{
+ "query": "deepest_chains",
+ "params": {
+  "depth": 10
+ },
+ "rows": [
+  {
+   "seed": "trendyol.com",
+   "rank": 1001,
+   "path": [
+    "trendyol.com",
+    "_u.trendyol.com._spf.dmarcla.com",
+    "nb0._u.trendyol.com._spf.dmarcla.com",
+    "nb1._u.trendyol.com._spf.dmarcla.com",
+    "nb2._u.trendyol.com._spf.dmarcla.com",
+    "nb3._u.trendyol.com._spf.dmarcla.com",
+    "nb4._u.trendyol.com._spf.dmarcla.com",
+    "nb5._u.trendyol.com._spf.dmarcla.com",
+    "nb6._u.trendyol.com._spf.dmarcla.com",
+    "nb7._u.trendyol.com._spf.dmarcla.com",
+    "nb8._u.trendyol.com._spf.dmarcla.com"
+   ]
+  },
+  {
+   "seed": "ninjarmm.com",
+   "rank": 2049,
+   "path": [
+    "ninjarmm.com",
+    "spf0.ninjaone.com",
+    "spf1.ninjaone.com",
+    "spf2.ninjaone.com",
+    "spf3.ninjaone.com",
+    "spf4.ninjaone.com",
+    "spf5.ninjaone.com",
+    "spf6.ninjaone.com",
+    "spf7.ninjaone.com",
+    "spf8.ninjaone.com",
+    "spf9.ninjaone.com"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,279 @@
+{
+ "query": "dangling_from_seeds",
+ "params": {},
+ "rows": [
+  {
+   "seed": "withgoogle.com",
+   "rank": 222,
+   "path": [
+    "withgoogle.com",
+    "_spf.a.bluestatedigital.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "withgoogle.com",
+   "rank": 222,
+   "path": [
+    "withgoogle.com",
+    "_spf.ip.bluestatedigital.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "mobile.de",
+   "rank": 282,
+   "path": [
+    "mobile.de",
+    "spf.ecgmail.cloud"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "gcdn.co",
+   "rank": 440,
+   "path": [
+    "gcdn.co",
+    "spf.gc.onl",
+    "net2.gc.onl"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "npr.org",
+   "rank": 510,
+   "path": [
+    "npr.org",
+    "c9eb27a2d7.berenice.eoidentity.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "hotpepper.jp",
+   "rank": 1158,
+   "path": [
+    "hotpepper.jp",
+    "ap-northeast-1.rls-presidio.net"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "indiamart.com",
+   "rank": 1207,
+   "path": [
+    "indiamart.com",
+    "spf6.indiamart.com",
+    "freshemail.io"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "admanmedia.com",
+   "rank": 1239,
+   "path": [
+    "admanmedia.com",
+    "me-ss2-sjqx4q.mailengine1.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "bookmyshow.com",
+   "rank": 1389,
+   "path": [
+    "bookmyshow.com",
+    "securemail.zscalerthree.net"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "bakusai.com",
+   "rank": 1607,
+   "path": [
+    "bakusai.com",
+    "spf-bma.mpme.jpinclude:nocla.net"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "salonboard.com",
+   "rank": 1713,
+   "path": [
+    "salonboard.com",
+    "ap-northeast-1.rls-presidio.net"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "salonboard.com",
+   "rank": 1713,
+   "path": [
+    "salonboard.com",
+    "dev.ap-northeast-1.rls-presidio.net"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "psychologytoday.com",
+   "rank": 1720,
+   "path": [
+    "psychologytoday.com",
+    "mxlogic.net"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "globalcdn.co",
+   "rank": 2715,
+   "path": [
+    "globalcdn.co",
+    "spf.gc.onl",
+    "net2.gc.onl"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "ciscospark.com",
+   "rank": 2726,
+   "path": [
+    "ciscospark.com",
+    "mail-a.ciscospark.com"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "asahi.com",
+   "rank": 2916,
+   "path": [
+    "asahi.com",
+    "spft-v1.apfmail.asahi.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "ventraip.net.au",
+   "rank": 3435,
+   "path": [
+    "ventraip.net.au",
+    "ip4-spf.ventraip.com.au"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "ventraip.net.au",
+   "rank": 3435,
+   "path": [
+    "ventraip.net.au",
+    "ip6-spf.ventraip.com.au"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "lonelyplanet.com",
+   "rank": 3993,
+   "path": [
+    "lonelyplanet.com",
+    "_spf.acquia.com"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "propublica.org",
+   "rank": 4035,
+   "path": [
+    "propublica.org",
+    "mta.salesforce.com"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "michaels.com",
+   "rank": 4216,
+   "path": [
+    "michaels.com",
+    "maile.workamajig.com"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "michaels.com",
+   "rank": 4216,
+   "path": [
+    "michaels.com",
+    "mailw.workamajig.com"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "adspower.net",
+   "rank": 4630,
+   "path": [
+    "adspower.net",
+    "_spf.mlsend.com.dm.aliyun.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "thepoizon.ru",
+   "rank": 4644,
+   "path": [
+    "thepoizon.ru",
+    "zendesk.mail.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "aps.org",
+   "rank": 4747,
+   "path": [
+    "aps.org",
+    "spf7.apsmail.org"
+   ],
+   "status": "no_spf",
+   "redacted": false
+  },
+  {
+   "seed": "flowgpt.com",
+   "rank": 4750,
+   "path": [
+    "flowgpt.com",
+    "dc-aa8e722993._spfm.flowgpt.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  },
+  {
+   "seed": "zohopublic.com",
+   "rank": 4851,
+   "path": [
+    "zohopublic.com",
+    "spf1.zho.com"
+   ],
+   "status": "nxdomain",
+   "redacted": false
+  }
+ ]
+}

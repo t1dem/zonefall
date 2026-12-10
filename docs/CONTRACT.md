@@ -122,6 +122,10 @@ A test asserts that the browser (WASM) and the CLI return the same rows.
 - `senders.cypher` (`$name`): per-sender lookup range, see "What the count means".
 - `over_limit.cypher`, `on_edge.cypher`: seeds already over 10, seeds at 9 or 10.
 - `stats.cypher`: totals for the findings page.
+- `dangling_from_seeds.cypher`: sites that reach a missing or SPF-less name, with the path.
+- `worst_plus_one.cypher`: the single one-lookup changes that push the most sites past 10.
+- `deepest_chains.cypher` (`$depth`): include chains of that many hops.
+- `paths.cypher` (`$seed`, `$name`): every path from a site to a record.
 
 ## What-if is a real transaction
 

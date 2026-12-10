@@ -1,0 +1,16 @@
+{
+ "query": "paths",
+ "params": {
+  "seed": "github.com",
+  "name": "ab.sendgrid.net"
+ },
+ "rows": [
+  {
+   "path": [
+    "github.com",
+    "sendgrid.net",
+    "ab.sendgrid.net"
+   ]
+  }
+ ]
+}

@@ -1,0 +1,46 @@
+{
+ "query": "worst_plus_one",
+ "params": {},
+ "rows": [
+  {
+   "name": "spf.protection.outlook.com",
+   "seeds_past_10": 60
+  },
+  {
+   "name": "_spf.salesforce.com",
+   "seeds_past_10": 47
+  },
+  {
+   "name": "amazonses.com",
+   "seeds_past_10": 44
+  },
+  {
+   "name": "_spf.google.com",
+   "seeds_past_10": 39
+  },
+  {
+   "name": "ab.sendgrid.net",
+   "seeds_past_10": 37
+  },
+  {
+   "name": "sendgrid.net",
+   "seeds_past_10": 34
+  },
+  {
+   "name": "mail.zendesk.com",
+   "seeds_past_10": 33
+  },
+  {
+   "name": "_spf1.mailgun.org",
+   "seeds_past_10": 25
+  },
+  {
+   "name": "_spf2.mailgun.org",
+   "seeds_past_10": 25
+  },
+  {
+   "name": "_spf.mailgun.org",
+   "seeds_past_10": 23
+  }
+ ]
+}
