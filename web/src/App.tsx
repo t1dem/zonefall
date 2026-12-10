@@ -1,65 +1,66 @@
 import { useEffect, useState } from 'react';
 import { useRelate } from './useRelate';
+import { href, useRoute, type View } from './route';
 import { Check } from './views/Check';
 import { WhatIf } from './views/WhatIf';
 import { Findings } from './views/Findings';
+import { fmt } from './ui/bits';
 
-const TABS = [
+const TABS: [View, string][] = [
   ['check', 'Check'],
   ['what-if', 'What if'],
   ['findings', 'Findings'],
-] as const;
-
-function useRoute() {
-  const [hash, setHash] = useState(location.hash);
-  useEffect(() => {
-    const update = () => setHash(location.hash);
-    addEventListener('hashchange', update);
-    return () => removeEventListener('hashchange', update);
-  }, []);
-  const [view = 'check', ...rest] = hash.replace(/^#\/?/, '').split('/');
-  return { view: view || 'check', arg: decodeURIComponent(rest.join('/')) };
-}
+];
 
 export function App() {
-  const { view, arg } = useRoute();
+  const route = useRoute();
+  // The domain checked last: What if offers to add a record to it.
   const [me, setMe] = useState('github.com');
-  const domain = view === 'check' && arg ? arg : me;
-  useEffect(() => setMe(domain), [domain]);
+  const domain = route.view === 'check' && route.arg ? route.arg : me;
+  useEffect(() => {
+    setMe(domain);
+  }, [domain]);
   useEffect(() => {
     scrollTo(0, 0);
-  }, [view]);
+  }, [route.view]);
   const info = useRelate('info');
 
   return (
-    <div className="min-h-dvh">
-      <header className="sticky top-0 z-20 border-b border-line bg-page/90 backdrop-blur">
-        <div className="mx-auto flex h-14 max-w-[1320px] items-center gap-4 px-4 sm:gap-8 sm:px-6">
-          <a href="#/" className="flex items-center gap-2 font-semibold tracking-tight">
-            <img src="/favicon.svg" alt="" className="size-6" />
+    <div className="flex min-h-dvh flex-col">
+      <header className="sticky top-0 z-20 border-b border-line bg-page">
+        <div className="flex h-12 items-center gap-3 px-4 sm:gap-6 sm:px-6">
+          <a href={href('check', me)} className="flex items-center gap-2 text-[15px] font-semibold tracking-tight">
+            <img src="/favicon.svg" alt="" className="size-5" />
             Zonefall
           </a>
-          <nav className="flex gap-1 text-sm">
+          <nav className="flex h-full text-sm" aria-label="Views">
             {TABS.map(([id, label]) => (
               <a
                 key={id}
-                href={id === 'check' ? `#/check/${me}` : `#/${id}`}
-                className={`rounded-sm px-2.5 py-1.5 font-medium sm:px-3 ${view === id ? 'bg-ink text-page' : 'text-ink-2 hover:bg-sunk hover:text-ink'}`}
+                href={id === 'check' ? href('check', me) : href(id)}
+                aria-current={route.view === id ? 'page' : undefined}
+                className={`flex items-center border-b-2 px-2.5 font-medium sm:px-3 ${route.view === id ? 'border-ink text-ink' : 'border-transparent text-ink-3 hover:text-ink'}`}
               >
                 {label}
               </a>
             ))}
           </nav>
-          <EngineLine info={info.data} className="ml-auto hidden text-right lg:block" />
+          <EngineLine info={info.data} error={info.error} className="ml-auto hidden text-right lg:block" />
         </div>
       </header>
 
-      <main className="mx-auto max-w-[1320px] px-4 pt-6 pb-16 sm:px-6 sm:pt-8">
-        {view === 'what-if' ? <WhatIf vendor={arg || '_spf.google.com'} me={me} /> : view === 'findings' ? <Findings /> : <Check domain={domain} />}
+      <main className="flex-1 px-4 pt-5 pb-12 sm:px-6 sm:pt-6">
+        {route.view === 'what-if' ? (
+          <WhatIf vendor={route.arg || '_spf.google.com'} params={route.params} me={me} />
+        ) : route.view === 'findings' ? (
+          <Findings />
+        ) : (
+          <Check domain={domain} add={route.params.get('add')} />
+        )}
       </main>
 
-      <footer className="mx-auto max-w-[1320px] px-4 pb-10 sm:px-6 lg:hidden">
-        <EngineLine info={info.data} />
+      <footer className="border-t border-line px-4 py-4 sm:px-6 lg:hidden">
+        <EngineLine info={info.data} error={info.error} />
       </footer>
     </div>
   );
@@ -67,16 +68,18 @@ export function App() {
 
 type Info = ReturnType<typeof useRelate<'info'>>['data'];
 
-function EngineLine({ info, className = '' }: { info: Info; className?: string }) {
+function EngineLine({ info, error, className = '' }: { info: Info; error?: string; className?: string }) {
   const stats = info?.stats?.rows[0];
   return (
-    <p className={`text-xs leading-relaxed text-ink-3 ${className}`}>
-      {!info
-        ? 'Starting Relate in this tab…'
-        : `Relate ${info.version} running in this tab` +
-          (stats && info.snapshot
-            ? ` · ${Number(stats.domains).toLocaleString('en-US')} records from the top ${Number(stats.seeds).toLocaleString('en-US')} sites, crawled ${new Date(info.snapshot.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, loaded in ${(info.snapshot.loadMs / 1000).toFixed(1)} s`
-            : ' · no snapshot loaded, checks use live DNS')}
+    <p className={`text-xs leading-relaxed text-ink-3 ${className}`} aria-live="polite">
+      {error
+        ? `Relate could not start: ${error}`
+        : !info
+          ? 'Starting Relate in this tab…'
+          : `Relate ${info.version} in this tab · ` +
+            (stats && info.snapshot
+              ? `${fmt(stats.domains)} records from the top ${fmt(stats.seeds)} sites, crawled ${new Date(info.snapshot.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, loaded in ${(info.snapshot.loadMs / 1000).toFixed(1)} s`
+              : 'the snapshot is missing, so checks use live DNS only')}
     </p>
   );
 }

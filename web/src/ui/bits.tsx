@@ -1,17 +1,22 @@
 import type { ReactNode } from 'react';
 
-export function Card({ children, className = '' }: { children: ReactNode; className?: string }) {
-  return <section className={`min-w-0 rounded-md bg-surface p-5 shadow-card sm:p-6 ${className}`}>{children}</section>;
-}
-
-const VERDICT: Record<string, string> = {
-  OK: 'bg-ok-soft text-ok',
-  EDGE: 'bg-edge-soft text-edge-ink',
-  PERMERROR: 'bg-fail-soft text-fail',
+const VERDICT: Record<string, [string, string]> = {
+  OK: ['within the limit', 'text-ok'],
+  EDGE: ['on the edge', 'text-edge'],
+  PERMERROR: ['past the limit', 'text-fail'],
 };
 
 export function Verdict({ verdict }: { verdict: string }) {
-  return <span className={`rounded-sm px-2 py-0.5 text-xs font-semibold tracking-wide ${VERDICT[verdict]}`}>{verdict}</span>;
+  const [label, tone] = VERDICT[verdict] ?? [verdict, ''];
+  return <span className={`text-sm font-medium ${tone}`}>{label}</span>;
 }
 
 export const fmt = (n: unknown) => Number(n).toLocaleString('en-US');
+
+/** A section heading inside a panel. */
+export function Heading({ children }: { children: ReactNode }) {
+  return <h2 className="text-[13px] font-medium text-ink-3">{children}</h2>;
+}
+
+/** A sender path's lookups in the contract's words: "9 to 11", or "11" when both ends agree. */
+export const range = (s: Record<string, unknown>) => (s.min_lookups === s.max_lookups ? `${s.max_lookups}` : `${s.min_lookups} to ${s.max_lookups}`);
