@@ -1,0 +1,3 @@
+-r crawler/requirements.txt
+relate-db==1.6.0
+pytest==9.2.0
