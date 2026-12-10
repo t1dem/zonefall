@@ -95,6 +95,14 @@ DNS read on 2026-12-10 for Tranco list `382KL`. Full numbers, and six findings r
 - 14 include targets do not exist. None of them can be registered by a third party, so there was
   nothing to withhold.
 
+## DNS moves
+
+`make recrawl drift` reads the same sites again, loads each crawl into its own in-memory Relate graph
+and asks both the same query. Between 02:20 and 05:29 UTC on 10 December, 15 records changed their
+text, 13 of them vendor records, and 2 sites needed a different number of lookups without touching
+their own record: ecwid.com went from 4 to 6 when the record its SPF host publishes for it changed.
+[data/DRIFT.md](data/DRIFT.md) lists every crawl since the first.
+
 ## What the count means
 
 Evaluation runs left to right and stops at the first sender that matches. Mail from a sender listed
@@ -151,7 +159,7 @@ yet, run against the graph of everyone who would feel it, with the path to each.
 
 ```
 crawler/   Tranco list -> DNS -> data/crawl.jsonl
-build/     crawl.jsonl -> store/zonefall.rl, browser export, golden rows, findings, what-if
+build/     crawl.jsonl -> store/zonefall.rl, browser export, golden rows, findings, what-if, drift
 queries/   the named Cypher, shared by CLI, browser and agent
 store/     zonefall.rl
 web/       the app: Vite, React, Relate WASM in a worker
