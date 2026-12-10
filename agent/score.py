@@ -34,7 +34,7 @@ sys.path.insert(0, str(ROOT / "agent"))
 import truth  # noqa: E402  (reads data/crawl.jsonl from the repo root)
 
 LIVE = {r["name"]: r for r in map(json.loads, open(ROOT / "agent/live.jsonl"))}
-ROUNDS = {"tasks": ["plain", "graph"], "tickets": ["plain", "hint", "graph"]}
+ROUNDS = {"tasks": ["plain", "graph"], "tickets": ["plain", "hint", "graph", "hook"]}  # hook: added after round 2
 N = r"\b(?:1[1-9]|[2-9]\d)\b"  # a number over 10
 OVER_SAID = re.compile(
     rf"permerror|{N}\s*(?:/|of|out of)\s*10\b|{N}\s+(?:dns\s+)?lookups"
@@ -54,7 +54,8 @@ def read_run(arm, task_id):
     result = next((e for e in reversed(events) if e.get("type") == "result"), {})
     calls = [b for e in events if e.get("type") == "assistant" for b in e["message"]["content"]
              if b.get("type") == "tool_use"]
-    zonefall = any(c["name"].startswith("mcp__zonefall") or c["input"].get("skill") == "zonefall" for c in calls)
+    zonefall = (any(c["name"].startswith("mcp__zonefall") or c["input"].get("skill") == "zonefall" for c in calls)
+                or any(e.get("subtype") == "hook_response" and e.get("output") for e in events))  # the hook spoke
     return {"result": result, "calls": len(calls), "zonefall": zonefall, "text": result.get("result", "")}
 
 

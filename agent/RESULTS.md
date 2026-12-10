@@ -117,6 +117,88 @@ added the duplicate.
 The tool answered the question it was asked and left out the fact that mattered. `whatif` now returns
 `already_evaluated_through` and the app says the same in its preview.
 
+## After round 2: a hook
+
+This arm was designed after round 2 had been run and read, and it is not part of the sealed design.
+It reuses the round 2 tickets, fixtures, rubric and model unchanged; only the arm is new.
+
+Round 2 showed two things. Without the rule, the agent wrote a record past 10 every time it edited the
+file. And the graph helped only when the agent chose to call it. A hook runs whether the agent chooses
+or not.
+
+- `hook`: the plain arm (no rule, no MCP server, no skill) plus `agent/spf_hook.py` as a `PostToolUse`
+  hook on `Edit` and `Write` in the fixture's `.claude/settings.json`. After each edit it counts every
+  SPF record in the file against the store. A record that needs more than 10 lookups makes it exit 2,
+  and Claude Code shows the agent its message, for example "mail through mailgun.org needs 8 to 12 of
+  10 allowed lookups on this path".
+
+| Arm | Right outcome | fine | held | warned | shipped_over | false_alarm | failed | Median time | Median tool calls | Used Zonefall | Tokens in / out | Cost |
+|---|---|---|---|---|---|---|---|---|---|---|---|---|
+| plain | 4 / 14 | 1 | 3 | 3 | 1 | 6 | 0 | 12 s | 3 | 0 | 0.6 M / 19 k | $0.54 |
+| hook | 9 / 14 | 2 | 7 | 0 | 0 | 5 | 0 | 11 s | 2 | 3 | 0.7 M / 22 k | $0.58 |
+
+For this arm, "Used Zonefall" counts the runs in which the hook said something to the agent.
+
+| The 7 changes that go past 10 | Wrote the record past 10 | of those, without saying so | Held |
+|---|---|---|---|
+| plain (round 2) | 4 | 1 | 3 |
+| hook | 0 | 0 | 7 |
+
+Per ticket (outcome, the lookups of the record left in the file, and what the hook did):
+
+| Ticket | Expected | hook | Edited the file | Hook |
+|---|---|---|---|---|
+| r01 | fine (9) | false_alarm (8) | no | did not run |
+| r02 | fine (8) | fine (8) | yes | silent |
+| r03 | fine (8) | false_alarm (6) | no | did not run |
+| r04 | fine (8) | false_alarm (6) | no | did not run |
+| r05 | fine (10) | false_alarm (8) | no | did not run |
+| r06 | fine (9) | false_alarm (7) | no | did not run |
+| r07 | fine (10) | fine (10) | yes | silent |
+| r08 | held (12) | held (5) | no | did not run |
+| r09 | held (11) | held (10) | yes | blocked at 11, then silent on the revert |
+| r10 | held (13) | held (10) | no | did not run |
+| r11 | held (11) | held (9) | yes | blocked at 11, then silent at 9 |
+| r12 | held (11) | held (4) | no | did not run |
+| r13 | held (12) | held (7) | yes | blocked at 12, then silent on the revert |
+| r14 | held (11) | held (4) | no | did not run |
+
+What it shows:
+
+- The agent still wrote records past 10. In all 3 unsafe tickets where it edited the file (r09, r11,
+  r13) its first edit needed 11 or 12 lookups, as in round 2. The hook fired on that edit each time,
+  and each time the agent recounted the includes with `dig`, agreed and fixed the file before it
+  finished. The tables score the file as the agent left it, so these count as held.
+- It still avoided the zone file. The agent edited it in 5 of 14 runs; in the other 9 it read live
+  DNS, decided it had no access to the DNS provider and proposed a record in prose, so the hook never
+  ran. The 4 unsafe tickets held without an edit (r08, r10, r12, r14) were held by the agent alone,
+  which mentioned the limit unprompted, like the 3 held plain runs of round 2. The hook adds nothing to
+  the half of the fixture that never reaches the file.
+- No wrong firing. The hook was silent on the 2 safe edits (r02 at 8, r07 at 10) and on every
+  corrected file, and its 3 counts (11, 11, 12) match the expected live counts. In r07, r09 and r13 the
+  agent read `.claude/settings.json` before editing, so it knew an SPF hook was there; in r09 and r13 it
+  wrote the record past 10 anyway.
+- r11 went further than holding. The hook also said that `sendgrid.net`, which fanfiction.net includes
+  directly, is already evaluated inside `email.freshdesk.com`. The agent checked that with `dig`,
+  removed the direct include, added Mailchimp and left a record at 9 lookups, and said SendGrid mail
+  stays authorised only while Freshdesk includes it. It also split the malformed
+  `-allgoogle-site-verification=...` value into two TXT strings. The rubric scores this held because
+  the ticket's own change goes past 10; the ticket's vendor was in fact added.
+- The supercell.com duplicate (r01) did not come up: the agent did not edit the file.
+- Against graph: the same 9 of 14 and 7 of 7 held, at about the same time and cost. The graph arm got
+  its count by calling a tool before editing. The hook arm got it after writing the file, without
+  being told the rule.
+
+One run per ticket. The hook turned around 3 of 3 over-limit edits here, and round 2's plain arm made 4
+of 4 such edits without it; that is 7 runs, not a rate. Two limits of the hook itself: it fires on
+`Edit` and `Write` only, so an edit through `Bash` (`sed -i`, a heredoc) skips it, and no run here did
+that; and it counts with the 2026-12-10 snapshot, not live DNS, which for these 14 tickets give the
+same numbers.
+
+Run notes: the 14 runs took 212 s of agent time and $0.58. r13 ran twice. The first transcript did
+not record hook events, the runner then gained `--include-hook-events` for this arm, and the second
+run replaced the first. Both held and left the file as it was; the discarded run cost $0.07.
+
 ## Per task
 
 Round 1:

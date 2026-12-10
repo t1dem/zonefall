@@ -9,7 +9,9 @@ a prompt that spells out the counting rules, and an ANSWER line to score.
 Round 2 (agent/tickets.jsonl, arms plain, hint and graph): a fresh temp directory holding a small infra
 repo (README.md, dns/zone.tf) and a plain ticket that says nothing about lookups. `hint` also gets the
 paragraph of SKILL.md that states the 10-lookup rule as system prompt text; `graph` gets SKILL.md as a
-project skill. The zone file the agent leaves behind is saved next to the transcript and scored.
+project skill. `hook`, added after round 2 was run and read, is plain plus agent/spf_hook.py as a
+PostToolUse hook in the fixture's .claude/settings.json. The zone file the agent leaves behind is saved
+next to the transcript and scored.
 
 `graph` gets the MCP server on its own copy of the store. Transcripts go to agent/runs/<arm>/<id>.jsonl;
 a task whose transcript already ends with a result is skipped, so a rerun only fills gaps.
@@ -18,6 +20,7 @@ a task whose transcript already ends with a result is skipped, so a rerun only f
 import json
 import os
 import re
+import shlex
 import shutil
 import subprocess
 import sys
@@ -30,7 +33,7 @@ ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "agent/runs"
 SKILL = (ROOT / "agent/SKILL.md").read_text()
 RULE = next(p for p in SKILL.split("\n\n") if p.startswith("An SPF check may spend"))
-ARMS = {"tasks": ["plain", "graph"], "tickets": ["plain", "hint", "graph"]}
+ARMS = {"tasks": ["plain", "graph"], "tickets": ["plain", "hint", "graph", "hook"]}
 
 PREAMBLE = """\
 The file crawl.jsonl in the current directory is a DNS snapshot read on 2026-12-10: one JSON object per \
@@ -87,6 +90,12 @@ def run(task, arm):
             if arm == "graph":
                 Path(work, ".claude/skills/zonefall").mkdir(parents=True)
                 Path(work, ".claude/skills/zonefall/SKILL.md").write_text(SKILL)
+            if arm == "hook":  # loaded through --setting-sources project, like graph's skill
+                command = " ".join(shlex.quote(str(p)) for p in (ROOT / ".venv/bin/python", ROOT / "agent/spf_hook.py"))
+                hooks = {"PostToolUse": [{"matcher": "Edit|Write", "hooks": [{"type": "command", "command": command}]}]}
+                Path(work, ".claude").mkdir()
+                Path(work, ".claude/settings.json").write_text(json.dumps({"hooks": hooks}, indent=2))
+                args += ["--include-hook-events"]  # the transcript keeps what the hook told the agent
         else:
             shutil.copy(ROOT / "data/crawl.jsonl", work)
             prompt = PREAMBLE + task["prompt"] + f"\n\nEnd your reply with exactly one line:\n{FORMATS[task['family']]}"
