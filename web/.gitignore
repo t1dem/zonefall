@@ -1,0 +1,5 @@
+node_modules/
+dist/
+# Copied by scripts/sync.mjs from node_modules and ../data
+public/relate/
+public/graph.json
