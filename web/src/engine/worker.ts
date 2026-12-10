@@ -34,14 +34,8 @@ const ready = (async () => {
     if (!res?.ok) return;
     const t0 = performance.now();
     const graph: Snapshot = await res.json();
-    const orgs = [...new Set(graph.domains.flatMap((d) => (d.org ? [d.org] : [])))];
-    const orgIndex = new Map(orgs.map((o, i) => [o, i]));
-    const domainIndex = new Map(graph.domains.map((d, i) => [d.name, i]));
-    exec(LOAD_SNAPSHOT, {
-      orgs,
-      domains: graph.domains.map((d) => ({ ...d, org: d.org ? orgIndex.get(d.org) : null })),
-      edges: graph.includes.map((e) => ({ ...e, from: domainIndex.get(e.from), to: domainIndex.get(e.to) })),
-    });
+    const params = { orgs: [...new Set(graph.domains.flatMap((d) => (d.org ? [d.org] : [])))], domains: graph.domains, edges: graph.includes };
+    LOAD_SNAPSHOT.forEach((s) => exec(s, params));
     snapshot = { generated: graph.generated, loadMs: performance.now() - t0 };
   } catch {
     snapshot = null;
@@ -69,6 +63,14 @@ function run(query: string, params: Params = {}): Run {
 
 const known = (names: string[]) => new Set(exec(KNOWN, { names }).rows.map((r) => r.name as string));
 
+/**
+ * The fingerprint of the graph as committed, and results read from it. Only a live check
+ * writes outside a rolled-back transaction, so `ensure` clears both when it writes.
+ */
+let committed: Fingerprint | null = null;
+const impacts = new Map<string, ReturnType<typeof impactOf>>();
+const runs = new Map<string, Run>();
+
 /** Names whose live answer held more than one SPF record (status 'error' in the graph). */
 const severalSpf = new Set<string>();
 /** Names read from DNS in this tab, as opposed to the snapshot. */
@@ -86,6 +88,9 @@ async function ensure(name: string, fresh = false) {
     if (fresh) inGraph.delete(name);
     return inGraph;
   });
+  committed = null;
+  impacts.clear();
+  runs.clear();
   if (fresh) {
     exec(UNLINK, { name });
     severalSpf.delete(name);
@@ -109,6 +114,9 @@ function rolledBack<T>(scenario: Scenario, params: Params, read: () => T) {
   }
 }
 
+type Fingerprint = Awaited<ReturnType<typeof digest>>;
+const fingerprint = () => digest(FINGERPRINT.flatMap((q) => exec(q).rows));
+
 async function digest(rows: Row[]) {
   const bytes = await crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify(rows)));
   const hex = [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
@@ -117,16 +125,18 @@ async function digest(rows: Row[]) {
 
 /** rolledBack, with fingerprints before, inside and after to show the change was real and is gone. */
 async function transaction<T>(scenario: Scenario, params: Params, read: () => T) {
-  const before = exec(FINGERPRINT).rows;
+  // Nothing has written since the last rollback was fingerprinted, so that fingerprint is the graph now.
+  const before = (committed ??= await fingerprint());
   let inside: Row[] = [];
   const t0 = performance.now();
   const { change, value } = rolledBack(scenario, params, () => {
     const value = read();
-    inside = exec(FINGERPRINT).rows;
+    inside = FINGERPRINT.flatMap((q) => exec(q).rows);
     return value;
   });
   const ms = performance.now() - t0;
-  const after = exec(FINGERPRINT).rows;
+  const after = await fingerprint();
+  committed = after;
   return {
     value,
     proof: {
@@ -134,7 +144,7 @@ async function transaction<T>(scenario: Scenario, params: Params, read: () => T)
       params,
       change,
       ms,
-      fingerprints: { before: await digest(before), inside: await digest(inside), after: await digest(after) },
+      fingerprints: { before, inside: await digest(inside), after },
     },
   };
 }
@@ -158,15 +168,62 @@ export type Site = {
   via: string[] | null;
 };
 
+// Every site that depends on the record, before and inside the change. plus_one reads lookups again and,
+// for each site pushed past 10, its sender paths; nxdomain reads which sites now reach a missing name.
+async function impactOf(scenario: Impact, vendor: string) {
+  const params = { name: vendor };
+  const before = run('radius', params);
+  const hidden = run('hidden_dependents', params);
+  const was = new Map(before.rows.map((r) => [r.seed as string, r.lookups as number]));
+  const { value, proof } = await transaction(scenario, { vendor }, () => {
+    if (scenario === 'nxdomain') return { after: run('dangling_from_seeds'), senders: [] };
+    const after = run('radius', params);
+    const crossed = after.rows.filter((r) => was.get(r.seed as string)! <= 10 && (r.lookups as number) > 10);
+    return { after, senders: crossed.map((r) => run('senders', { name: r.seed })) };
+  });
+  const lookups = scenario === 'plus_one' ? new Map(value.after.rows.map((r) => [r.seed as string, r.lookups as number])) : was;
+  const permerror = new Set(scenario === 'nxdomain' ? value.after.rows.filter((r) => (r.path as string[]).at(-1) === vendor).map((r) => r.seed as string) : []);
+  const pastTen = new Map(value.senders.map((s) => [s.params.name as string, s.rows.find((r) => (r.max_lookups as number) > 10)]));
+  // A one-lookup change moves no edge, so the paths to the record are read outside the transaction.
+  const paths = [...pastTen.keys()].map((seed) => run('paths', { seed, name: vendor }));
+  const reaching = new Map(paths.map((p) => [p.params.seed as string, new Set(p.rows.map((r) => (r.path as string[])[1]))]));
+  const via = new Map(hidden.rows.map((r) => [r.seed as string, r.via as string[]]));
+  const sites: Site[] = before.rows
+    .map((r) => {
+      const seed = r.seed as string;
+      const path = pastTen.get(seed);
+      const sender = (path?.sender as string | undefined) ?? null;
+      const after = lookups.get(seed)!;
+      return {
+        seed,
+        rank: r.rank as number,
+        before: r.lookups as number,
+        after,
+        crossed: pastTen.has(seed),
+        permerror: permerror.has(seed),
+        sender,
+        needs: (path?.max_lookups as number | undefined) ?? after,
+        later: sender !== null && seed !== vendor && !reaching.get(seed)!.has(sender),
+        via: via.get(seed) ?? null,
+      };
+    })
+    .sort((a, b) => a.rank - b.rank);
+  const agrees = scenario === 'plus_one' ? run('breaks_if_plus_one', params) : null;
+  return { scenario, vendor, sites, before, after: value.after, senders: value.senders, paths, hidden, agrees, proof };
+}
+
 const api = {
   async info() {
     await ready;
     return { version: exec(VERSION).rows[0]?.version as string, snapshot, stats: snapshot ? run('stats') : null };
   },
 
+  /** Named queries read the committed graph, so a result holds until a live check writes. */
   async run(query: string, params: Params = {}) {
     await ready;
-    return run(query, params);
+    const key = `${query} ${JSON.stringify(params)}`;
+    if (!runs.has(key)) runs.set(key, run(query, params));
+    return runs.get(key)!;
   },
 
   /** Every record name in the graph, for the record filter. */
@@ -191,49 +248,15 @@ const api = {
     };
   },
 
-  // Every site that depends on the record, before and inside the change. plus_one reads lookups again and,
-  // for each site pushed past 10, its sender paths; nxdomain reads which sites now reach a missing name.
-  async impact(scenario: Impact, vendor: string) {
-    await ready;
-    const params = { name: vendor };
-    const before = run('radius', params);
-    const hidden = run('hidden_dependents', params);
-    const was = new Map(before.rows.map((r) => [r.seed as string, r.lookups as number]));
-    const { value, proof } = await transaction(scenario, { vendor }, () => {
-      if (scenario === 'nxdomain') return { after: run('dangling_from_seeds'), senders: [] };
-      const after = run('radius', params);
-      const crossed = after.rows.filter((r) => was.get(r.seed as string)! <= 10 && (r.lookups as number) > 10);
-      return { after, senders: crossed.map((r) => run('senders', { name: r.seed })) };
-    });
-    const lookups = scenario === 'plus_one' ? new Map(value.after.rows.map((r) => [r.seed as string, r.lookups as number])) : was;
-    const permerror = new Set(scenario === 'nxdomain' ? value.after.rows.filter((r) => (r.path as string[]).at(-1) === vendor).map((r) => r.seed as string) : []);
-    const pastTen = new Map(value.senders.map((s) => [s.params.name as string, s.rows.find((r) => (r.max_lookups as number) > 10)]));
-    // A one-lookup change moves no edge, so the paths to the record are read outside the transaction.
-    const paths = [...pastTen.keys()].map((seed) => run('paths', { seed, name: vendor }));
-    const reaching = new Map(paths.map((p) => [p.params.seed as string, new Set(p.rows.map((r) => (r.path as string[])[1]))]));
-    const via = new Map(hidden.rows.map((r) => [r.seed as string, r.via as string[]]));
-    const sites: Site[] = before.rows
-      .map((r) => {
-        const seed = r.seed as string;
-        const path = pastTen.get(seed);
-        const sender = (path?.sender as string | undefined) ?? null;
-        const after = lookups.get(seed)!;
-        return {
-          seed,
-          rank: r.rank as number,
-          before: r.lookups as number,
-          after,
-          crossed: pastTen.has(seed),
-          permerror: permerror.has(seed),
-          sender,
-          needs: (path?.max_lookups as number | undefined) ?? after,
-          later: sender !== null && seed !== vendor && !reaching.get(seed)!.has(sender),
-          via: via.get(seed) ?? null,
-        };
-      })
-      .sort((a, b) => a.rank - b.rank);
-    const agrees = scenario === 'plus_one' ? run('breaks_if_plus_one', params) : null;
-    return { scenario, vendor, sites, before, after: value.after, senders: value.senders, paths, hidden, agrees, proof };
+  /** Cached per change and record until a live check writes; a failed run is not kept. */
+  impact(scenario: Impact, vendor: string) {
+    const key = `${scenario} ${vendor}`;
+    let result = impacts.get(key);
+    if (!result) {
+      impacts.set(key, (result = ready.then(() => impactOf(scenario, vendor))));
+      result.catch(() => impacts.delete(key));
+    }
+    return result;
   },
 
   // One site under the same change: the chains that reach the record and its sender ranges before and after.

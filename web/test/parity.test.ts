@@ -19,13 +19,8 @@ const run = (cypher: string, params = {}) => {
 const root = new URL('../../', import.meta.url);
 const graph = JSON.parse(readFileSync(new URL('data/graph.json', root), 'utf8'));
 const orgs = [...new Set(graph.domains.flatMap((d: { org: string | null }) => (d.org ? [d.org] : [])))];
-const domainIndex = new Map(graph.domains.map((d: { name: string }, i: number) => [d.name, i]));
 SCHEMA.forEach((s) => run(s));
-run(LOAD_SNAPSHOT, {
-  orgs,
-  domains: graph.domains.map((d: { org: string | null }) => ({ ...d, org: d.org ? orgs.indexOf(d.org) : null })),
-  edges: graph.includes.map((e: { from: string; to: string }) => ({ ...e, from: domainIndex.get(e.from), to: domainIndex.get(e.to) })),
-});
+LOAD_SNAPSHOT.forEach((s) => run(s, { orgs, domains: graph.domains, edges: graph.includes }));
 const query = (name: string) => readFileSync(new URL(`queries/${name}.cypher`, root), 'utf8');
 
 // The app runs every named query as PROFILE, read-only, to show the plan next to the rows.
@@ -53,11 +48,12 @@ test('an include added first is evaluated before every sender', () => {
 });
 
 test('a rolled-back what-if leaves the graph unchanged', () => {
-  const before = run(FINGERPRINT);
+  const fingerprint = () => FINGERPRINT.map((q) => run(q));
+  const before = fingerprint();
   db.begin();
   run(MUTATIONS.plus_one, { vendor: 'sendgrid.net' });
   const inside = run(query('over_limit'));
   db.rollback();
   assert.notDeepEqual(inside, run(query('over_limit')));
-  assert.deepEqual(run(FINGERPRINT), before);
+  assert.deepEqual(fingerprint(), before);
 });
