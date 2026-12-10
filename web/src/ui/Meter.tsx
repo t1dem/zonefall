@@ -1,6 +1,7 @@
 // The ten-slot strip: one cell per DNS lookup, a mark after the tenth, red cells past it.
 // Cells within the limit are always the same neutral colour, so two strips side by side compare
-// by length alone; the verdict colour lives on the number next to them.
+// by length alone; the verdict colour lives on the number next to them. The one exception is `mark`:
+// the include a preview adds is drawn in the action colour, so moving it first or last is visible.
 
 export const LIMIT = 10;
 
@@ -15,7 +16,7 @@ type Slot = { group: Group | null; hidden: boolean };
  * vendors' records, empty ones are budget left. `span` gives strips drawn one above the other the
  * same number of columns, so their marks at 10 line up.
  */
-export function Meter({ groups, span = LIMIT, active = null, onActive }: { groups: Group[]; span?: number; active?: string | null; onActive?: (key: string | null) => void }) {
+export function Meter({ groups, span = LIMIT, active = null, mark, onActive }: { groups: Group[]; span?: number; active?: string | null; mark?: string; onActive?: (key: string | null) => void }) {
   const slots: Slot[] = groups.flatMap((group) => Array.from({ length: group.mine + group.hidden }, (_, i) => ({ group, hidden: i >= group.mine })));
   while (slots.length < Math.max(LIMIT, span)) slots.push({ group: null, hidden: false });
 
@@ -28,8 +29,8 @@ export function Meter({ groups, span = LIMIT, active = null, onActive }: { group
             title={slot.group ? `${slot.group.label}: ${plural(slot.group.mine + slot.group.hidden, 'lookup')}` : 'unused'}
             onPointerEnter={() => onActive?.(slot.group?.key ?? null)}
             className={[
-              'w-full rounded-full transition-opacity',
-              i >= LIMIT ? 'text-fail' : 'text-bar',
+              'w-full rounded-full transition-[opacity,color,background-color] duration-300',
+              i >= LIMIT ? 'text-fail' : slot.group && slot.group.key === mark ? 'text-accent' : 'text-bar',
               !slot.group ? (i >= LIMIT ? '' : 'bg-sunk') : slot.hidden ? 'vendor' : 'bg-current',
               active && slot.group && active !== slot.group.key ? 'opacity-25' : '',
             ].join(' ')}

@@ -34,7 +34,7 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
         <Label text="now" lookups={now} />
         <Meter groups={groupsOf(me, before)} span={Math.max(now, then)} />
         <Label text="after" lookups={then} />
-        <Meter groups={groupsOf(me, after)} span={Math.max(now, then)} />
+        <Meter groups={groupsOf(me, after)} span={Math.max(now, then)} mark={`${me} > ${vendor}`} />
       </div>
 
       <div className="mt-8 space-y-2 text-base leading-relaxed text-ink-2">
