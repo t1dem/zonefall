@@ -24,10 +24,10 @@ export function WhatIf({ vendor, params, me }: { vendor: string; params: URLSear
   ];
 
   return (
-    <div className="grid gap-10 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-14">
+    <div className="grid gap-6 lg:grid-cols-[256px_minmax(0,1fr)] lg:gap-14">
       <Records vendor={vendor} link={(name) => href('what-if', name, change === 'add_vendor' ? { change, to } : { change })} />
 
-      <section className="order-1 min-w-0 lg:order-2">
+      <section className="min-w-0">
         <p className="text-[15px] text-ink-3">What if this record changes</p>
         <h1 className="mt-1 text-[28px] leading-tight font-semibold tracking-tight text-balance [overflow-wrap:anywhere] sm:text-4xl"><Name name={vendor} /></h1>
         <nav aria-label="Change" className="mt-5 grid grid-cols-3 gap-1 rounded-lg bg-sunk p-1 sm:inline-flex">
@@ -56,57 +56,81 @@ function Records({ vendor, link }: { vendor: string; link: (name: string) => str
   const top = useRelate('run', 'top_vendors');
   const names = useRelate('names');
   const [filter, setFilter] = useState('');
+  // On a phone the list folds away above the page; on a wide screen it is always open beside it.
+  const [open, setOpen] = useState(false);
   const seeds = new Map(top.data?.rows.map((r) => [String(r.name), Number(r.seeds)]));
   const text = filter.trim().toLowerCase();
   // names arrive sorted by name; a stable sort by radius keeps that order among records outside the top.
   const matches = text ? (names.data ?? []).filter((n) => n.includes(text)).sort((a, b) => (seeds.get(b) ?? 0) - (seeds.get(a) ?? 0)) : null;
 
   return (
-    <nav aria-labelledby="records-heading" className="quiet-scroll order-2 min-w-0 lg:sticky lg:top-[5.5rem] lg:order-1 lg:-ml-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:px-2">
-      <Heading>
-        <span id="records-heading">Records the top sites depend on</span>
-      </Heading>
-      <label htmlFor="record-filter" className="sr-only">
-        Filter records by name
-      </label>
-      <input
-        id="record-filter"
-        type="search"
-        value={filter}
-        onChange={(e) => setFilter(e.target.value)}
-        spellCheck={false}
-        autoCapitalize="none"
-        autoComplete="off"
-        maxLength={100}
-        placeholder={names.data ? `Filter ${fmt(names.data.length)} records` : 'Filter records'}
-        className="mt-3 h-10 w-full rounded-md border border-line bg-page px-3 text-base placeholder:text-ink-3 sm:text-[15px] focus:border-accent focus:ring-3 focus:ring-accent/15 focus-visible:outline-none"
-      />
-      {matches && (
-        <p className="mt-2 text-[13px] text-ink-3" aria-live="polite">
-          {matches.length === 0
-            ? `No record name contains “${text.slice(0, 40)}”.`
-            : matches.length > SHOWN
-              ? `${fmt(matches.length)} records, the first ${SHOWN} shown`
-              : `${fmt(matches.length)} record${matches.length === 1 ? '' : 's'}`}
-        </p>
-      )}
-      <ul className="quiet-scroll mt-3 -mx-2 max-h-[420px] overflow-y-auto lg:max-h-none lg:overflow-visible">
-        {(matches?.slice(0, SHOWN) ?? byRadius([...seeds.keys()])).map((name) => (
-          <li key={name}>
-            <a
-              href={link(name)}
-              aria-current={name === vendor ? 'page' : undefined}
-              className={`flex items-center gap-3 rounded-[7px] px-2.5 py-2 text-[15px] ${name === vendor ? 'bg-sunk font-medium text-ink' : 'text-ink-2 hover:bg-sunk/60 hover:text-ink'}`}
-            >
-              <span className={`min-w-0 flex-1 truncate ${isMacro(name) ? 'font-mono text-[13px] text-ink-3' : ''}`} title={isMacro(name) ? `${name} (SPF macro, filled in per message)` : name}>
-                {name}
-              </span>
-              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{seeds.has(name) ? fmt(seeds.get(name)) : ''}</span>
-            </a>
-          </li>
-        ))}
-      </ul>
-      {top.data && <Cypher runs={[top.data]} />}
+    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-7rem)] lg:self-start lg:overflow-y-auto lg:px-2">
+      <button
+        type="button"
+        onClick={() => setOpen(!open)}
+        aria-expanded={open}
+        aria-controls="records"
+        className="flex h-11 w-full items-center justify-between rounded-lg bg-sunk px-3.5 text-[15px] font-medium text-ink transition-colors active:bg-line lg:hidden"
+      >
+        Choose another record
+        <svg viewBox="0 0 16 16" aria-hidden className={`size-4 text-ink-3 transition-transform duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] ${open ? 'rotate-180' : ''}`}>
+          <path d="M4 6l4 4 4-4" fill="none" stroke="currentColor" strokeWidth="1.6" strokeLinecap="round" strokeLinejoin="round" />
+        </svg>
+      </button>
+      <div
+        id="records"
+        className={`grid grid-cols-1 transition-[grid-template-rows,visibility] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none lg:visible lg:grid-rows-[1fr] ${open ? 'grid-rows-[1fr]' : 'invisible grid-rows-[0fr]'}`}
+      >
+        <div className="min-h-0 overflow-hidden max-lg:-mx-2 max-lg:px-2 max-lg:pt-3 lg:overflow-visible">
+          <div className="max-lg:sr-only">
+            <Heading>
+              <span id="records-heading">Records the top sites depend on</span>
+            </Heading>
+          </div>
+          <label htmlFor="record-filter" className="sr-only">
+            Filter records by name
+          </label>
+          <input
+            id="record-filter"
+            type="search"
+            value={filter}
+            onChange={(e) => setFilter(e.target.value)}
+            spellCheck={false}
+            autoCapitalize="none"
+            autoComplete="off"
+            maxLength={100}
+            placeholder={names.data ? `Filter ${fmt(names.data.length)} records` : 'Filter records'}
+            className="mt-3 h-10 w-full rounded-md border border-line bg-page px-3 text-base placeholder:text-ink-3 sm:text-[15px] focus:border-accent focus:ring-3 focus:ring-accent/15 focus-visible:outline-none"
+          />
+          {matches && (
+            <p className="mt-2 text-[13px] text-ink-3" aria-live="polite">
+              {matches.length === 0
+                ? `No record name contains “${text.slice(0, 40)}”.`
+                : matches.length > SHOWN
+                  ? `${fmt(matches.length)} records, the first ${SHOWN} shown`
+                  : `${fmt(matches.length)} record${matches.length === 1 ? '' : 's'}`}
+            </p>
+          )}
+          <ul className="quiet-scroll mt-3 -mx-2 max-h-[360px] overflow-y-auto lg:max-h-none lg:overflow-visible">
+            {(matches?.slice(0, SHOWN) ?? byRadius([...seeds.keys()])).map((name) => (
+              <li key={name}>
+                <a
+                  href={link(name)}
+                  onClick={() => setOpen(false)}
+                  aria-current={name === vendor ? 'page' : undefined}
+                  className={`flex items-center gap-3 rounded-[7px] px-2.5 py-2.5 text-[15px] lg:py-2 ${name === vendor ? 'bg-sunk font-medium text-ink' : 'text-ink-2 hover:bg-sunk/60 hover:text-ink active:bg-sunk'}`}
+                >
+                  <span className={`min-w-0 flex-1 truncate ${isMacro(name) ? 'font-mono text-[13px] text-ink-3' : ''}`} title={isMacro(name) ? `${name} (SPF macro, filled in per message)` : name}>
+                    {name}
+                  </span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{seeds.has(name) ? fmt(seeds.get(name)) : ''}</span>
+                </a>
+              </li>
+            ))}
+          </ul>
+          {top.data && <Cypher runs={[top.data]} />}
+        </div>
+      </div>
     </nav>
   );
 }
@@ -253,6 +277,13 @@ function Agrees({ agrees, sites }: { agrees: Row[]; sites: Site[] }) {
   );
 }
 
+// Below the two-column width the site card sits under the list: a tap scrolls to it, or nothing would seem to happen.
+function reveal() {
+  if (matchMedia('(min-width: 80rem)').matches) return;
+  const smooth = !matchMedia('(prefers-reduced-motion: reduce)').matches;
+  requestAnimationFrame(() => document.getElementById('site-detail')?.scrollIntoView({ behavior: smooth ? 'smooth' : 'auto', block: 'start' }));
+}
+
 function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scenario: Change; selected: string | null; onSelect: (seed: string) => void }) {
   if (sites.length === 0) return <p className="text-base text-ink-2">{scenario === 'plus_one' ? 'Every site that reaches it stays within 10 lookups.' : 'No other site reaches it.'}</p>;
   return (
@@ -260,9 +291,9 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
       {sites.map((s) => (
         <li key={s.seed}>
           <button
-            onClick={() => onSelect(s.seed)}
+            onClick={() => (onSelect(s.seed), reveal())}
             aria-pressed={s.seed === selected}
-            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] ${s.seed === selected ? 'bg-sunk' : 'hover:bg-surface'}`}
+            className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] transition-colors ${s.seed === selected ? 'bg-sunk' : 'hover:bg-surface active:bg-sunk'}`}
           >
             <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(s.rank)}</span>
             <span className="min-w-0 flex-1">
@@ -308,7 +339,7 @@ function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; 
   const firstReach = senders.findIndex((s) => reaching.has(String(s.sender)));
 
   return (
-    <section aria-live="polite" aria-label={`${site.seed} under this change`} className="min-w-0 rounded-2xl bg-surface p-5 sm:p-6 xl:sticky xl:top-24">
+    <section id="site-detail" aria-live="polite" aria-label={`${site.seed} under this change`} className="min-w-0 scroll-mt-20 rounded-2xl bg-surface p-5 sm:p-6 xl:sticky xl:top-24">
       <div className="flex flex-wrap items-baseline gap-x-3 gap-y-1">
         <h2 className="min-w-0 text-xl font-semibold tracking-tight [overflow-wrap:anywhere]"><Name name={site.seed} /></h2>
         <span className="text-[13px] text-ink-3">#{fmt(site.rank)}</span>

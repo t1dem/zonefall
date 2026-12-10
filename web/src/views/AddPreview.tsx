@@ -19,7 +19,7 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
     );
   }
   // A quick first answer appears in one step, without a line of placeholder before it.
-  if (!add.data) return add.loading ? <p className="text-[15px] text-ink-3">Running include:{vendor} on {me} inside a transaction…</p> : null;
+  if (!add.data) return add.loading ? <p className="text-[15px] text-ink-3">Adding {vendor} to {me}…</p> : null;
 
   const { before, after, status, through, proof } = add.data;
   // The previous preview stays, faded and inert, while this one runs.
