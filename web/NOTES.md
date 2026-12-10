@@ -38,3 +38,24 @@ https://relatedb.ai/docs/reference/api/wasm.md and the package's `relate.d.ts`.
 `npm test` loads `data/graph.json` the way the browser does, runs every named query with the parameters in
 `tests/golden/*.json`, and asserts the same rows in the same order as the CLI returned from
 `store/zonefall.rl`.
+
+## Measured
+
+Production build (`npm run build`, served by `vite preview`), headless Chrome at 1440 px, cold cache:
+
+- The domain input is usable 60 ms after navigation (190 ms with the network throttled to 1.6 MB/s and 40 ms latency).
+- The first result (github.com, answered from the snapshot) shows at 2.4 s locally and 4.5 s throttled.
+- The snapshot load (parse `graph.json` and the one `LOAD_SNAPSHOT` statement) takes 1.4 s; the page footer shows the
+  measured figure. Transfer sizes: `relate_bg.wasm` 9.5 MB (3.4 MB gzip), `graph.json` 3.5 MB (0.5 MB gzip), app JS 77 kB gzip.
+- A live check of a domain outside the snapshot (neo4j.com, 4 records over Cloudflare DoH) resolved in about 140 ms.
+- A what-if on `_spf.google.com` (+1 lookup) takes 350 to 400 ms from `begin()` to `rollback()`, including
+  `over_limit.cypher` and one `senders.cypher` per affected site inside the transaction.
+
+## Where the app differs from the contract
+
+- The snapshot comes from `graph.json`, not `store/zonefall.rl`: the WASM build cannot open `.rl` files.
+- Live checks set `Org` to a two-label guess (three labels for `co.uk`-style suffixes) instead of the public suffix list.
+  Snapshot rows keep the crawler's exact org.
+- Findings has no list of dangling includes yet: no named query returns them for all seeds. `build/findings.py` keeps
+  that query privately (`DANGLING_FROM_SEEDS`). Moved to `queries/dangling_from_seeds.cypher` with the same columns
+  (`seed, rank, path, status, redacted`), it shows up in Findings with no web change.

@@ -16,7 +16,6 @@ export function useRelate<M extends keyof Api>(method: M, ...args: Parameters<Ap
     return () => {
       current = false;
     };
-    // eslint-disable-next-line react-hooks/exhaustive-deps
   }, [method, key]);
   return state;
 }

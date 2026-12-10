@@ -13,7 +13,7 @@ export type Row = Record<string, unknown>;
 export type Params = Record<string, unknown>;
 export type Run = { query: string; cypher: string; params: Params; rows: Row[]; ms: number };
 type Envelope = { rows: Row[]; error: string | null; elapsed_ms: number; stats: Record<string, number> };
-type Snapshot = { generated: string; domains: (DomainRow & { org: string | null })[]; includes: EdgeRow[] };
+type Snapshot = { generated: string; domains: DomainRow[]; includes: EdgeRow[] };
 
 let db: RelateDb;
 let snapshot: { generated: string; loadMs: number } | null = null;

@@ -21,7 +21,7 @@ const LOOKUP_MECHANISMS = new Set(['a', 'mx', 'exists', 'ptr']);
 const MAX_NAMES = 80; // a real tree has 10 to 40 names; this stops include loops and abuse
 
 // Mirrors crawler/spf.py: pos is the 0-based index of the term after v=spf1.
-export function parseSpf(record: string) {
+function parseSpf(record: string) {
   const edges: { to: string; pos: number; kind: EdgeRow['kind'] }[] = [];
   let redirect: string | null = null;
   const ownPos: number[] = [];
@@ -51,7 +51,7 @@ const target = (spec: string) => spec.toLowerCase().replace(/\.+$/, '');
 // eTLD+1 without the public suffix list: right for .com/.net/.io and the common
 // two-label suffixes, approximate elsewhere. Snapshot rows carry the crawler's exact org.
 const TWO_LABEL = /^(co|com|net|org|gov|ac|edu|ne|or)\.[a-z]{2}$/;
-export function orgOf(name: string) {
+function orgOf(name: string) {
   const labels = name.split('.');
   const n = TWO_LABEL.test(labels.slice(-2).join('.')) ? 3 : 2;
   return labels.slice(-n).join('.');

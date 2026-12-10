@@ -4,7 +4,7 @@ import { Cells } from './Meter';
 const ROW = 38;
 const INDENT = 20;
 
-export const STATUS: Record<string, { label: string; tone: string } | undefined> = {
+const STATUS: Record<string, { label: string; tone: string } | undefined> = {
   nxdomain: { label: 'does not exist', tone: 'text-fail' },
   no_spf: { label: 'no SPF record', tone: 'text-fail' },
   error: { label: 'DNS error', tone: 'text-edge' },
