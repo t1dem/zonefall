@@ -8,7 +8,8 @@ For the web agent and the lead. Everything here was run on relate 1.6.0 (CLI and
   Built by `make build` from `data/crawl.jsonl`. A rebuild gives the same graph but not the same bytes.
 - `data/graph.json`: the browser export, 3.5 MB, in the contract's shape. Copy it to `web/public/graph.json`
   (I don't write into `web/`).
-  - `domains[]`: `name, seed, rank, status, spf, own_lookups, all, redacted, org`. `rank` is null for
+  - `domains[]`: `name, seed, rank, status, spf, own_lookups, own_pos, all, redacted, org`. `own_pos` is
+    `[]` when there is no record. `rank` is null for
     non-seeds, `spf` is null unless `status = 'spf'`, `org` is null for macro names and names under an unknown TLD.
   - `includes[]`: `from, to, pos, kind`, with `kind` either `include` or `redirect`. A redirect has
     `pos: null` and becomes a `REDIRECTS` relationship with no properties.
@@ -50,15 +51,26 @@ printf '.begin\nMATCH (d:Domain {name: $vendor}) SET d.own_lookups = d.own_looku
   | relate query --database store/zonefall.rl --mode envelope --max-rows 0 --param 'vendor="sendgrid.net"'
 ```
 
-Python (`build/whatif.py`): `conn.autocommit = False`, write, read, `conn.rollback()`.
+Python (`build/whatif.py`): `conn.autocommit = False`, write, read `over_limit` and then `senders` for
+each seed that crossed, `conn.rollback()`. It prints lines like
+`github.com: mail sent through sendgrid.net needs 9 to 11 of 10 allowed lookups on this path`.
 Both leave `store/zonefall.rl` byte-identical (sha256 checked before and after); the test suite checks
 the Python path.
 
+## Live checks in the browser
+
+To write a live DoH result with the same schema, parse it the way `crawler/spf.py` does: join the
+strings of one TXT answer with no space; a record is SPF when it is `v=spf1` or starts with `v=spf1 `;
+`pos` is the 0-based index among the terms after `v=spf1` (split on any run of spaces);
+`own_pos` lists the `a`, `mx`, `exists`, `ptr` terms; targets are lowercased with a trailing dot
+removed; a target containing `%` is a `macro` node with no lookup of its own; a `redirect=` is dropped
+when the record has an `all` term.
+
 ## Queries
 
-All nine named queries run in under 0.2 s on the full store with the CLI, so nothing is precomputed.
+All ten named queries run in under 0.2 s on the full store with the CLI, so nothing is precomputed.
 Every query walks `[:INCLUDES|REDIRECTS*0..10]` and computes lookups on the fly; `findings.py` also
-ranks every record by how many seeds a +1 would break, in one statement (0.2 s).
+ranks every record by how many seeds a +1 would push past 10 lookups, in one statement (0.2 s).
 
 ## Deviations from the contract
 

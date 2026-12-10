@@ -27,467 +27,929 @@
   {
    "seed": "iiko.it",
    "rank": 215,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "amazonses.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "applovin.com",
    "rank": 251,
-   "lookups": 14
+   "lookups": 14,
+   "always": [
+    "_spf.salesforce.com"
+   ],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "who.int",
    "rank": 267,
-   "lookups": 13
+   "lookups": 13,
+   "always": [],
+   "sometimes": [
+    "_spfincludes.who.int"
+   ]
   },
   {
    "seed": "etsy.com",
    "rank": 349,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "spf.redpoints.com"
+   ]
   },
   {
    "seed": "branch.io",
    "rank": 360,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "bluehost.com",
    "rank": 416,
-   "lookups": 14
+   "lookups": 14,
+   "always": [
+    "spf.websitewelcome.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "unsplash.com",
    "rank": 421,
-   "lookups": 13
+   "lookups": 13,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "hostgator.com",
    "rank": 466,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "spf.websitewelcome.com"
+   ]
   },
   {
    "seed": "markmonitor.com",
    "rank": 489,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "spf2.markmonitor.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "dyndns.org",
    "rank": 501,
-   "lookups": 17
+   "lookups": 17,
+   "always": [
+    "spf.protection.outlook.com"
+   ],
+   "sometimes": [
+    "dynect.net"
+   ]
   },
   {
    "seed": "inmobi.com",
    "rank": 532,
-   "lookups": 15
+   "lookups": 15,
+   "always": [
+    "outbound.mailhop.org",
+    "2714195.spf01.hubspotemail.net"
+   ],
+   "sometimes": []
   },
   {
    "seed": "pubmatic.com",
    "rank": 569,
-   "lookups": 24
+   "lookups": 24,
+   "always": [
+    "_spf.qualtrics.com",
+    "spf.protection.outlook.com",
+    "spf.tipalti.com",
+    "mail.zendesk.com",
+    "_spf.psm.knowbe4.com",
+    "spf.talpanetwork.com"
+   ],
+   "sometimes": [
+    "aspmx.pardot.com"
+   ]
   },
   {
    "seed": "outbrain.com",
    "rank": 713,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "_spf.google.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "ngenix.net",
    "rank": 817,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "_netblocks.ngenix.net"
+   ],
+   "sometimes": [
+    "spf.smtp.bz"
+   ]
   },
   {
    "seed": "teads.tv",
    "rank": 820,
-   "lookups": 20
+   "lookups": 20,
+   "always": [],
+   "sometimes": [
+    "spf2.teads.tv"
+   ]
   },
   {
    "seed": "ebay.co.uk",
    "rank": 881,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "eu.khoros-mail.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "allaboutcookies.org",
    "rank": 907,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "_spf.emailcampaigns.net"
+   ]
   },
   {
    "seed": "seedtag.com",
    "rank": 909,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "19567840.spf04.hubspotemail.net"
+   ],
+   "sometimes": []
   },
   {
    "seed": "nexusmods.com",
    "rank": 913,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "pikabu.ru",
    "rank": 939,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "_spf.pikabu.ru"
+   ],
+   "sometimes": [
+    "_spf.yandex.net"
+   ]
   },
   {
    "seed": "hostgator.com.br",
    "rank": 993,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "_spf.myorderbox.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "moneycontrol.com",
    "rank": 1054,
-   "lookups": 17
+   "lookups": 17,
+   "always": [
+    "mail.zendesk.com"
+   ],
+   "sometimes": [
+    "moneycontroltoday.com"
+   ]
   },
   {
    "seed": "amap.com",
    "rank": 1179,
-   "lookups": 17
+   "lookups": 17,
+   "always": [
+    "spf3.ocm.aliyun.com"
+   ],
+   "sometimes": [
+    "spf2.ocm.aliyun.com"
+   ]
   },
   {
    "seed": "indiamart.com",
    "rank": 1207,
-   "lookups": 17
+   "lookups": 17,
+   "always": [
+    "104976b65.ppspf.net",
+    "_spf.myorderbox.com"
+   ],
+   "sometimes": [
+    "spf6.indiamart.com"
+   ]
   },
   {
    "seed": "meesho.com",
    "rank": 1228,
-   "lookups": 30
+   "lookups": 30,
+   "always": [
+    "email.freshdesk.com",
+    "1278314a1.spf2.netcorecloud.net",
+    "_spf.psm.knowbe4.com",
+    "zsend.in"
+   ],
+   "sometimes": [
+    "oraclecloud.com"
+   ]
   },
   {
    "seed": "infocyte.com",
    "rank": 1357,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "cardekho.com",
    "rank": 1476,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "spf.freshdesk.com"
+   ]
   },
   {
    "seed": "immobiliare.it",
    "rank": 1508,
-   "lookups": 13
+   "lookups": 13,
+   "always": [
+    "eu.zcsend.net"
+   ],
+   "sometimes": [
+    "one.zoho.eu"
+   ]
   },
   {
    "seed": "fatalmodel.com",
    "rank": 1535,
-   "lookups": 20
+   "lookups": 20,
+   "always": [
+    "sendgrid.net",
+    "zoho.com"
+   ],
+   "sometimes": [
+    "_spf.rdstation.com.br"
+   ]
   },
   {
    "seed": "chordtela.com",
    "rank": 1622,
-   "lookups": 26
+   "lookups": 26,
+   "always": [],
+   "sometimes": [
+    "idweb.host"
+   ]
   },
   {
    "seed": "amocrm.ru",
    "rank": 1652,
-   "lookups": 16
+   "lookups": 16,
+   "always": [
+    "servers.mcsv.net",
+    "mail.site24x7.eu"
+   ],
+   "sometimes": [
+    "_spf.yandex.ru"
+   ]
   },
   {
    "seed": "turbo.az",
    "rank": 1704,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "amazonses.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "kemensos.go.id",
    "rank": 1738,
-   "lookups": 13
+   "lookups": 13,
+   "always": [],
+   "sometimes": []
   },
   {
    "seed": "surfshark.com",
    "rank": 1790,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "icloud.com"
+   ]
   },
   {
    "seed": "webhostbox.net",
    "rank": 1805,
-   "lookups": 14
+   "lookups": 14,
+   "always": [],
+   "sometimes": [
+    "_spf.mailhostbox.com"
+   ]
   },
   {
    "seed": "moengage.com",
    "rank": 1840,
-   "lookups": 19
+   "lookups": 19,
+   "always": [
+    "zoho.in",
+    "2369873.spf07.hubspotemail.net",
+    "transmail.net.in"
+   ],
+   "sometimes": [
+    "email.freshservice.com"
+   ]
   },
   {
    "seed": "yotpo.com",
    "rank": 2021,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "vivox.com",
    "rank": 2100,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "mercerrd.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "evergage.com",
    "rank": 2116,
-   "lookups": 19
+   "lookups": 19,
+   "always": [
+    "aspmx.pardot.com"
+   ],
+   "sometimes": [
+    "spf2.evergage.com"
+   ]
   },
   {
    "seed": "lenta.com",
    "rank": 2167,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "devinosender.com"
+   ]
   },
   {
    "seed": "iponweb.net",
    "rank": 2173,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "jira.iponweb.net"
+   ]
   },
   {
    "seed": "grindr.com",
    "rank": 2350,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "stspg-customer.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "gdemoideti.ru",
    "rank": 2377,
-   "lookups": 13
+   "lookups": 13,
+   "always": [
+    "spf.sendsay.ru",
+    "_spf.haskisender.ru"
+   ],
+   "sometimes": [
+    "_spf.yandex.net"
+   ]
   },
   {
    "seed": "meituan.com",
    "rank": 2387,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "spf.protection.outlook.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "robinhood.com",
    "rank": 2692,
-   "lookups": 18
+   "lookups": 18,
+   "always": [],
+   "sometimes": [
+    "aristotle.com"
+   ]
   },
   {
    "seed": "ciscospark.com",
    "rank": 2726,
-   "lookups": 14
+   "lookups": 14,
+   "always": [
+    "spf.mandrillapp.com",
+    "servers.mcsv.net"
+   ],
+   "sometimes": [
+    "webex.com"
+   ]
   },
   {
    "seed": "simpli.fi",
    "rank": 2767,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "mail.zendesk.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "sueddeutsche.de",
    "rank": 2771,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "sz.de"
+   ]
   },
   {
    "seed": "clickup.com",
    "rank": 2813,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "_spf.joinzealot.com"
+   ]
   },
   {
    "seed": "webs.com",
    "rank": 2922,
-   "lookups": 17
+   "lookups": 17,
+   "always": [
+    "relay.mailchannels.net",
+    "_spf.google.com",
+    "amazonses.com"
+   ],
+   "sometimes": [
+    "_netblocks.mimecast.com"
+   ]
   },
   {
    "seed": "podbean.com",
    "rank": 2990,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "email.freshdesk.com"
+   ]
   },
   {
    "seed": "calameo.com",
    "rank": 2994,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "one.zoho.eu"
+   ]
   },
   {
    "seed": "intelbras.com.br",
    "rank": 3021,
-   "lookups": 20
+   "lookups": 20,
+   "always": [
+    "_spf.rdstation.com.br",
+    "mailgun.org"
+   ],
+   "sometimes": [
+    "spf_17804.aknamail.com.br"
+   ]
   },
   {
    "seed": "mobilityware.com",
    "rank": 3063,
-   "lookups": 18
+   "lookups": 18,
+   "always": [
+    "spf.protection.outlook.com",
+    "amazonses.com"
+   ],
+   "sometimes": [
+    "helpshift.com"
+   ]
   },
   {
    "seed": "grafana.net",
    "rank": 3104,
-   "lookups": 14
+   "lookups": 14,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "aarp.org",
    "rank": 3109,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "_spf.e-activist.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "liveintent.com",
    "rank": 3120,
-   "lookups": 13
+   "lookups": 13,
+   "always": [
+    "sendgrid.net",
+    "43636423.spf08.hubspotemail.net"
+   ],
+   "sometimes": []
   },
   {
    "seed": "ntt.net",
    "rank": 3199,
-   "lookups": 13
+   "lookups": 13,
+   "always": [
+    "amazonses.com"
+   ],
+   "sometimes": [
+    "us.ntt.net"
+   ]
   },
   {
    "seed": "cdek.ru",
    "rank": 3214,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": []
   },
   {
    "seed": "mhlw.go.jp",
    "rank": 3346,
-   "lookups": 13
+   "lookups": 13,
+   "always": [
+    "service-now.com"
+   ],
+   "sometimes": [
+    "res.cisco.com"
+   ]
   },
   {
    "seed": "ispot.tv",
    "rank": 3357,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "_spf.salesforce.com"
+   ]
   },
   {
    "seed": "islonline.net",
    "rank": 3415,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "islonline.com"
+   ]
   },
   {
    "seed": "bounceexchange.com",
    "rank": 3467,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "mail.zendesk.com"
+   ],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "piano.io",
    "rank": 3624,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "mailgun.org"
+   ]
   },
   {
    "seed": "brivo.com",
    "rank": 3763,
-   "lookups": 19
+   "lookups": 19,
+   "always": [
+    "hubspotemail.net",
+    "relay.mailchannels.net",
+    "one.zoho.com",
+    "spf.zoho.com",
+    "transmail.net",
+    "spf.zohomail360.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "crypto.com",
    "rank": 3798,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "_spf.salesforce.com"
+   ]
   },
   {
    "seed": "a2hosting.com",
    "rank": 3809,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "_spf.postaffiliatepro.com"
+   ]
   },
   {
    "seed": "udn.com",
    "rank": 3863,
-   "lookups": 20
+   "lookups": 20,
+   "always": [
+    "spf03.udn.com"
+   ],
+   "sometimes": [
+    "spf02.udn.com"
+   ]
   },
   {
    "seed": "firstvds.ru",
    "rank": 3954,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "_spf.dashasender.ru"
+   ],
+   "sometimes": []
   },
   {
    "seed": "southwest.com",
    "rank": 4007,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "amadeus.com"
+   ]
   },
   {
    "seed": "wetter.com",
    "rank": 4017,
-   "lookups": 13
+   "lookups": 13,
+   "always": [],
+   "sometimes": [
+    "spf.funkemedien.de"
+   ]
   },
   {
    "seed": "propublica.org",
    "rank": 4035,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "aspmx.sailthru.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "news18.com",
    "rank": 4047,
-   "lookups": 15
+   "lookups": 15,
+   "always": [
+    "_spf.google.com"
+   ],
+   "sometimes": [
+    "moneycontroltoday.com"
+   ]
   },
   {
    "seed": "uxfeedback.ru",
    "rank": 4104,
-   "lookups": 28
+   "lookups": 28,
+   "always": [
+    "_spf.mail.ru",
+    "_spf.dashasender.ru",
+    "send-box.ru",
+    "spf.unisender.com",
+    "spf.mail.selcloud.ru",
+    "rsndr.ru"
+   ],
+   "sometimes": [
+    "_spf.yandex.net"
+   ]
   },
   {
    "seed": "runescape.com",
    "rank": 4140,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "jagex.com"
+   ]
   },
   {
    "seed": "vseinstrumenti.ru",
    "rank": 4201,
-   "lookups": 14
+   "lookups": 14,
+   "always": [
+    "spf.mindbox.ru",
+    "spf.sendsay.ru",
+    "en.vseinstrumenti.ru"
+   ],
+   "sometimes": [
+    "spf-es-ru.com"
+   ]
   },
   {
    "seed": "computerworld.com",
    "rank": 4230,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "usb._netblocks.mimecast.com"
+   ],
+   "sometimes": [
+    "spfa.cpmails.com"
+   ]
   },
   {
    "seed": "hyundai.com",
    "rank": 4235,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "amazonses.com"
+   ],
+   "sometimes": [
+    "_spf.dooray.com"
+   ]
   },
   {
    "seed": "vivo.com.br",
    "rank": 4250,
-   "lookups": 18
+   "lookups": 18,
+   "always": [
+    "spf.tpimidia.com",
+    "email-od.com",
+    "spf2.vivo.com.br"
+   ],
+   "sometimes": [
+    "spf1.vivo.com.br"
+   ]
   },
   {
    "seed": "nationalarchives.gov.uk",
    "rank": 4267,
-   "lookups": 12
+   "lookups": 12,
+   "always": [
+    "mail.koha-ptfs.co.uk"
+   ],
+   "sometimes": []
   },
   {
    "seed": "meituan.net",
    "rank": 4336,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "meituan.com"
+   ]
   },
   {
    "seed": "alamy.com",
    "rank": 4393,
-   "lookups": 14
+   "lookups": 14,
+   "always": [
+    "msgfocus.com",
+    "_spf.hornbill.com"
+   ],
+   "sometimes": [
+    "_netblocks.mimecast.com"
+   ]
   },
   {
    "seed": "mk.ru",
    "rank": 4437,
-   "lookups": 15
+   "lookups": 15,
+   "always": [],
+   "sometimes": []
   },
   {
    "seed": "appdome.com",
    "rank": 4462,
-   "lookups": 14
+   "lookups": 14,
+   "always": [],
+   "sometimes": [
+    "sent-via.netsuite.com"
+   ]
   },
   {
    "seed": "sephora.com",
    "rank": 4522,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "spf5.sephora.com"
+   ]
   },
   {
    "seed": "verisign.net",
    "rank": 4638,
-   "lookups": 15
+   "lookups": 15,
+   "always": [
+    "_spf.google.com"
+   ],
+   "sometimes": [
+    "spf-p.verisign.com"
+   ]
   },
   {
    "seed": "acast.com",
    "rank": 4677,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "emaileuc.freshservice.com"
+   ]
   },
   {
    "seed": "goto.com",
    "rank": 4783,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": []
   },
   {
    "seed": "changeip.com",
    "rank": 4792,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "spf.cloudus.oxcs.net"
+   ]
   },
   {
    "seed": "blinkit.com",
    "rank": 4852,
-   "lookups": 11
+   "lookups": 11,
+   "always": [
+    "spf.mandrillapp.com"
+   ],
+   "sometimes": []
   },
   {
    "seed": "drive2.ru",
    "rank": 4862,
-   "lookups": 12
+   "lookups": 12,
+   "always": [],
+   "sometimes": [
+    "_spf.yandex.net"
+   ]
   },
   {
    "seed": "homestead.com",
    "rank": 4880,
-   "lookups": 14
+   "lookups": 14,
+   "always": [],
+   "sometimes": [
+    "intuit.com"
+   ]
   },
   {
    "seed": "interfax.ru",
    "rank": 4888,
-   "lookups": 11
+   "lookups": 11,
+   "always": [],
+   "sometimes": [
+    "_spf.yandex.net"
+   ]
   }
  ],
  "dangling_from_seeds": [
@@ -890,43 +1352,43 @@
  "worst_plus_one": [
   {
    "name": "spf.protection.outlook.com",
-   "breaks": 60
+   "seeds_past_10": 60
   },
   {
    "name": "_spf.salesforce.com",
-   "breaks": 47
+   "seeds_past_10": 47
   },
   {
    "name": "amazonses.com",
-   "breaks": 44
+   "seeds_past_10": 44
   },
   {
    "name": "_spf.google.com",
-   "breaks": 39
+   "seeds_past_10": 39
   },
   {
    "name": "ab.sendgrid.net",
-   "breaks": 37
+   "seeds_past_10": 37
   },
   {
    "name": "sendgrid.net",
-   "breaks": 34
+   "seeds_past_10": 34
   },
   {
    "name": "mail.zendesk.com",
-   "breaks": 33
+   "seeds_past_10": 33
   },
   {
    "name": "_spf1.mailgun.org",
-   "breaks": 25
+   "seeds_past_10": 25
   },
   {
    "name": "_spf2.mailgun.org",
-   "breaks": 25
+   "seeds_past_10": 25
   },
   {
    "name": "_spf.mailgun.org",
-   "breaks": 23
+   "seeds_past_10": 23
   }
  ],
  "deepest_chains": [

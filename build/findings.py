@@ -22,8 +22,8 @@ WHERE lookups <= 10
 MATCH (s)-[:INCLUDES|REDIRECTS*0..10]->(v:Domain)
 WITH v, s, lookups, count(*) AS visits
 WHERE lookups + visits > 10
-RETURN v.name AS name, count(s) AS breaks
-ORDER BY breaks DESC, name
+RETURN v.name AS name, count(s) AS seeds_past_10
+ORDER BY seeds_past_10 DESC, name
 LIMIT 10
 """
 DEEPEST = """
@@ -34,12 +34,23 @@ ORDER BY rank, path
 """
 
 
+def sender_paths(seed):
+    """Direct includes of an over-limit seed whose mail needs more than 10 lookups: always, or only sometimes."""
+    senders = rows("senders", name=seed["seed"])
+    return {
+        **seed,
+        "always": [s["sender"] for s in senders if s["min_lookups"] > 10],
+        "sometimes": [s["sender"] for s in senders if s["min_lookups"] <= 10 < s["max_lookups"]],
+    }
+
+
 def main():
     stats = rows("stats")[0]
+    over_limit = rows("over_limit")
     findings = {
         "crawl": json.loads(Path("data/crawl_meta.json").read_text()),
         "stats": stats,
-        "over_limit": rows("over_limit"),
+        "over_limit": [sender_paths(seed) for seed in over_limit],
         "dangling_from_seeds": run(DANGLING_FROM_SEEDS),
         "top_vendors": rows("top_vendors")[:20],
         "worst_plus_one": run(WORST_PLUS_ONE),
