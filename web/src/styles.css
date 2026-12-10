@@ -74,38 +74,60 @@ body {
   background: color-mix(in srgb, currentColor 28%, var(--color-page));
 }
 
-/* The loading chart: columns rise and fall in a wave; those taller than 10 lookups turn red near the top of it. */
-@keyframes wave {
-  from {
-    transform: scaleY(0.3);
-  }
-  to {
+/* The loading trace: a line flashes to full height and ink as the scan passes it, then settles low and pale.
+   Lines past 10 flash red. The cursor crosses the box in the same time, so each flash sits under it. */
+@keyframes scan {
+  0%,
+  8% {
     transform: scaleY(1);
+    background-color: var(--color-ink-2);
+  }
+  45%,
+  100% {
+    transform: scaleY(0.35);
+    background-color: var(--color-spent);
   }
 }
-@keyframes wave-past {
-  from {
-    transform: scaleY(0.3);
-    background-color: var(--color-spent);
-  }
-  70% {
-    background-color: var(--color-spent);
-  }
-  to {
+@keyframes scan-past {
+  0%,
+  8% {
     transform: scaleY(1);
     background-color: var(--color-fail);
   }
+  45%,
+  100% {
+    transform: scaleY(0.35);
+    background-color: var(--color-spent);
+  }
 }
-.wave {
+@keyframes sweep {
+  from {
+    translate: 0 0;
+  }
+  to {
+    translate: 100% 0;
+  }
+}
+.scan {
   transform-origin: bottom;
-  animation: wave 1.1s cubic-bezier(0.45, 0, 0.55, 1) infinite alternate;
+  animation: scan 2.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
 }
-.wave-past {
-  animation-name: wave-past;
+.scan-past {
+  animation-name: scan-past;
+}
+.sweep {
+  animation: sweep 2.6s linear infinite;
 }
 @media (prefers-reduced-motion: reduce) {
-  .wave {
+  .scan {
     animation: none;
+    background-color: var(--color-spent);
+  }
+  .scan-past {
+    background-color: var(--color-fail);
+  }
+  .sweep {
+    display: none;
   }
 }
 

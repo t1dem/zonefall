@@ -34,10 +34,11 @@ function Plan({ steps }: { steps: PlanStep[] }) {
       <p className="text-ink-3">Plan Relate ran (PROFILE), rows out of each operator</p>
       <ol className="mt-1.5 font-mono text-[12.5px] leading-relaxed">
         {steps.map((s, i) => (
-          <li key={i} className="flex min-w-0 items-baseline gap-2" style={{ paddingLeft: s.depth * 14 }}>
-            <span className={s.actual ? 'text-ink' : 'text-ink-3'}>{s.operator}</span>
-            <span className="min-w-0 flex-1 text-ink-3 [overflow-wrap:anywhere]">{s.details}</span>
-            <span className="shrink-0 tabular-nums text-ink-2">{s.rows === null ? '' : s.actual ? fmt(s.rows) : `est. ${fmt(s.rows)}`}</span>
+          // Details go on their own line under the operator: beside it they wrapped a letter per line in the narrow sidebar.
+          <li key={i} className="grid min-w-0 grid-cols-[minmax(0,1fr)_auto] gap-x-3 py-0.5" style={{ paddingLeft: s.depth * 14 }}>
+            <span className={`truncate ${s.actual ? 'text-ink' : 'text-ink-3'}`}>{s.operator}</span>
+            <span className="tabular-nums text-ink-2">{s.rows === null ? '' : s.actual ? fmt(s.rows) : `est. ${fmt(s.rows)}`}</span>
+            {s.details && <span className="col-span-2 text-ink-3 [overflow-wrap:anywhere]">{s.details}</span>}
           </li>
         ))}
       </ol>

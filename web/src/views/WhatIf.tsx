@@ -67,7 +67,7 @@ function Records({ vendor, link }: { vendor: string; link: (name: string) => str
   const matches = text ? (names.data ?? []).filter((n) => n.includes(text)).sort((a, b) => (seeds.get(b) ?? 0) - (seeds.get(a) ?? 0)) : null;
 
   return (
-    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-[5.5rem] lg:-ml-2 lg:max-h-[calc(100dvh-5.5rem)] lg:self-start lg:overflow-y-auto lg:px-2 lg:pb-6">
+    <nav aria-labelledby="records-heading" className="quiet-scroll min-w-0 lg:sticky lg:top-20 lg:-ml-2 lg:max-h-[calc(100dvh-5rem)] lg:self-start lg:overflow-y-auto lg:px-2 lg:pb-6">
       <button
         type="button"
         onClick={() => setOpen(!open)}

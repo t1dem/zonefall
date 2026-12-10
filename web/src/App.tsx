@@ -72,18 +72,18 @@ function Header({ view, me }: { view: View; me: string }) {
 
   return (
     <header
-      className={`sticky top-0 z-20 bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-4 after:bg-linear-to-b after:from-page after:from-30% after:to-transparent after:transition-opacity after:duration-300 ${scrolled ? 'after:opacity-100' : 'after:opacity-0'}`}
+      className={`sticky top-0 z-20 bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-page after:from-30% after:to-transparent after:transition-opacity after:duration-300 ${scrolled ? 'after:opacity-100' : 'after:opacity-0'}`}
     >
-      <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-8">
-        <a href={href('check', me)} className="flex items-center gap-2 justify-self-start text-[17px] font-semibold tracking-tight">
-          <img src="/favicon.svg" alt="" className="size-6" />
+      <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-8">
+        <a href={href('check', me)} className="flex items-center gap-2 justify-self-start text-[16px] font-semibold tracking-tight">
+          <img src="/favicon.svg" alt="" className="size-[22px]" />
           <span className="max-[359px]:sr-only">Zonefall</span>
         </a>
-        <nav ref={nav} aria-label="Views" className="relative flex rounded-lg bg-sunk p-1 text-[14px] sm:text-[15px]">
+        <nav ref={nav} aria-label="Views" className="relative flex rounded-lg bg-sunk p-0.5 text-[13px] sm:text-[14px]">
           {pill && (
             <span
               aria-hidden
-              className="absolute inset-y-1 left-0 rounded-[7px] bg-page shadow-[0_1px_3px_oklch(0.2_0.015_260/0.12)] transition-[translate,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
+              className="absolute inset-y-0.5 left-0 rounded-md bg-page shadow-[0_1px_3px_oklch(0.2_0.015_260/0.12)] transition-[translate,width] duration-300 ease-[cubic-bezier(0.2,0.8,0.2,1)] motion-reduce:transition-none"
               style={{ translate: `${pill.x}px 0`, width: pill.width }}
             />
           )}
@@ -92,7 +92,7 @@ function Header({ view, me }: { view: View; me: string }) {
               key={id}
               href={id === 'check' ? href('check', me) : href(id)}
               aria-current={view === id ? 'page' : undefined}
-              className={`relative flex h-9 items-center rounded-[7px] px-3.5 font-medium whitespace-nowrap transition-colors sm:px-4 ${view === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}
+              className={`relative flex h-8 items-center rounded-md px-3.5 font-medium whitespace-nowrap transition-colors sm:px-4 ${view === id ? 'text-ink' : 'text-ink-3 hover:text-ink'}`}
             >
               {label}
             </a>

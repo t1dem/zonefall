@@ -1,32 +1,39 @@
 import type { ReactNode } from 'react';
 import { LIMIT } from './Meter';
 
-// The chart What if draws, in miniature: one column per site, as tall as the lookups its record needs.
-// The heights are a fixed made-up spread (most sites well within 10, a few past it), not data.
+// One hairline per record being read, as tall as the lookups it needs. The heights are a fixed
+// made-up spread (most well within 10, a few past it), not data.
 const TOP = LIMIT + 4;
-const COLUMNS = Array.from({ length: 72 }, (_, i) => {
+const LINES = Array.from({ length: 112 }, (_, i) => {
   const n = ((i * 7919) % 97) / 97;
-  return n > 0.9 ? 11 + Math.round(n * 30) % 3 : 3 + Math.round(n * 7);
+  return n > 0.92 ? 11 + (Math.round(n * 30) % 3) : 2 + Math.round(n * 8);
 });
+// One pass of the scan, in seconds; the cursor and every line's flash share it.
+const SWEEP = 2.6;
 
 /**
- * A real wait (Relate starting, DNS answering): a wave runs through the columns, and the tall ones turn
- * red as they cross the line at 10. The text is there from the first frame.
+ * A real wait (Relate starting, DNS answering): a scan runs across thin lines like a trace on an
+ * instrument. Each line flashes to its full height as the scan passes, then settles back; the ones
+ * past 10 flash red above the line. The text is there from the first frame.
  */
 export function Counting({ children }: { children: ReactNode }) {
   return (
     <div role="status" className="max-w-2xl space-y-4">
-      <div className="relative flex h-32 items-end gap-[3px]" aria-hidden>
-        {COLUMNS.map((lookups, i) => (
+      <div className="relative flex h-32 items-end justify-between overflow-hidden" aria-hidden>
+        {LINES.map((lookups, i) => (
           <span
             key={i}
-            className={`wave min-w-0 flex-1 rounded-t-[2px] bg-spent ${lookups > LIMIT ? 'wave-past' : ''}`}
-            // Negative delays start every column mid-wave, so the first frame is already moving.
-            style={{ height: `${(lookups / TOP) * 100}%`, animationDelay: `${-i * 55}ms` }}
+            className={`scan w-px ${lookups > LIMIT ? 'scan-past' : ''}`}
+            // A negative delay puts each line at the phase the cursor gives it, from the first frame.
+            style={{ height: `${(lookups / TOP) * 100}%`, animationDelay: `${((i / (LINES.length - 1)) - 1) * SWEEP}s` }}
           />
         ))}
-        <div className="absolute inset-x-0 h-0.5 bg-fail" style={{ bottom: `calc(${(LIMIT / TOP) * 100}% - 1px)` }}>
-          <span className="absolute right-0 bottom-1.5 rounded bg-page px-1.5 text-[13px] font-semibold text-fail">10 lookups</span>
+        <div className="absolute inset-x-0 h-px bg-fail" style={{ bottom: `${(LIMIT / TOP) * 100}%` }}>
+          <span className="absolute right-0 bottom-1.5 bg-page pl-1.5 font-mono text-[12px] text-fail">10 lookups</span>
+        </div>
+        <div className="sweep pointer-events-none absolute inset-0">
+          <span className="absolute inset-y-0 right-full w-24 bg-linear-to-r from-transparent to-accent/10" />
+          <span className="absolute inset-y-0 left-0 w-px bg-accent" />
         </div>
       </div>
       <p className="text-[15px] text-ink-3">{children}</p>
