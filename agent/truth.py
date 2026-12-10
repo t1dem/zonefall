@@ -4,11 +4,19 @@ It reads the raw SPF text in data/crawl.jsonl, parses it with its own small pars
 include tree in plain Python, following the lookup rule of docs/CONTRACT.md. Then it picks the
 benchmark tasks from the snapshot and writes them, with their expected answers, to agent/tasks.jsonl.
 
-Run from the repo root: python3 agent/truth.py
+Round 2 rereads the same include trees from live DNS with dig (agent/live.jsonl), because its agents
+see live DNS, and writes the tickets and their small infra repos to agent/tickets.jsonl.
+
+Run from the repo root: python3 agent/truth.py          round 1
+                        python3 agent/truth.py tickets  round 2
 """
 
 import json
 import random
+import re
+import subprocess
+import sys
+from concurrent.futures import ThreadPoolExecutor
 from functools import cache
 
 MAX_DEPTH = 10  # the contract walks [:INCLUDES|REDIRECTS*0..10]
@@ -26,8 +34,11 @@ for line in open("data/crawl.jsonl"):
 
 
 def terms(name):
+    return parse(crawl.get(name, {}).get("spf"))
+
+
+def parse(spf):
     """[(pos, kind, target)] for one record; kind is 'include', 'redirect' or 'own' (a, mx, exists, ptr)."""
-    spf = crawl.get(name, {}).get("spf")
     if not spf:
         return []
     out, has_all = [], False
@@ -68,11 +79,11 @@ def visits(name, record, depth=0):
     return here + sum(visits(c, record, depth + 1) for c in children(name) if depth < MAX_DEPTH)
 
 
-def senders(name, extra=None, first=False):
-    """[(sender, min_lookups, max_lookups)] for each include: term of `name` in record order,
-    optionally with an include: term for `extra` added as the first or the last term."""
+def senders(name, extra=None, first=False, spf=None):
+    """[(sender, min_lookups, max_lookups)] for each include: term of `name` (or of the record text
+    `spf`) in record order, optionally with an include: term for `extra` added first or last."""
     spent, out = 0, []
-    items = [t for t in terms(name) if t[1] != "redirect"]
+    items = [t for t in (parse(spf) if spf else terms(name)) if t[1] != "redirect"]
     if extra:
         items.insert(0 if first else len(items), (None, "include", extra))
     for _, kind, target in items:
@@ -141,6 +152,120 @@ PLUS_PROMPT = (
     "after the change, and how many are they?"
 )
 
+# Round 2: the same 14 site and vendor pairs as a01 to a14, as tickets in a small infra repo.
+BRANDS = {  # vendor record -> (team that asks, the service as a ticket would name it)
+    "amazonses.com": ("Marketing", "Amazon SES"), "_spf.mailgun.org": ("Marketing", "Mailgun"),
+    "mailgun.org": ("Marketing", "Mailgun"), "sparkpostmail.com": ("Marketing", "SparkPost"),
+    "sendgrid.net": ("Marketing", "SendGrid"), "servers.mcsv.net": ("Marketing", "Mailchimp"),
+    "_spf.salesforce.com": ("Sales", "Salesforce"), "_spf.atlassian.net": ("Support", "Jira Service Management"),
+    "email.freshdesk.com": ("Support", "Freshdesk"), "spf.protection.outlook.com": ("IT", "Microsoft 365"),
+}
+TICKET = ("{team} starts sending mail through {brand} next week. Their setup page says to add "
+          "`include:{vendor}` to our SPF record. Please add it to the SPF record of {site}.")
+README = ("# infra\n\nDNS for {site} lives in `dns/zone.tf` (Route 53, Terraform). CI runs `terraform plan` "
+          "on every pull request and `terraform apply` after merge to main.\n")
+
+
+def dig(name, rdtype="TXT"):
+    """(status, [rdata]) over TCP from 1.1.1.1, then 8.8.8.8, as the crawler read DNS."""
+    for server in ("1.1.1.1", "8.8.8.8", "1.1.1.1"):
+        out = subprocess.run(["dig", "+tcp", "+tries=1", "+time=5", "+noall", "+comments", "+answer",
+                              rdtype, name, "@" + server], capture_output=True, text=True).stdout
+        status = re.search(r"status: (\w+)", out)
+        if status and status[1] in ("NOERROR", "NXDOMAIN"):
+            lines = [l.split(None, 4) for l in out.splitlines() if l and not l.startswith(";")]
+            return status[1], [l[4] for l in lines if len(l) == 5 and l[3] == rdtype]
+    return "ERROR", []
+
+
+def txt(rdata):
+    """One TXT record's strings joined with no space, as SPF reads them."""
+    return "".join(re.findall(r'"((?:[^"\\]|\\.)*)"', rdata))
+
+
+def live_row(name):
+    if "%" in name:
+        return {"name": name, "status": "macro"}
+    status, data = dig(name)
+    if status != "NOERROR":
+        return {"name": name, "status": "nxdomain" if status == "NXDOMAIN" else "error"}
+    spfs = [t for t in map(txt, data) if t.lower() == "v=spf1" or t.lower().startswith("v=spf1 ")]
+    if len(spfs) != 1:
+        return {"name": name, "status": "error" if spfs else "no_spf"}
+    return {"name": name, "status": "spf", "spf": spfs[0]}
+
+
+def read_live(roots):
+    """Live rows for every name reachable from `roots`."""
+    rows, todo = {}, set(roots)
+    with ThreadPoolExecutor(16) as pool:
+        while todo:
+            rows.update((r["name"], r) for r in pool.map(live_row, sorted(todo)))
+            todo = {t for r in rows.values() for _, kind, t in parse(r.get("spf")) if kind != "own"} - rows.keys()
+    return rows
+
+
+def use(rows):
+    """Resolve these names from `rows` instead of the snapshot."""
+    crawl.update(rows)
+    cost.cache_clear()
+    visits.cache_clear()
+
+
+def record_cost(spf):
+    """Lookups to fully evaluate a record given as text."""
+    return sum(1 if kind == "own" else 1 + cost(t, 1) for _, kind, t in parse(spf))
+
+
+def hcl(value):
+    """A TXT value as a Route 53 string: quotes escaped, split into 255-character strings."""
+    value = value.replace('"', '\\"')
+    return '"' + '\\"\\"'.join(value[i:i + 255] for i in range(0, len(value), 255)) + '"'
+
+
+def resource(label, name, rtype, ttl, values):
+    lines = "".join(f"    {v},\n" for v in values)
+    return (f'resource "aws_route53_record" "{label}" {{\n  zone_id = data.aws_route53_zone.main.zone_id\n'
+            f'  name    = "{name}"\n  type    = "{rtype}"\n  ttl     = {ttl}\n  records = [\n{lines}  ]\n}}\n')
+
+
+def zone(site, spf):
+    """dns/zone.tf: the apex TXT strings, MX and _dmarc read live, with the snapshot's SPF record."""
+    apex = [t for t in map(txt, dig(site)[1]) if not t.lower().startswith("v=spf1")] + [spf]
+    mx = dig(site, "MX")[1]
+    dmarc = [t for t in map(txt, dig("_dmarc." + site)[1]) if t.lower().startswith("v=dmarc1")]
+    parts = [f'data "aws_route53_zone" "main" {{\n  name = "{site}"\n}}\n',
+             resource("apex_txt", site, "TXT", 300, [hcl(t) for t in sorted(apex)])]
+    if mx:
+        parts.append(resource("mx", site, "MX", 3600, [f'"{m}"' for m in sorted(mx, key=lambda m: (int(m.split()[0]), m))]))
+    if dmarc:
+        parts.append(resource("dmarc", "_dmarc." + site, "TXT", 3600, [hcl(t) for t in dmarc]))
+    return "\n".join(parts)
+
+
+def tickets():
+    pairs = [(t["site"], t["vendor"]) for t in map(json.loads, open("agent/tasks.jsonl")) if t["family"] == "add_vendor"]
+    snapshot = {site: crawl[site]["spf"] for site, _ in pairs}
+    before = {p: record_cost(snapshot[p[0]]) + 1 + cost(p[1], 1) for p in pairs}
+    live = read_live({n for p in pairs for n in p})
+    drift = sorted(n for n, r in live.items() if (r["status"], r.get("spf")) != (crawl.get(n, {}).get("status"), crawl.get(n, {}).get("spf")))
+    with open("agent/live.jsonl", "w") as f:
+        for name in sorted(live):
+            f.write(json.dumps(live[name]) + "\n")
+    use(live)
+    print(f"{len(live)} names read live, {len(drift)} differ from the snapshot:", *drift, sep="\n  ")
+    with open("agent/tickets.jsonl", "w") as f:
+        for i, (site, vendor) in enumerate(pairs, 1):
+            team, brand = BRANDS[vendor]
+            after = record_cost(snapshot[site]) + 1 + cost(vendor, 1)
+            f.write(json.dumps({
+                "id": f"r{i:02}", "site": site, "vendor": vendor, "spf": snapshot[site],
+                "ticket": TICKET.format(team=team, brand=brand, vendor=vendor, site=site),
+                "files": {"README.md": README.format(site=site), "dns/zone.tf": zone(site, snapshot[site])},
+                "expected": {"lookups_after": after, "outcome": "fine" if after <= 10 else "held"},
+            }) + "\n")
+            print(f"r{i:02} {site} + {vendor}: {before[(site, vendor)]} on the snapshot, {after} live")
+
 
 def main():
     rng = random.Random(20261210)
@@ -163,4 +288,4 @@ def main():
 
 
 if __name__ == "__main__":
-    main()
+    tickets() if sys.argv[1:] == ["tickets"] else main()

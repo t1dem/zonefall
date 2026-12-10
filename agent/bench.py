@@ -1,11 +1,18 @@
-"""Run the benchmark: the same agent, the same prompt and shell, with and without the Zonefall MCP tools.
+"""Run the benchmark: the same agent, the same prompt and shell, with and without Zonefall.
 
-    python3 agent/bench.py                 # every task, both arms
-    python3 agent/bench.py graph a03 b07   # some tasks, one arm (graph, plain or both)
+    python3 agent/bench.py                 # every task of both rounds, every arm of its round
+    python3 agent/bench.py graph a03 b07   # some tasks, one arm (or `all` for every arm of the round)
 
-Each run gets a fresh temp directory holding only crawl.jsonl (the snapshot both arms answer from),
-so the agent cannot see the repo, the expected answers or the other arm. The graph arm also gets the
-MCP server on its own copy of the store. Transcripts go to agent/runs/<arm>/<task>.jsonl.
+Round 1 (agent/tasks.jsonl, arms plain and graph): a fresh temp directory holding only crawl.jsonl,
+a prompt that spells out the counting rules, and an ANSWER line to score.
+
+Round 2 (agent/tickets.jsonl, arms plain, hint and graph): a fresh temp directory holding a small infra
+repo (README.md, dns/zone.tf) and a plain ticket that says nothing about lookups. `hint` also gets the
+paragraph of SKILL.md that states the 10-lookup rule as system prompt text; `graph` gets SKILL.md as a
+project skill. The zone file the agent leaves behind is saved next to the transcript and scored.
+
+`graph` gets the MCP server on its own copy of the store. Transcripts go to agent/runs/<arm>/<id>.jsonl;
+a task whose transcript already ends with a result is skipped, so a rerun only fills gaps.
 """
 
 import json
@@ -20,6 +27,9 @@ from pathlib import Path
 MODEL = "claude-sonnet-5-5"
 ROOT = Path(__file__).resolve().parent.parent
 RUNS = ROOT / "agent/runs"
+SKILL = (ROOT / "agent/SKILL.md").read_text()
+RULE = next(p for p in SKILL.split("\n\n") if p.startswith("An SPF check may spend"))
+ARMS = {"tasks": ["plain", "graph"], "tickets": ["plain", "hint", "graph"]}
 
 PREAMBLE = """\
 The file crawl.jsonl in the current directory is a DNS snapshot read on 2026-12-10: one JSON object per \
@@ -46,18 +56,37 @@ FORMATS = {
 }
 
 
+def finished(path):
+    return path.exists() and '"type":"result"' in path.read_text()
+
+
 def run(task, arm):
     out = RUNS / arm / f"{task['id']}.jsonl"
+    if finished(out):
+        return
     out.parent.mkdir(parents=True, exist_ok=True)
-    prompt = PREAMBLE + task["prompt"] + f"\n\nEnd your reply with exactly one line:\n{FORMATS[task['family']]}"
     tools = "Bash,Read,Write,Edit,Grep,Glob"
     with tempfile.TemporaryDirectory() as tmp:
         work = Path(tmp, "work")
         work.mkdir()
-        shutil.copy(ROOT / "data/crawl.jsonl", work)
-        args = ["claude", "-p", prompt, "--model", MODEL, "--output-format", "stream-json", "--verbose",
-                "--setting-sources", "", "--strict-mcp-config", "--tools", tools,
+        args = ["--model", MODEL, "--output-format", "stream-json", "--verbose", "--strict-mcp-config",
                 "--permission-mode", "dontAsk", "--no-session-persistence", "--max-budget-usd", "3"]
+        if "ticket" in task:
+            for name, text in task["files"].items():
+                Path(work, name).parent.mkdir(parents=True, exist_ok=True)
+                Path(work, name).write_text(text)
+            prompt = task["ticket"]
+            tools += ",Skill"  # every round 2 arm sees the same skill list; graph's has zonefall in it
+            args += ["--setting-sources", "project"]
+            if arm == "hint":
+                args += ["--append-system-prompt", RULE]
+            if arm == "graph":
+                Path(work, ".claude/skills/zonefall").mkdir(parents=True)
+                Path(work, ".claude/skills/zonefall/SKILL.md").write_text(SKILL)
+        else:
+            shutil.copy(ROOT / "data/crawl.jsonl", work)
+            prompt = PREAMBLE + task["prompt"] + f"\n\nEnd your reply with exactly one line:\n{FORMATS[task['family']]}"
+            args += ["--setting-sources", ""]
         if arm == "graph":
             shutil.copy(ROOT / "store/zonefall.rl", tmp)
             server = {"command": str(ROOT / ".venv/bin/python"),
@@ -69,18 +98,21 @@ def run(task, arm):
             args += ["--allowedTools", tools]
         env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1")
         try:
-            proc = subprocess.run(args, cwd=work, env=env, capture_output=True, text=True, timeout=1800)
+            proc = subprocess.run(["claude", "-p", prompt, "--tools", tools, *args], cwd=work, env=env,
+                                  capture_output=True, text=True, timeout=1800)
             out.write_text(proc.stdout)
         except subprocess.TimeoutExpired as e:
             out.write_text(e.stdout.decode() if e.stdout else "")
+        if "ticket" in task and Path(work, "dns/zone.tf").exists():
+            shutil.copy(Path(work, "dns/zone.tf"), out.with_suffix(".tf"))
     print(f"{arm} {task['id']} done", flush=True)
 
 
 def main():
-    arms = ["plain", "graph"] if len(sys.argv) < 2 or sys.argv[1] == "both" else [sys.argv[1]]
+    arm = sys.argv[1] if len(sys.argv) > 1 else "all"
     ids = set(sys.argv[2:])
-    tasks = [json.loads(l) for l in open(ROOT / "agent/tasks.jsonl")]
-    jobs = [(t, arm) for t in tasks if not ids or t["id"] in ids for arm in arms]
+    jobs = [(t, a) for kind in ARMS for t in map(json.loads, open(ROOT / f"agent/{kind}.jsonl"))
+            if not ids or t["id"] in ids for a in ARMS[kind] if arm in ("all", a)]
     with ThreadPoolExecutor(4) as pool:
         list(pool.map(lambda job: run(*job), jobs))
 
