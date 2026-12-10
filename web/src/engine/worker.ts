@@ -10,10 +10,13 @@ const QUERIES = new Map(Object.entries(files).map(([path, text]) => [path.split(
 
 export type Row = Record<string, unknown>;
 export type Params = Record<string, unknown>;
-export type Run = { query: string; cypher: string; params: Params; rows: Row[]; ms: number };
+/** One operator of the plan Relate ran, depth-first. `rows` is actual when profiled, else Relate's estimate. */
+export type PlanStep = { depth: number; operator: string; details: string; rows: number | null; actual: boolean };
+export type Run = { query: string; cypher: string; params: Params; rows: Row[]; ms: number; plan: PlanStep[] };
 /** A change to one record that many sites can depend on. */
 export type Impact = Exclude<Scenario, 'add_vendor'>;
-type Envelope = { rows: Row[]; error: string | null; elapsed_ms: number; stats: Record<string, number> };
+type PlanNode = { operator: string; details: string; estimated_rows: number | null; actual: { rows: number } | null; children: PlanNode[] };
+type Envelope = { rows: Row[]; error: string | null; elapsed_ms: number; stats: Record<string, number>; plan: { root: PlanNode } | null };
 type Snapshot = { generated: string; domains: DomainRow[]; includes: EdgeRow[] };
 
 let db: RelateDb;
@@ -51,12 +54,17 @@ function exec(cypher: string, params: Params = {}, readOnly = false): Envelope {
   return envelope;
 }
 
-/** A named query from ../queries, always read-only. */
+const steps = (node: PlanNode, depth = 0): PlanStep[] => [
+  { depth, operator: node.operator, details: node.details, rows: node.actual?.rows ?? node.estimated_rows, actual: node.actual != null },
+  ...node.children.flatMap((child) => steps(child, depth + 1)),
+];
+
+/** A named query from ../queries, always read-only. PROFILE returns the same rows plus the plan Relate ran, for about a millisecond. */
 function run(query: string, params: Params = {}): Run {
   const cypher = QUERIES.get(query);
   if (!cypher) throw new Error(`queries/${query}.cypher is missing`);
-  const envelope = exec(cypher, params, true);
-  return { query, cypher, params, rows: envelope.rows, ms: envelope.elapsed_ms };
+  const envelope = exec(`PROFILE ${cypher}`, params, true);
+  return { query, cypher, params, rows: envelope.rows, ms: envelope.elapsed_ms, plan: envelope.plan ? steps(envelope.plan.root) : [] };
 }
 
 const known = (names: string[]) => new Set(exec(KNOWN, { names }).rows.map((r) => r.name as string));

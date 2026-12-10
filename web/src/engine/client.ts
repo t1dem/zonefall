@@ -27,4 +27,4 @@ export function relate<M extends keyof Api>(method: M, ...args: Parameters<Api[M
   return new Promise((resolve, reject) => pending.set(id, { resolve: resolve as (value: unknown) => void, reject }));
 }
 
-export type { Run, Row, Site, Impact } from './worker';
+export type { Run, Row, Site, Impact, PlanStep } from './worker';

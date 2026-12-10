@@ -28,10 +28,14 @@ run(LOAD_SNAPSHOT, {
 });
 const query = (name: string) => readFileSync(new URL(`queries/${name}.cypher`, root), 'utf8');
 
+// The app runs every named query as PROFILE, read-only, to show the plan next to the rows.
 for (const file of readdirSync(new URL('tests/golden/', root))) {
   const golden = JSON.parse(readFileSync(new URL(`tests/golden/${file}`, root), 'utf8'));
   test(`${golden.query}.cypher returns the CLI's rows`, () => {
-    assert.deepEqual(run(query(golden.query), golden.params), golden.rows);
+    const envelope = JSON.parse(db.execute(`PROFILE ${query(golden.query)}`, JSON.stringify(golden.params), { readOnly: true }));
+    assert.equal(envelope.error, null);
+    assert.deepEqual(envelope.rows, golden.rows);
+    assert.equal(envelope.plan.root.actual.rows, golden.rows.length);
   });
 }
 
