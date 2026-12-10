@@ -37,6 +37,7 @@ the repo must contain an openable persistent Relate store.
   status: STRING,        // 'spf' | 'no_spf' | 'nxdomain' | 'error' | 'macro'
   spf: STRING,           // raw record text, when status = 'spf'
   own_lookups: INTEGER,  // lookup-costing terms in this record other than include/redirect: a, mx, exists, ptr
+  own_pos: LIST<INTEGER>,// positions of those terms in the record, size = own_lookups
   all: STRING,           // qualifier of the all term: '-', '~', '?', '+', or '' when absent
   redacted: BOOLEAN      // true when the name is withheld, see Responsible disclosure
 })
@@ -72,9 +73,38 @@ Verdicts: `lookups > 10` is `PERMERROR`, `9..10` is `EDGE`, otherwise `OK`.
 Checked by hand on 2026-12-10: `github.com` lists 8 includes and costs 10
 (`_spf.salesforce.com` adds an `exists:`, `sendgrid.net` adds `include:ab.sendgrid.net`).
 
-Known limits, to state in the README rather than hide: we count the worst case (all
-terms evaluated), we do not model the separate limit of 10 names per `mx` term or the
-2 void lookups limit, and macro targets are opaque.
+Known limits, to state in the README rather than hide: we do not model the separate
+limit of 10 names per `mx` term or the 2 void lookups limit, and macro targets are opaque.
+
+## What the count means, and what we may claim
+
+Evaluation runs left to right and stops at the first match (RFC 7208 section 4.6.4 limits
+the terms evaluated during one check). So the total above is the cost of a check that
+matches nothing or matches last. Mail from a sender listed early is checked with fewer
+lookups and can still pass. Crossing 10 gives `permerror` for that check; what happens to
+the message is the receiver's decision (DMARC treats it as an SPF failure, DKIM may still
+carry the message).
+
+That makes the honest unit a sender path, not a whole domain:
+
+- `Domain.own_pos: LIST<INTEGER>` holds the positions of the a, mx, exists and ptr terms
+  in the record (`own_lookups` is its size). `INCLUDES.pos` already holds include positions.
+- `senders.cypher` (`$name`): for each direct include of the domain, in record order,
+  `min_lookups` = lookups spent before this include plus one (the include itself), and
+  `max_lookups` = lookups spent once this include has been fully evaluated.
+  `min_lookups > 10`: this sender's mail always hits permerror. `max_lookups > 10`: it can.
+- The what-if reports sender paths: "after this change, mail sent through X for site Y
+  needs 11 of 10 allowed lookups".
+
+Wording rules for UI, README and video. Say "needs N of 10 allowed lookups on this path"
+and "returns permerror". Do not say a site's mail "breaks", "stops" or "goes to spam":
+we measure the SPF check, not delivery.
+
+## Product framing
+
+Zonefall previews the consequences of an SPF change before it is published: mine, or a
+vendor's that I do not control. The crawl of the top sites is the real data that makes the
+reverse walk meaningful; it is not presented as a census of broken mail.
 
 ## Named queries
 
@@ -89,6 +119,7 @@ A test asserts that the browser (WASM) and the CLI return the same rows.
 - `breaks_if_plus_one.cypher` (`$name`): seeds that would cross 10 if this record cost one more lookup.
   Read-only form of the what-if; the transactional form mutates and rolls back and must agree with it.
 - `top_vendors.cypher`: records ranked by how many seeds reach them.
+- `senders.cypher` (`$name`): per-sender lookup range, see "What the count means".
 - `over_limit.cypher`, `on_edge.cypher`: seeds already over 10, seeds at 9 or 10.
 - `stats.cypher`: totals for the findings page.
 
