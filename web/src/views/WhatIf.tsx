@@ -166,7 +166,8 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
             )}
             {data.scenario === 'plus_one' && data.agrees && <Agrees agrees={data.agrees.rows} sites={hit} />}
           </div>
-          <div className="mt-12 grid items-start gap-8 xl:grid-cols-2">
+          {/* Room for the tallest site card (about 715 px), so picking another site does not change the page height. */}
+          <div className="mt-12 grid items-start gap-8 xl:min-h-[760px] xl:grid-cols-2">
             <SiteList sites={hit} scenario={data.scenario} selected={current?.seed ?? null} onSelect={select} />
             {current && <Detail scenario={data.scenario} vendor={data.vendor} site={current} />}
           </div>
