@@ -1,0 +1,6 @@
+// Seeds at 9 or 10 lookups: one more lookup anywhere in their tree can break them.
+MATCH p = (s:Domain {seed: true})-[:INCLUDES|REDIRECTS*0..10]->(t:Domain)
+WITH s, count(p) - 1 + sum(t.own_lookups) AS lookups
+WHERE lookups IN [9, 10]
+RETURN s.name AS seed, s.rank AS rank, lookups
+ORDER BY rank
