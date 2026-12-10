@@ -7,8 +7,9 @@
 1. **Check**: type `github.com`. It needs 10 of 10 lookups; the tree shows that 2 of them sit inside
    vendors' records. Type your own domain: it is resolved live through DNS over HTTPS and written into
    the same in-browser graph.
-2. Under the result, **Preview adding a sender**: `sendgrid.net`. The meter goes from 10 to 12 and the
-   panel shows the transaction that produced it and the graph fingerprint before, inside and after.
+2. Under the result, **Preview adding a sender**: `amazonses.com`. The meter goes from 10 to 11, mail
+   through Amazon SES would need 11 of 10 allowed lookups, and the panel shows the transaction that
+   produced it with the graph fingerprint before, inside and after.
 3. **What if**: pick `_spf.google.com`, "It costs one more lookup". 1,131 columns, one per site that
    evaluates the record; 39 cross the line at 10. Select a site to see the path to the record and its
    sender paths before and inside the change.
@@ -17,7 +18,7 @@
 ## One minute in the terminal
 
 ```bash
-make setup build test
+make setup test
 make query Q=senders NAME=github.com
 make whatif VENDOR=spf.protection.outlook.com
 ```
@@ -27,9 +28,9 @@ make whatif VENDOR=spf.protection.outlook.com
 | Criterion | Where to look |
 |---|---|
 | Use of Relate and connected data | [`queries/`](queries): variable-length paths in both directions; path counting as the lookup rule. What-if as a rolled-back transaction: [`build/whatif.py`](build/whatif.py), [`web/src/engine/worker.ts`](web/src/engine/worker.ts), [`agent/zonefall_mcp.py`](agent/zonefall_mcp.py). The persistent store: [`store/zonefall.rl`](store/zonefall.rl). |
-| Works end to end | Crawl, build, CLI, browser and agent run from one command each. `make test` (5 tests), `cd web && npm test` (17 tests, including WASM rows equal to CLI rows for every named query). |
+| Works end to end | Crawl, build, CLI, browser and agent run from one command each. `make test` (6 tests), `cd web && npm test` (19 tests, including WASM rows equal to CLI rows for every named query). |
 | Usefulness | Anyone who edits an SPF record, by hand or through an agent, sees the lookup budget per sender before publishing. The reverse view tells a mail vendor who a record change would reach. |
-| Docs and reproducibility | This file, [README.md](README.md), [data/FINDINGS.md](data/FINDINGS.md) with the `dig` commands behind six findings, [docs/CONTRACT.md](docs/CONTRACT.md). No keys. A fresh clone builds and tests offline in 15 s. |
+| Docs and reproducibility | This file, [README.md](README.md), [data/FINDINGS.md](data/FINDINGS.md) with the `dig` commands behind six findings, [docs/CONTRACT.md](docs/CONTRACT.md). No keys. A fresh clone sets up and tests in under a minute; after that everything but the crawl runs offline. |
 | Originality | A change that has not happened yet, evaluated against the graph of every site that would feel it. Earlier work is listed in the README. |
 
 ## What we are not claiming

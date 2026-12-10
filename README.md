@@ -11,7 +11,7 @@ vendors include more names, and the record needs 10 of 10 lookups when read to t
 controls 8 of them.
 
 Zonefall holds the SPF include trees of the Tranco top 5,000 sites as one graph in
-[Relate](https://relatedb.ai), 8,449 records and 10,019 includes, and answers three questions:
+[Relate](https://relatedb.ai), 8,449 records and 10,018 includes, and answers three questions:
 
 1. **Check a domain.** How many lookups does it need, through which chain, and for which sender?
 2. **Reverse radius.** If this vendor record changes, which sites does it reach?
@@ -22,10 +22,10 @@ sites at once, and that is what the graph is for.
 
 ## Run it
 
-Needs Python 3.13, Node 22 or newer, `make` and `curl`. No API keys, no accounts.
+Needs Python 3.13, Node 22.18 or newer, `make` and `curl`. No API keys, no accounts.
 
 ```bash
-make setup build test        # installs Relate 1.6.0 and builds store/zonefall.rl from the committed crawl, 15 s
+make setup test              # installs Relate and runs the tests against the committed store
 make query Q=lookups NAME=github.com
 make whatif VENDOR=sendgrid.net
 
@@ -100,7 +100,9 @@ It measures the SPF check and says nothing about delivery. What a receiver does 
 its own decision; DMARC counts it as an SPF failure, and DKIM can still carry the message.
 
 Not modelled: the separate limit of 10 names per `mx` term, the limit of 2 void lookups, and macro
-targets (`%{...}`), which cost one lookup and are opaque below that.
+targets (`%{...}`), which cost one lookup and are opaque below that. Paths are followed 10 includes
+deep, the deepest chain in the snapshot. The snapshot has no include loops; a live check that finds
+one reports the loop instead of a count.
 
 ## For coding agents
 
@@ -118,7 +120,8 @@ make build     # store, browser export, golden rows, findings
 ```
 
 `make crawl` needs the network; everything else runs offline from `data/crawl.jsonl`. DNS moves, so a
-new crawl shifts some counts by one or two.
+new crawl shifts some counts by one or two. A rebuild gives the same graph in a store file with
+different bytes, so `git status` shows `store/zonefall.rl` as modified after `make build`.
 
 ## Earlier work
 

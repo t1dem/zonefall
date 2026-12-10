@@ -1,5 +1,5 @@
 PY := .venv/bin/python
-RELATE_VERSION := 1.6.0
+RELATE_VERSION := 1.6
 export PATH := $(HOME)/.local/bin:$(PATH)
 export RELATE_TELEMETRY := 0
 
@@ -9,7 +9,7 @@ setup:
 	python3.13 -m venv .venv
 	$(PY) -m pip install -q -r requirements.txt
 	command -v relate >/dev/null || curl -sSfL https://relatedb.ai/install.sh | bash
-	@relate --version | grep -q "v$(RELATE_VERSION)" || (echo "need relate $(RELATE_VERSION), found: $$(relate --version | head -1)"; exit 1)
+	@relate --version | grep -q "v$(RELATE_VERSION)\." || echo "built and tested with relate $(RELATE_VERSION), found: $$(relate --version | head -1)"
 
 # Needs the network: Tranco plus about 9000 DNS queries over TCP to 1.1.1.1 and 8.8.8.8.
 crawl:
