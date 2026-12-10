@@ -19,7 +19,8 @@ def digest():
 
 
 def whatif(name):
-    """Seeds that cross 10 lookups when `name` costs one more, as {seed: lookups after}."""
+    """Seeds that cross 10 lookups when `name` costs one more, as {seed: lookups after},
+    and their sender paths that now need more than 10, as [(seed, sender, min, max)]."""
     conn = relate.connect(STORE)
     try:
         over = lambda: {r["seed"]: r["lookups"] for r in conn.execute(statement("over_limit"))}
@@ -28,24 +29,35 @@ def whatif(name):
         if conn.execute(BUMP, {"name": name}).stats["properties_set"] != 1:
             raise SystemExit(f"no record named {name}")
         after = over()
+        crossed = {seed: after[seed] for seed in after.keys() - before.keys()}
+        paths = [
+            (seed, r["sender"], r["min_lookups"], r["max_lookups"])
+            for seed in sorted(crossed)
+            for r in conn.execute(statement("senders"), {"name": seed})
+            if r["max_lookups"] > 10
+        ]
         conn.rollback()
     finally:
         conn.close()
-    return {seed: after[seed] for seed in after.keys() - before.keys()}
+    return crossed, paths
 
 
 def main():
     name = sys.argv[1]
     start = digest()
-    broken = whatif(name)
+    crossed, paths = whatif(name)
     predicted = {r["seed"]: r["after"] for r in rows("breaks_if_plus_one", name=name)}
-    for seed, lookups in sorted(broken.items()):
-        print(f"{seed}: {lookups} lookups")
+    for seed, sender, low, high in paths:
+        need = high if low == high else f"{low} to {high}"
+        print(f"{seed}: mail sent through {sender} needs {need} of 10 allowed lookups on this path")
+    # senders.cypher covers includes; the 11th lookup can also be an a, mx or ptr term after the last one.
+    for seed in sorted(crossed.keys() - {path[0] for path in paths}):
+        print(f"{seed}: mail matched after its last include needs {crossed[seed]} of 10 allowed lookups")
     unchanged = digest() == start
-    print(f"{len(broken)} seeds cross 10 lookups if {name} costs one more")
-    print(f"same as breaks_if_plus_one.cypher: {broken == predicted}")
+    print(f"{len(crossed)} seeds need more than 10 lookups on some sender path if {name} costs one more")
+    print(f"same seeds as breaks_if_plus_one.cypher: {crossed == predicted}")
     print(f"store unchanged: {unchanged} (sha256 {start[:16]})")
-    if broken != predicted or not unchanged:
+    if crossed != predicted or not unchanged:
         sys.exit(1)
 
 
