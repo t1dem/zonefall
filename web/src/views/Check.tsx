@@ -29,7 +29,8 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
     if ('name' in parsed && parsed.name !== domain) location.replace(href('check', parsed.name, { add, at: first ? 'first' : null }));
   }, [domain, add, first]);
   const check = useRelate('check', domain, fresh === domain);
-  const result = check.data?.lookups.rows[0]?.name === domain ? check.data : undefined;
+  // Until the next answer is slow enough to say so, the last one stays on screen instead of a flash of placeholder.
+  const result = check.data?.lookups.rows[0]?.name === domain || !check.loading ? check.data : undefined;
 
   const submit = (event: React.FormEvent) => {
     event.preventDefault();

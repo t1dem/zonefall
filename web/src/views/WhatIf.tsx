@@ -126,16 +126,17 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
       </p>
     );
   }
-  // The previous record's result stays in state while the next one runs: never show it under the new name.
-  const data = impact.data?.vendor === vendor && impact.data.scenario === scenario ? impact.data : undefined;
+  const data = impact.data;
   if (!data) return <p className="text-[15px] text-ink-3">Running the change inside a transaction…</p>;
+  // The previous record's result stays, faded and inert, while the next one runs: the page keeps its shape.
+  const stale = data.vendor !== vendor || data.scenario !== scenario;
 
   const hit = data.sites.filter((s) => (data.scenario === 'plus_one' ? s.crossed : s.permerror));
   const current = data.sites.find((s) => s.seed === site) ?? hit[0] ?? null;
   const select = (seed: string) => location.replace(href('what-if', vendor, { change: scenario === 'plus_one' ? null : scenario, site: seed }));
 
   return (
-    <div className={`transition-opacity ${impact.loading ? 'opacity-60' : ''}`}>
+    <div aria-busy={stale} className={`transition-opacity ${stale ? 'pointer-events-none opacity-40' : ''}`}>
       {data.sites.length === 0 ? (
         <p className="text-lg text-ink-2">No site in the snapshot reaches {data.vendor}, so this change moves nothing.</p>
       ) : (
@@ -294,7 +295,7 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
 /** One site under the change: the chains that reach the record, and its sender paths before and inside it. */
 function Detail({ scenario, vendor, site }: { scenario: Change; vendor: string; site: Site }) {
   const detail = useRelate('detail', scenario, vendor, site.seed);
-  const d = detail.data?.paths.params.seed === site.seed ? detail.data : undefined;
+  const d = detail.data?.paths.params.seed === site.seed || !detail.loading ? detail.data : undefined;
   const paths = (d?.paths.rows ?? []).map((r) => r.path as string[]);
   const reaching = new Set(paths.map((p) => p[1]));
   const gone = scenario === 'nxdomain';

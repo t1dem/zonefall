@@ -17,7 +17,10 @@ export function Findings() {
   const vendors = useRelate('run', 'top_vendors');
   const operators = useRelate('run', 'top_operators');
   const dangling = useRelate('run', 'dangling_from_seeds');
-  const s = stats.data?.rows[0];
+  // The page appears in one piece once every query is in, instead of shifting as each list lands.
+  const runs = [stats, over, edge, worst, vendors, operators, dangling];
+  const error = runs.find((r) => r.error)?.error;
+  const s = runs.every((r) => r.data) ? stats.data!.rows[0] : undefined;
   // The operator with the most sites none of whose records the per-record ranking lists. A record belongs
   // to an operator when it is the operator's registrable domain or a name under it.
   const ranked = vendors.data?.rows.map((v) => String(v.name)) ?? [];
@@ -32,7 +35,7 @@ export function Findings() {
       <h1 className="max-w-4xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {s ? `SPF records of the top ${fmt(s.seeds)} sites, as one graph` : 'Loading the snapshot into Relate…'}
       </h1>
-      {stats.error && <p className="mt-2 text-fail">{stats.error}</p>}
+      {error && <p className="mt-2 text-fail">{error}</p>}
       {s && (
         <>
           <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 rounded-2xl bg-surface p-6 sm:grid-cols-3 lg:grid-cols-5 lg:p-8">
@@ -43,62 +46,62 @@ export function Findings() {
             <Stat value={s.deepest_chain} label="hops in the deepest chain" />
           </dl>
           <Cypher runs={[stats.data!]} />
+
+          <div className="mt-14 grid gap-x-14 gap-y-14 lg:grid-cols-2 2xl:grid-cols-3">
+            <Sites title="Already over the limit" note="Read to the end, their record needs more than 10 allowed lookups. A check that gets that far returns permerror." run={over.data} />
+            <Sites title="On the edge" note="They need 9 or 10 of 10 allowed lookups, read to the end. One or two more anywhere in their tree and the last sender is past 10." run={edge.data} />
+            <List title="One more lookup here moves the most sites past 10" note="If this record cost one lookup more, this many sites would need more than 10." run={worst.data}>
+              {worst.data?.rows.map((w) => (
+                <Row key={String(w.name)} href={href('what-if', String(w.name))}>
+                  <span className="min-w-0 flex-1 truncate text-ink">{String(w.name)}</span>
+                  <span className="shrink-0 text-[13px] font-medium tabular-nums text-fail">{fmt(w.seeds_past_10)} sites</span>
+                </Row>
+              ))}
+            </List>
+            <List title="Records the most sites depend on" run={vendors.data}>
+              {vendors.data?.rows.map((v) => (
+                <Row key={String(v.name)} href={href('what-if', String(v.name))}>
+                  <span className="min-w-0 flex-1 truncate text-ink">{String(v.name)}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{fmt(v.seeds)} sites</span>
+                </Row>
+              ))}
+            </List>
+            <List
+              title="Operators the most sites depend on"
+              note={
+                hidden
+                  ? `Counted across all of an operator's records. ${hidden.operator} runs ${fmt(hidden.records)} records and none of them is among the ${ranked.length} in the per-record ranking, yet ${fmt(hidden.sites)} sites evaluate at least one.`
+                  : "Counted across all of an operator's records, so one operator behind many small records ranks by every site it reaches."
+              }
+              run={operators.data}
+            >
+              {operators.data?.rows.map((o) => (
+                <Row key={String(o.operator)}>
+                  <span className="min-w-0 flex-1 truncate text-ink">{String(o.operator)}</span>
+                  <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{plural(Number(o.records), 'record')}</span>
+                  <span className="w-20 shrink-0 text-right text-[13px] font-medium tabular-nums text-ink-2">{fmt(o.sites)} sites</span>
+                </Row>
+              ))}
+            </List>
+            <List title="Includes that lead nowhere" note="The chain ends in a name that does not exist or has no SPF record." run={dangling.data}>
+              {dangling.data?.rows.map((d) => {
+                const path = d.path as string[];
+                return (
+                  <Row key={path.join('>')} href={href('check', String(d.seed))}>
+                    <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(d.rank)}</span>
+                    <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
+                      <span className="text-ink">{String(d.seed)}</span>
+                      <span className="text-ink-3"> → {path.slice(1).join(' → ')}</span>
+                      {Boolean(d.redacted) && <span className="text-[13px] text-ink-3"> (withheld)</span>}
+                    </span>
+                    <span className="shrink-0 text-[13px] font-medium text-fail">{d.status === 'nxdomain' ? 'does not exist' : 'no SPF'}</span>
+                  </Row>
+                );
+              })}
+            </List>
+          </div>
         </>
       )}
-
-      <div className="mt-14 grid gap-x-14 gap-y-14 lg:grid-cols-2 2xl:grid-cols-3">
-        <Sites title="Already over the limit" note="Read to the end, their record needs more than 10 allowed lookups. A check that gets that far returns permerror." run={over.data} />
-        <Sites title="On the edge" note="They need 9 or 10 of 10 allowed lookups, read to the end. One or two more anywhere in their tree and the last sender is past 10." run={edge.data} />
-        <List title="One more lookup here moves the most sites past 10" note="If this record cost one lookup more, this many sites would need more than 10." run={worst.data}>
-          {worst.data?.rows.map((w) => (
-            <Row key={String(w.name)} href={href('what-if', String(w.name))}>
-              <span className="min-w-0 flex-1 truncate text-ink">{String(w.name)}</span>
-              <span className="shrink-0 text-[13px] font-medium tabular-nums text-fail">{fmt(w.seeds_past_10)} sites</span>
-            </Row>
-          ))}
-        </List>
-        <List title="Records the most sites depend on" run={vendors.data}>
-          {vendors.data?.rows.map((v) => (
-            <Row key={String(v.name)} href={href('what-if', String(v.name))}>
-              <span className="min-w-0 flex-1 truncate text-ink">{String(v.name)}</span>
-              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{fmt(v.seeds)} sites</span>
-            </Row>
-          ))}
-        </List>
-        <List
-          title="Operators the most sites depend on"
-          note={
-            hidden
-              ? `Counted across all of an operator's records. ${hidden.operator} runs ${fmt(hidden.records)} records and none of them is among the ${ranked.length} in the per-record ranking, yet ${fmt(hidden.sites)} sites evaluate at least one.`
-              : "Counted across all of an operator's records, so one operator behind many small records ranks by every site it reaches."
-          }
-          run={operators.data}
-        >
-          {operators.data?.rows.map((o) => (
-            <Row key={String(o.operator)}>
-              <span className="min-w-0 flex-1 truncate text-ink">{String(o.operator)}</span>
-              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{plural(Number(o.records), 'record')}</span>
-              <span className="w-20 shrink-0 text-right text-[13px] font-medium tabular-nums text-ink-2">{fmt(o.sites)} sites</span>
-            </Row>
-          ))}
-        </List>
-        <List title="Includes that lead nowhere" note="The chain ends in a name that does not exist or has no SPF record." run={dangling.data}>
-          {dangling.data?.rows.map((d) => {
-            const path = d.path as string[];
-            return (
-              <Row key={path.join('>')} href={href('check', String(d.seed))}>
-                <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(d.rank)}</span>
-                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
-                  <span className="text-ink">{String(d.seed)}</span>
-                  <span className="text-ink-3"> → {path.slice(1).join(' → ')}</span>
-                  {Boolean(d.redacted) && <span className="text-[13px] text-ink-3"> (withheld)</span>}
-                </span>
-                <span className="shrink-0 text-[13px] font-medium text-fail">{d.status === 'nxdomain' ? 'does not exist' : 'no SPF'}</span>
-              </Row>
-            );
-          })}
-        </List>
-      </div>
     </div>
   );
 }
