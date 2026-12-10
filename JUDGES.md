@@ -10,7 +10,7 @@
 2. Under the result, **Preview adding a sender**: `amazonses.com`. The meter goes from 10 to 11, mail
    through Amazon SES would need 11 of 10 allowed lookups, and the panel shows the transaction that
    produced it with the graph fingerprint before, inside and after.
-3. **What if**: pick `spf.protection.outlook.com`, "It costs one more lookup". 760 columns, one per
+3. **What if**: pick `spf.protection.outlook.com`, "One more lookup". 760 columns, one per
    site that evaluates the record; 60 more cross the line at 10 (32 were past it, 92 after). For 46 of
    them the sender that goes past 10 is not Microsoft. Select github.com: the path to the record, and
    SendGrid, listed after it, now needing 10 to 11.

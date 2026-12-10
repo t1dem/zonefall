@@ -3,53 +3,69 @@
 @import '@fontsource-variable/geist-mono';
 
 /*
- * One token set; components use only these. The base is a dark petrol ink, quiet on purpose:
- * colour is reserved for the three states a lookup count can be in.
+ * One token set; components use only these. A white page and near-black text, so numbers and names
+ * read first. Colour is reserved for the three states a lookup count can be in, plus one blue for actions.
  */
 @theme {
   --font-sans: 'Geist Variable', ui-sans-serif, system-ui, sans-serif;
   --font-mono: 'Geist Mono Variable', ui-monospace, 'SF Mono', Menlo, monospace;
 
-  --color-page: oklch(0.19 0.024 218);
-  --color-surface: oklch(0.22 0.026 218);
-  --color-sunk: oklch(0.26 0.028 218);
-  --color-line: oklch(0.33 0.026 218);
-  --color-ink: oklch(0.96 0.006 210);
-  --color-ink-2: oklch(0.8 0.014 220);
-  --color-ink-3: oklch(0.68 0.02 220);
+  --color-page: oklch(1 0 0);
+  --color-surface: oklch(0.985 0.002 250);
+  --color-sunk: oklch(0.962 0.004 250);
+  --color-line: oklch(0.91 0.006 250);
+  --color-ink: oklch(0.2 0.015 260);
+  --color-ink-2: oklch(0.38 0.015 260);
+  --color-ink-3: oklch(0.52 0.014 260);
   /* A lookup that is spent but not in trouble: skyline columns, cells of a record past the limit. */
-  --color-spent: oklch(0.52 0.035 218);
+  --color-spent: oklch(0.8 0.012 255);
+  /* A lookup within the limit, in every strip. */
+  --color-bar: oklch(0.42 0.03 262);
 
-  --color-ok: oklch(0.8 0.12 172);
-  --color-edge: oklch(0.84 0.14 78);
-  --color-fail: oklch(0.69 0.2 28);
+  --color-accent: oklch(0.52 0.19 262);
+  --color-ok: oklch(0.56 0.13 158);
+  --color-edge: oklch(0.7 0.155 70);
+  --color-fail: oklch(0.56 0.21 27);
 
-  --radius-sm: 5px;
+  --radius-sm: 6px;
   --radius-md: 10px;
 }
 
 html {
-  color-scheme: dark;
+  color-scheme: light;
   background: var(--color-page);
   color: var(--color-ink);
   font-family: var(--font-sans);
+  font-feature-settings: 'ss01';
   -webkit-font-smoothing: antialiased;
   -webkit-text-size-adjust: 100%;
 }
 
 ::selection {
-  background: oklch(0.45 0.06 200);
+  background: oklch(0.88 0.06 262);
 }
 
-:focus-visible {
-  outline: 2px solid var(--color-ink);
-  outline-offset: 2px;
-  border-radius: 3px;
+/* In the base layer so a component's own focus style (an input's border and ring) can replace it. */
+@layer base {
+  :focus-visible {
+    outline: 2px solid var(--color-accent);
+    outline-offset: 2px;
+    border-radius: 3px;
+  }
 }
 
-/* A lookup cell that lives in a vendor's record, not in yours. */
-.hatch {
-  background-image: repeating-linear-gradient(135deg, currentColor 0 1.5px, transparent 1.5px 5px);
+/* Long side lists scroll, but the bar only shows while the pointer is over the list. */
+.quiet-scroll {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+.quiet-scroll:hover {
+  scrollbar-color: var(--color-line) transparent;
+}
+
+/* A lookup cell that lives in a vendor's record, not in yours: the same colour, lighter. */
+.vendor {
+  background: color-mix(in srgb, currentColor 28%, var(--color-page));
 }
 
 /* Skyline columns grow from the baseline to their height inside the change. */

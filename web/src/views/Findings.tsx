@@ -1,8 +1,8 @@
-import type { ReactNode } from 'react';
+import { Children, useState, type ReactNode } from 'react';
 import { useRelate } from '../useRelate';
 import type { Run } from '../engine/client';
 import { href } from '../route';
-import { Budget, plural } from '../ui/Meter';
+import { plural, toneOf } from '../ui/Meter';
 import { Cypher } from '../ui/Cypher';
 import { fmt } from '../ui/bits';
 
@@ -29,13 +29,13 @@ export function Findings() {
 
   return (
     <div>
-      <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-balance sm:text-[28px]">
+      <h1 className="max-w-4xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
         {s ? `SPF records of the top ${fmt(s.seeds)} sites, as one graph` : 'Loading the snapshot into Relate…'}
       </h1>
       {stats.error && <p className="mt-2 text-fail">{stats.error}</p>}
       {s && (
         <>
-          <dl className="mt-6 grid grid-cols-2 gap-x-6 gap-y-5 sm:grid-cols-3 lg:grid-cols-5">
+          <dl className="mt-8 grid grid-cols-2 gap-x-6 gap-y-6 rounded-2xl bg-surface p-6 sm:grid-cols-3 lg:grid-cols-5 lg:p-8">
             <Stat value={s.seeds_with_spf} label={`of ${fmt(s.seeds)} publish SPF`} />
             <Stat value={s.over_limit} label="need more than 10 lookups" tone="text-fail" />
             <Stat value={s.on_edge} label="need 9 or 10" tone="text-edge" />
@@ -46,22 +46,22 @@ export function Findings() {
         </>
       )}
 
-      <div className="mt-8 grid gap-x-8 gap-y-10 lg:grid-cols-2 2xl:grid-cols-3">
+      <div className="mt-14 grid gap-x-14 gap-y-14 lg:grid-cols-2 2xl:grid-cols-3">
         <Sites title="Already over the limit" note="Read to the end, their record needs more than 10 allowed lookups. A check that gets that far returns permerror." run={over.data} />
         <Sites title="On the edge" note="They need 9 or 10 of 10 allowed lookups, read to the end. One or two more anywhere in their tree and the last sender is past 10." run={edge.data} />
         <List title="One more lookup here moves the most sites past 10" note="If this record cost one lookup more, this many sites would need more than 10." run={worst.data}>
           {worst.data?.rows.map((w) => (
             <Row key={String(w.name)} href={href('what-if', String(w.name))}>
-              <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{String(w.name)}</span>
-              <span className="shrink-0 text-xs tabular-nums text-fail">{fmt(w.seeds_past_10)} sites</span>
+              <span className="min-w-0 flex-1 truncate text-ink">{String(w.name)}</span>
+              <span className="shrink-0 text-[13px] font-medium tabular-nums text-fail">{fmt(w.seeds_past_10)} sites</span>
             </Row>
           ))}
         </List>
         <List title="Records the most sites depend on" run={vendors.data}>
           {vendors.data?.rows.map((v) => (
             <Row key={String(v.name)} href={href('what-if', String(v.name))}>
-              <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{String(v.name)}</span>
-              <span className="shrink-0 text-xs tabular-nums text-ink-3">{fmt(v.seeds)} sites</span>
+              <span className="min-w-0 flex-1 truncate text-ink">{String(v.name)}</span>
+              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{fmt(v.seeds)} sites</span>
             </Row>
           ))}
         </List>
@@ -76,9 +76,9 @@ export function Findings() {
         >
           {operators.data?.rows.map((o) => (
             <Row key={String(o.operator)}>
-              <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{String(o.operator)}</span>
-              <span className="shrink-0 text-xs tabular-nums text-ink-3">{plural(Number(o.records), 'record')}</span>
-              <span className="w-20 shrink-0 text-right text-xs tabular-nums text-ink-2">{fmt(o.sites)} sites</span>
+              <span className="min-w-0 flex-1 truncate text-ink">{String(o.operator)}</span>
+              <span className="shrink-0 text-[13px] tabular-nums text-ink-3">{plural(Number(o.records), 'record')}</span>
+              <span className="w-20 shrink-0 text-right text-[13px] font-medium tabular-nums text-ink-2">{fmt(o.sites)} sites</span>
             </Row>
           ))}
         </List>
@@ -87,13 +87,13 @@ export function Findings() {
             const path = d.path as string[];
             return (
               <Row key={path.join('>')} href={href('check', String(d.seed))}>
-                <span className="w-12 shrink-0 font-mono text-xs tabular-nums text-ink-3">#{fmt(d.rank)}</span>
-                <span className="min-w-0 flex-1 font-mono text-[13px] [overflow-wrap:anywhere]">
+                <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(d.rank)}</span>
+                <span className="min-w-0 flex-1 [overflow-wrap:anywhere]">
                   <span className="text-ink">{String(d.seed)}</span>
                   <span className="text-ink-3"> → {path.slice(1).join(' → ')}</span>
-                  {Boolean(d.redacted) && <span className="font-sans text-xs text-ink-3"> (withheld)</span>}
+                  {Boolean(d.redacted) && <span className="text-[13px] text-ink-3"> (withheld)</span>}
                 </span>
-                <span className="shrink-0 text-xs text-fail">{d.status === 'nxdomain' ? 'does not exist' : 'no SPF'}</span>
+                <span className="shrink-0 text-[13px] font-medium text-fail">{d.status === 'nxdomain' ? 'does not exist' : 'no SPF'}</span>
               </Row>
             );
           })}
@@ -106,7 +106,7 @@ export function Findings() {
 function Stat({ value, label, tone = '' }: { value: unknown; label: string; tone?: string }) {
   return (
     <div className="flex flex-col-reverse">
-      <dt className="mt-1 text-sm text-ink-3">{label}</dt>
+      <dt className="mt-1.5 text-[15px] leading-snug text-ink-2">{label}</dt>
       <dd className={`text-4xl font-semibold tracking-tight tabular-nums ${tone}`}>{fmt(value)}</dd>
     </div>
   );
@@ -117,36 +117,47 @@ function Sites({ title, note, run }: { title: string; note: string; run?: Run })
     <List title={title} note={note} run={run}>
       {(run?.rows as Site[] | undefined)?.map((s) => (
         <Row key={s.seed} href={href('check', s.seed)}>
-          <span className="w-12 shrink-0 font-mono text-xs tabular-nums text-ink-3">#{fmt(s.rank)}</span>
-          <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{s.seed}</span>
-          <span className="w-6 shrink-0 text-right text-xs tabular-nums text-ink-2">{s.lookups}</span>
-          <Budget lookups={s.lookups} />
+          <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(s.rank)}</span>
+          <span className="min-w-0 flex-1 truncate text-ink">{s.seed}</span>
+          <span className={`shrink-0 text-right text-[15px] font-semibold tabular-nums ${toneOf(s.lookups)}`}>
+            {s.lookups}
+            <span className="font-normal text-ink-3"> of 10</span>
+          </span>
         </Row>
       ))}
     </List>
   );
 }
 
+const FIRST = 8;
+
 function List({ title, note, run, children }: { title: string; note?: string; run?: Run; children: ReactNode }) {
+  const rows = Children.toArray(children);
+  const [all, setAll] = useState(false);
   return (
     <section className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
-        <h2 className="text-[15px] font-semibold">{title}</h2>
-        {run && <span className="text-sm tabular-nums text-ink-3">{fmt(run.rows.length)}</span>}
+        <h2 className="text-lg font-semibold tracking-tight">{title}</h2>
+        {run && <span className="text-[15px] tabular-nums text-ink-3">{fmt(run.rows.length)}</span>}
       </div>
-      {note && <p className="mt-1 text-sm text-ink-3">{note}</p>}
-      <ul className="mt-3 max-h-[380px] overflow-y-auto border-t border-line">{children}</ul>
+      {note && <p className="mt-1.5 text-[15px] leading-relaxed text-ink-2">{note}</p>}
+      <ul className="-mx-2 mt-4">{all ? rows : rows.slice(0, FIRST)}</ul>
+      {rows.length > FIRST && (
+        <button onClick={() => setAll(!all)} className="mt-2 text-[14px] font-medium text-accent hover:underline hover:underline-offset-4">
+          {all ? 'Show fewer' : `Show all ${fmt(rows.length)}`}
+        </button>
+      )}
       {run && <Cypher runs={[run]} />}
     </section>
   );
 }
 
 function Row({ href, children }: { href?: string; children: ReactNode }) {
-  const row = 'flex items-center gap-3 border-b border-line/60 px-1 py-2 text-sm text-ink-2';
+  const row = 'flex items-center gap-3 rounded-lg px-2 py-2 text-[15px] text-ink-2';
   return (
     <li>
       {href ? (
-        <a href={href} className={`${row} hover:bg-sunk/60 hover:text-ink`}>
+        <a href={href} className={`${row} hover:bg-surface`}>
           {children}
         </a>
       ) : (
