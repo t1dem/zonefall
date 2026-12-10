@@ -253,8 +253,10 @@ const api = {
     if (exec(INCLUDED, { me, vendor }).rows[0]!.n) throw new Error(`${me} already includes ${vendor}.`);
     const status = (exec(RECORD, { name: vendor }).rows[0]?.status as string) ?? 'error';
     const before = site(me);
+    // Read before the change: afterwards the new include itself would be a path.
+    const through = run('paths', { seed: me, name: vendor });
     const { value: after, proof } = await transaction('add_vendor', { vendor, me, first }, () => site(me));
-    return { status, before, after, proof };
+    return { status, before, after, through, proof };
   },
 };
 

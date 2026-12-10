@@ -20,7 +20,8 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
   }
   if (!add.data) return <p className="text-ink-3">Running include:{vendor} on {me} inside a transaction…</p>;
 
-  const { before, after, status, proof } = add.data;
+  const { before, after, status, through, proof } = add.data;
+  const via = [...new Set(through.rows.map((r) => (r.path as string[])[1]!))];
   const now = lookupsOf(before);
   const then = lookupsOf(after);
   const past = after.senders.rows.filter((s) => (s.max_lookups as number) > 10);
@@ -39,6 +40,12 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
             {vendor} {status === 'nxdomain' ? 'does not exist' : 'has no SPF record'}, so a check that reaches it returns permerror.
           </p>
         ) : null}
+        {via.length > 0 && (
+          <p className="text-edge [overflow-wrap:anywhere]">
+            {me} already evaluates {vendor} inside {via.join(', ')}. Adding it again authorises no new sender and costs {then - now} more{' '}
+            {then - now === 1 ? 'lookup' : 'lookups'}.
+          </p>
+        )}
         {then <= 10 ? (
           <p>
             {me} can add include:{vendor} and stay within the limit: read to the end, the record needs {then} of 10 allowed lookups.

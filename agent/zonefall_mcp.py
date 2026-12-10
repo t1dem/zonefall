@@ -54,7 +54,8 @@ TOOLS = [
         "change=plus_one: `record` costs one more lookup; returns the seeds that go from at most 10 "
         "to more than 10 lookups and their sender paths over 10. change=add_include: `site` adds "
         "include:`record` as the first or last term (`position`); returns the site's lookups before and "
-        "after and every sender path (direct include) with min_lookups and max_lookups after the change.",
+        "after, every sender path (direct include) with min_lookups and max_lookups after the change, and "
+        "`already_evaluated_through` when the site already reaches the record inside another include.",
         "inputSchema": {
             "type": "object",
             "properties": {
@@ -103,6 +104,7 @@ def whatif(change, record, site=None, position="last"):
                  "sender_paths_over_10": over_10_paths(conn, r["seed"])} for r in crossed]}
         else:
             before = rows(conn, "lookups", name=site)
+            through = sorted({r["path"][1] for r in rows(conn, "paths", seed=site, name=record)})
             conn.autocommit = False
             params = {"site": site, "record": record, "first": position == "first"}
             if conn.execute(ADD, params).stats["relationships_created"] != 1:
@@ -110,6 +112,8 @@ def whatif(change, record, site=None, position="last"):
             out = {"site": site, "record": record, "position": position,
                    "lookups_before": before[0]["lookups"], "after": rows(conn, "lookups", name=site)[0],
                    "senders_after": rows(conn, "senders", name=site)}
+            if through:  # a second include authorises nothing new and still costs its lookups
+                out["already_evaluated_through"] = through
         conn.rollback()
     finally:
         conn.close()

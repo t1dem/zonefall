@@ -116,7 +116,15 @@ one reports the loop instead of a count.
 transaction with rollback), and a skill file that tells an agent to consult it before editing an SPF
 record. Setup takes one command, see [agent/README.md](agent/README.md).
 
-AGENT_RESULTS
+We ran the same agent (Claude Sonnet 5.5) with and without these tools, on tasks sealed before any
+run. Given the snapshot and the counting rules, it answered 28 of 28 questions either way: the graph
+does not improve an agent's arithmetic. Given a plain ticket ("add this vendor to our SPF record")
+and no rule, it wrote a record past the limit in all 4 cases where the change was unsafe and it
+edited the file, once without a warning. With one sentence stating the rule, or with Zonefall, all 7
+unsafe changes were held, and the Zonefall runs were faster and cheaper than counting with `dig`.
+The benchmark also caught Zonefall leaving out a fact that mattered (the site already authorised the
+vendor inside another include); the tool reports it now. Method, tables, transcripts and limits are
+in [agent/RESULTS.md](agent/RESULTS.md).
 
 ## Reproduce the data
 

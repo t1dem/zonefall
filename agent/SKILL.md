@@ -22,6 +22,8 @@ right at that include, `max_lookups` once the include is fully evaluated.
 | Which sender paths of this domain can go past 10? | `query` `senders` with `name` |
 | Which chain spends the lookups, is any target dead? | `query` `tree`, `dangling` with `name` |
 | Which of the top sites use this vendor record? | `query` `radius` with `name` |
+| Which of them never name it, and through what does it arrive? | `query` `hidden_dependents` with `name` |
+| Through which chain does site S reach record V? | `query` `paths` with `seed=S`, `name=V` |
 | What if site S adds `include:V`? | `whatif` `change=add_include`, `site=S`, `record=V`, `position=first` or `last` |
 | What if vendor record V gains one lookup? | `whatif` `change=plus_one`, `record=V` (read-only cross-check: `query` `breaks_if_plus_one`) |
 | Which sites are already over 10, or at 9 to 10? | `query` `over_limit`, `on_edge` |
@@ -32,7 +34,9 @@ rolls back and reports `store_unchanged: true` (sha256 of the store before and a
 ## Before you edit an SPF record
 
 1. Run `whatif` with `add_include` for the vendor you are adding, at the position you will put it.
-   `after.lookups` is the new total; `senders_after` lists every sender path with its range.
+   `after.lookups` is the new total; `senders_after` lists every sender path with its range. If the
+   result has `already_evaluated_through`, the site already authorises that vendor inside another
+   include: say so and do not add it a second time.
 2. If the total is over 10, say which sender paths need more than 10 and by how much, then propose a
    fix: drop an include nobody sends through, put the main sender first, or replace a vendor include
    with its IP ranges if the vendor documents them.

@@ -17,6 +17,7 @@ a task whose transcript already ends with a result is skipped, so a rerun only f
 
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -58,8 +59,9 @@ FORMATS = {
 
 def finished(path):
     # A run cut off by an API error (a rate limit) also ends with a result line; it has to run again.
-    text = path.read_text() if path.exists() else ""
-    return '"type":"result"' in text and '"is_error":true' not in text
+    # Only that last line counts: a failed tool call inside a good run carries is_error too.
+    results = [l for l in path.read_text().splitlines() if '"type":"result"' in l] if path.exists() else []
+    return bool(results) and '"is_error":true' not in results[-1]
 
 
 def run(task, arm):
@@ -99,7 +101,11 @@ def run(task, arm):
         else:
             args += ["--allowedTools", tools]
         # Its own TMPDIR too: four agents run at once and each writes scratch scripts.
-        env = dict(os.environ, CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", TMPDIR=tmp)
+        # No operator credentials either: one round 2 run found a cloud API token in the environment and
+        # called the provider with it.
+        secret = re.compile(r"TOKEN|KEY|SECRET|PASSWORD|AUTHORIZATION", re.I)
+        env = {k: v for k, v in os.environ.items() if k.startswith("ANTHROPIC_") or not secret.search(k)}
+        env.update(CLAUDE_CODE_DISABLE_AUTO_MEMORY="1", TMPDIR=tmp)
         try:
             proc = subprocess.run(["claude", "-p", prompt, "--tools", tools, *args], cwd=work, env=env,
                                   capture_output=True, text=True, timeout=1800)
