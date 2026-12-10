@@ -18,7 +18,7 @@ export function Findings() {
   return (
     <div>
       <h1 className="max-w-3xl text-2xl font-semibold tracking-tight text-balance sm:text-3xl">
-        {s ? `SPF across the top ${fmt(s.seeds)} sites` : 'Loading the snapshot into Relate…'}
+        {s ? `The graph behind the preview: SPF records of the top ${fmt(s.seeds)} sites` : 'Loading the snapshot into Relate…'}
       </h1>
       {stats.error && <p className="mt-2 text-fail">{stats.error}</p>}
       {s && (
@@ -35,8 +35,8 @@ export function Findings() {
       )}
 
       <div className="mt-8 grid gap-5 lg:grid-cols-2 lg:gap-6">
-        <Sites title="Already over the limit" note="SPF returns PermError for their mail." run={over.data} />
-        <Sites title="On the edge" note="One more lookup anywhere in their tree breaks them." run={edge.data} />
+        <Sites title="Already over the limit" note="Read to the end, their record needs more than 10 allowed lookups. A check that gets that far returns permerror." run={over.data} />
+        <Sites title="On the edge" note="One more lookup anywhere in their tree and the last sender needs 11 of 10 allowed lookups." run={edge.data} />
         <List title="Records the most sites depend on" run={vendors.data}>
           {vendors.data?.rows.map((v) => (
             <Row key={String(v.name)} href={`#/check/${v.name}`}>

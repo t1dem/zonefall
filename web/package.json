@@ -9,7 +9,7 @@
     "prebuild": "node scripts/sync.mjs",
     "build": "tsc && vite build",
     "preview": "vite preview",
-    "test": "node --test test/"
+    "test": "node --test test/*.test.ts"
   },
   "dependencies": {
     "@fontsource-variable/inter": "^5.3.1",
