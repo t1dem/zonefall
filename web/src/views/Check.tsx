@@ -7,7 +7,8 @@ import { href } from '../route';
 import { Meter, plural, toneOf } from '../ui/Meter';
 import { Tree } from '../ui/Tree';
 import { Cypher } from '../ui/Cypher';
-import { Counting, Heading, Name, Verdict } from '../ui/bits';
+import { Heading, Name, Verdict } from '../ui/bits';
+import { Counting } from '../ui/Counting';
 import { AddPreview } from './AddPreview';
 
 const EXAMPLES = ['github.com', 'meesho.com', 'neo4j.com', 'who.int'];

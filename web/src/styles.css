@@ -74,28 +74,6 @@ body {
   background: color-mix(in srgb, currentColor 28%, var(--color-page));
 }
 
-/* The loading strip: a wave lights the ten cells left to right and lets them go the same way. */
-@keyframes counting {
-  0%,
-  100% {
-    opacity: 0.12;
-  }
-  25%,
-  55% {
-    opacity: 1;
-  }
-}
-.counting {
-  opacity: 0.12;
-  animation: counting 1.6s cubic-bezier(0.2, 0.8, 0.2, 1) infinite;
-}
-@media (prefers-reduced-motion: reduce) {
-  .counting {
-    animation: none;
-    opacity: 0.3;
-  }
-}
-
 /* Skyline columns grow from the baseline to their height inside the change. */
 .column {
   transform-box: fill-box;

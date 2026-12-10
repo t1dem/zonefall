@@ -29,20 +29,6 @@ export function Name({ name }: { name: string }) {
 
 export const fmt = (n: unknown) => Number(n).toLocaleString('en-US');
 
-/** A real wait (Relate starting, DNS answering): the ten lookup cells light up in turn, the way a check counts them. */
-export function Counting({ children }: { children: ReactNode }) {
-  return (
-    <div role="status" className="space-y-3">
-      <div className="flex h-3 w-48 gap-[3px]" aria-hidden>
-        {Array.from({ length: 10 }, (_, i) => (
-          <span key={i} className="counting min-w-0 flex-1 rounded-full bg-bar" style={{ animationDelay: `${i * 70}ms` }} />
-        ))}
-      </div>
-      <p className="text-[15px] text-ink-3">{children}</p>
-    </div>
-  );
-}
-
 /** A section heading inside a panel. */
 export function Heading({ children }: { children: ReactNode }) {
   return <h2 className="text-[15px] font-semibold text-ink">{children}</h2>;

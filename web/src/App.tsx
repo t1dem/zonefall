@@ -44,7 +44,7 @@ export function App() {
   );
 }
 
-/** Logo and the three views. Flat at the top of the page; a hairline appears once the page scrolls under it. */
+/** Logo and the three views. Flat at the top of the page; once the page scrolls under it, the content fades out below it instead of meeting a line. */
 function Header({ view, me }: { view: View; me: string }) {
   const [scrolled, setScrolled] = useState(false);
   useEffect(() => {
@@ -71,7 +71,9 @@ function Header({ view, me }: { view: View; me: string }) {
   }, [view]);
 
   return (
-    <header className={`sticky top-0 z-20 bg-page transition-shadow duration-300 ${scrolled ? 'shadow-[0_1px_0_var(--color-line)]' : ''}`}>
+    <header
+      className={`sticky top-0 z-20 bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-8 after:bg-linear-to-b after:from-page after:to-transparent after:transition-opacity after:duration-300 ${scrolled ? 'after:opacity-100' : 'after:opacity-0'}`}
+    >
       <div className="mx-auto flex h-14 max-w-[1440px] items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-8">
         <a href={href('check', me)} className="flex items-center gap-2 justify-self-start text-[17px] font-semibold tracking-tight">
           <img src="/favicon.svg" alt="" className="size-6" />

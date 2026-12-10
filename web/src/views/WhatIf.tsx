@@ -7,7 +7,8 @@ import { Budget, LIMIT, toneOf } from '../ui/Meter';
 import { Skyline } from '../ui/Skyline';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
-import { Counting, Heading, Name, fmt, range } from '../ui/bits';
+import { Heading, Name, fmt, range } from '../ui/bits';
+import { Counting } from '../ui/Counting';
 import { AddPreview } from './AddPreview';
 
 const SCENARIOS: Scenario[] = ['plus_one', 'nxdomain', 'add_vendor'];

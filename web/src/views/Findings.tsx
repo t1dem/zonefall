@@ -4,7 +4,8 @@ import { relate, type Run } from '../engine/client';
 import { href } from '../route';
 import { plural, toneOf } from '../ui/Meter';
 import { Cypher } from '../ui/Cypher';
-import { Counting, fmt } from '../ui/bits';
+import { fmt } from '../ui/bits';
+import { Counting } from '../ui/Counting';
 
 type Site = { seed: string; rank: number; lookups: number };
 

@@ -4,7 +4,8 @@ import type { Result } from '../engine/client';
 import { Meter, toneOf } from '../ui/Meter';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
-import { Counting, range } from '../ui/bits';
+import { range } from '../ui/bits';
+import { Counting } from '../ui/Counting';
 
 type Report = Result<'addInclude'>['before'];
 
