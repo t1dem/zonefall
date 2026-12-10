@@ -1,0 +1,687 @@
+{
+ "query": "hidden_dependents",
+ "params": {
+  "name": "amazonses.com"
+ },
+ "rows": [
+  {
+   "seed": "amazonaws.com",
+   "rank": 3,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "triplinkintl.com",
+   "rank": 30,
+   "via": [
+    "spf.triplinkintl.com"
+   ]
+  },
+  {
+   "seed": "a2z.com",
+   "rank": 73,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "forter.com",
+   "rank": 168,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "stripe.com",
+   "rank": 231,
+   "via": [
+    "spf1.stripe.com"
+   ]
+  },
+  {
+   "seed": "imdb.com",
+   "rank": 273,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.co.uk",
+   "rank": 334,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.de",
+   "rank": 382,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "goodreads.com",
+   "rank": 488,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "markmonitor.com",
+   "rank": 489,
+   "via": [
+    "spf1.markmonitor.com"
+   ]
+  },
+  {
+   "seed": "atlassian.net",
+   "rank": 492,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "amazon.co.jp",
+   "rank": 498,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.co.za",
+   "rank": 563,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "pubmatic.com",
+   "rank": 569,
+   "via": [
+    "spf.talpanetwork.com"
+   ]
+  },
+  {
+   "seed": "adsrvr.org",
+   "rank": 588,
+   "via": [
+    "thetradedesk.com"
+   ]
+  },
+  {
+   "seed": "supercell.com",
+   "rank": 599,
+   "via": [
+    "spf.supercell.com"
+   ]
+  },
+  {
+   "seed": "cloudns.net",
+   "rank": 601,
+   "via": [
+    "_spf.topdns.com"
+   ]
+  },
+  {
+   "seed": "ring.com",
+   "rank": 625,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.fr",
+   "rank": 632,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.ca",
+   "rank": 657,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "primevideo.com",
+   "rank": 687,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.in",
+   "rank": 695,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.es",
+   "rank": 717,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.it",
+   "rank": 731,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "amazon.com.br",
+   "rank": 884,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "coupang.com",
+   "rank": 928,
+   "via": [
+    "_spf-external.coupang.com"
+   ]
+  },
+  {
+   "seed": "amazon.com.au",
+   "rank": 957,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "ouest-france.fr",
+   "rank": 1017,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "amazon.com.mx",
+   "rank": 1039,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "tabelog.com",
+   "rank": 1099,
+   "via": [
+    "spf1.tabelog.com"
+   ]
+  },
+  {
+   "seed": "ultimate-guitar.com",
+   "rank": 1147,
+   "via": [
+    "_spf.ultimate-guitar.com"
+   ]
+  },
+  {
+   "seed": "fc2.com",
+   "rank": 1280,
+   "via": [
+    "spf-mail-mobile.fc2.com"
+   ]
+  },
+  {
+   "seed": "bmj.com",
+   "rank": 1332,
+   "via": [
+    "spf2.bmj.com"
+   ]
+  },
+  {
+   "seed": "eltiempo.es",
+   "rank": 1443,
+   "via": [
+    "spf3.eltiempo.es"
+   ]
+  },
+  {
+   "seed": "eff.org",
+   "rank": 1465,
+   "via": [
+    "spf2.eff.org"
+   ]
+  },
+  {
+   "seed": "smartthings.com",
+   "rank": 1506,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "tapad.com",
+   "rank": 1550,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "bitdefender.com",
+   "rank": 1792,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "akamai.com",
+   "rank": 1817,
+   "via": [
+    "spf1.akamai.com"
+   ]
+  },
+  {
+   "seed": "pewresearch.org",
+   "rank": 1841,
+   "via": [
+    "spf.predictiveresponse.net"
+   ]
+  },
+  {
+   "seed": "klarna.net",
+   "rank": 2048,
+   "via": [
+    "klarna.com"
+   ]
+  },
+  {
+   "seed": "trip.com",
+   "rank": 2084,
+   "via": [
+    "spf.trip.com"
+   ]
+  },
+  {
+   "seed": "evergage.com",
+   "rank": 2116,
+   "via": [
+    "spf1.evergage.com"
+   ]
+  },
+  {
+   "seed": "amazonaws.com.cn",
+   "rank": 2127,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "bitbucket.org",
+   "rank": 2136,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "proofpoint.com",
+   "rank": 2154,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "matterport.com",
+   "rank": 2239,
+   "via": [
+    "costar.com"
+   ]
+  },
+  {
+   "seed": "sonobi.com",
+   "rank": 2320,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "klarna.com",
+   "rank": 2375,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "chartboost.com",
+   "rank": 2437,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "tfkc.de",
+   "rank": 2469,
+   "via": [
+    "time-for-kids.de"
+   ]
+  },
+  {
+   "seed": "inmotionhosting.com",
+   "rank": 2491,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "opensource.org",
+   "rank": 2498,
+   "via": [
+    "bounces.opensource.org"
+   ]
+  },
+  {
+   "seed": "istockphoto.com",
+   "rank": 2520,
+   "via": [
+    "_spf2.gettyimages.com"
+   ]
+  },
+  {
+   "seed": "perl.org",
+   "rank": 2630,
+   "via": [
+    "develooper.com"
+   ]
+  },
+  {
+   "seed": "infomaniak.com",
+   "rank": 2638,
+   "via": [
+    "spf.infomaniak.ch"
+   ]
+  },
+  {
+   "seed": "sueddeutsche.de",
+   "rank": 2771,
+   "via": [
+    "sz.de"
+   ]
+  },
+  {
+   "seed": "brdtnet.com",
+   "rank": 2962,
+   "via": [
+    "_spf2.brightdata.com"
+   ]
+  },
+  {
+   "seed": "intelbras.com.br",
+   "rank": 3021,
+   "via": [
+    "_spf2.intelbras.com.br"
+   ]
+  },
+  {
+   "seed": "cpan.org",
+   "rank": 3039,
+   "via": [
+    "develooper.com"
+   ]
+  },
+  {
+   "seed": "aa.com",
+   "rank": 3258,
+   "via": [
+    "spf.aa.com"
+   ]
+  },
+  {
+   "seed": "aepd.es",
+   "rank": 3289,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "amazon.nl",
+   "rank": 3334,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "takeaway.com",
+   "rank": 3355,
+   "via": [
+    "_spf.takeaway.com"
+   ]
+  },
+  {
+   "seed": "amazon.eg",
+   "rank": 3391,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "opsgenie.com",
+   "rank": 3472,
+   "via": [
+    "_spf.opsgenie.net"
+   ]
+  },
+  {
+   "seed": "amazon.com.tr",
+   "rank": 3553,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "loveholidays.com",
+   "rank": 3562,
+   "via": [
+    "spf.traveltek.net"
+   ]
+  },
+  {
+   "seed": "morningstar.com",
+   "rank": 3589,
+   "via": [
+    "spf1.satmetrix.com"
+   ]
+  },
+  {
+   "seed": "wistia.com",
+   "rank": 3632,
+   "via": [
+    "spf.dixa.io"
+   ]
+  },
+  {
+   "seed": "blackboard.com",
+   "rank": 3648,
+   "via": [
+    "mh.blackboard.com"
+   ]
+  },
+  {
+   "seed": "amazon.ae",
+   "rank": 3677,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "hbs.edu",
+   "rank": 3742,
+   "via": [
+    "spf2.hbs.edu"
+   ]
+  },
+  {
+   "seed": "magazineluiza.com.br",
+   "rank": 3753,
+   "via": [
+    "_spf.magazineluiza.com.br"
+   ]
+  },
+  {
+   "seed": "itau.com.br",
+   "rank": 3764,
+   "via": [
+    "parceiros.itau.com.br"
+   ]
+  },
+  {
+   "seed": "infomaniak.ch",
+   "rank": 3768,
+   "via": [
+    "spf.infomaniak.ch"
+   ]
+  },
+  {
+   "seed": "a2hosting.com",
+   "rank": 3809,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "afrinic.net",
+   "rank": 3854,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "hudl.com",
+   "rank": 3924,
+   "via": [
+    "spf1.hudl.com"
+   ]
+  },
+  {
+   "seed": "teacherspayteachers.com",
+   "rank": 3934,
+   "via": [
+    "teacherspayteachers.com.hosted.spf-report.com"
+   ]
+  },
+  {
+   "seed": "nber.org",
+   "rank": 3941,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "amazon.sa",
+   "rank": 3949,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "uxfeedback.ru",
+   "rank": 4104,
+   "via": [
+    "rsndr.ru"
+   ]
+  },
+  {
+   "seed": "amazon.se",
+   "rank": 4113,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "ctrip.com",
+   "rank": 4123,
+   "via": [
+    "spf.ctrip.com"
+   ]
+  },
+  {
+   "seed": "opensea.io",
+   "rank": 4237,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "barracuda.com",
+   "rank": 4266,
+   "via": [
+    "spf2.barracuda.com"
+   ]
+  },
+  {
+   "seed": "amazon.ie",
+   "rank": 4283,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "just-eat.co.uk",
+   "rank": 4446,
+   "via": [
+    "_spf.just-eat.co.uk"
+   ]
+  },
+  {
+   "seed": "apartments.com",
+   "rank": 4526,
+   "via": [
+    "costar.com"
+   ]
+  },
+  {
+   "seed": "telekom.de",
+   "rank": 4582,
+   "via": [
+    "_spfa.telekom.com"
+   ]
+  },
+  {
+   "seed": "muni.cz",
+   "rank": 4594,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  },
+  {
+   "seed": "amazon.pl",
+   "rank": 4629,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "berlin.de",
+   "rank": 4760,
+   "via": [
+    "_spf1.berlin.de"
+   ]
+  },
+  {
+   "seed": "sydney.edu.au",
+   "rank": 4901,
+   "via": [
+    "_spf.sydney.edu.au"
+   ]
+  },
+  {
+   "seed": "zappos.com",
+   "rank": 4948,
+   "via": [
+    "amazon.com"
+   ]
+  },
+  {
+   "seed": "revolut.com",
+   "rank": 4967,
+   "via": [
+    "_spf.atlassian.net"
+   ]
+  }
+ ]
+}

@@ -4,6 +4,7 @@
 export const SCHEMA = [
   'CREATE CONSTRAINT domain_name IF NOT EXISTS FOR (d:Domain) REQUIRE d.name IS UNIQUE',
   'CREATE CONSTRAINT org_name IF NOT EXISTS FOR (o:Org) REQUIRE o.name IS UNIQUE',
+  'CREATE INDEX domain_seed IF NOT EXISTS FOR (d:Domain) ON (d.seed)',
 ];
 
 // The snapshot goes into an empty store in one statement. Edges and orgs refer to

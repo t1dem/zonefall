@@ -19,6 +19,8 @@ BATCH = 2000
 SCHEMA = [
     "CREATE CONSTRAINT domain_name IF NOT EXISTS FOR (d:Domain) REQUIRE d.name IS UNIQUE",
     "CREATE CONSTRAINT org_name IF NOT EXISTS FOR (o:Org) REQUIRE o.name IS UNIQUE",
+    # Most queries start from the ranked sites.
+    "CREATE INDEX domain_seed IF NOT EXISTS FOR (d:Domain) ON (d.seed)",
 ]
 LOAD_ORGS = "UNWIND $rows AS name CREATE (:Org {name: name})"
 LOAD_DOMAINS = """

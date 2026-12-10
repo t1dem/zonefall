@@ -1,0 +1,256 @@
+{
+ "query": "top_operators",
+ "params": {},
+ "rows": [
+  {
+   "operator": "google.com",
+   "sites": 1150,
+   "records": 6
+  },
+  {
+   "operator": "outlook.com",
+   "sites": 761,
+   "records": 3
+  },
+  {
+   "operator": "amazonses.com",
+   "sites": 561,
+   "records": 2
+  },
+  {
+   "operator": "zendesk.com",
+   "sites": 494,
+   "records": 6
+  },
+  {
+   "operator": "salesforce.com",
+   "sites": 373,
+   "records": 5
+  },
+  {
+   "operator": "sendgrid.net",
+   "sites": 324,
+   "records": 26
+  },
+  {
+   "operator": "hubspotemail.net",
+   "sites": 237,
+   "records": 225
+  },
+  {
+   "operator": "mcsv.net",
+   "sites": 194,
+   "records": 2
+  },
+  {
+   "operator": "mandrillapp.com",
+   "sites": 187,
+   "records": 2
+  },
+  {
+   "operator": "mailgun.org",
+   "sites": 168,
+   "records": 6
+  },
+  {
+   "operator": "mktomail.com",
+   "sites": 124,
+   "records": 1
+  },
+  {
+   "operator": "pphosted.com",
+   "sites": 102,
+   "records": 98
+  },
+  {
+   "operator": "stspg-customer.com",
+   "sites": 96,
+   "records": 1
+  },
+  {
+   "operator": "pardot.com",
+   "sites": 83,
+   "records": 2
+  },
+  {
+   "operator": "mailjet.com",
+   "sites": 63,
+   "records": 1
+  },
+  {
+   "operator": "mimecast.com",
+   "sites": 62,
+   "records": 9
+  },
+  {
+   "operator": "cloudflare.net",
+   "sites": 46,
+   "records": 1
+  },
+  {
+   "operator": "aliyun.com",
+   "sites": 38,
+   "records": 25
+  },
+  {
+   "operator": "helpscoutemail.com",
+   "sites": 38,
+   "records": 1
+  },
+  {
+   "operator": "exacttarget.com",
+   "sites": 37,
+   "records": 1
+  },
+  {
+   "operator": "sailthru.com",
+   "sites": 37,
+   "records": 1
+  },
+  {
+   "operator": "yandex.ru",
+   "sites": 37,
+   "records": 7
+  },
+  {
+   "operator": "greenhouse.io",
+   "sites": 36,
+   "records": 1
+  },
+  {
+   "operator": "qualtrics.com",
+   "sites": 36,
+   "records": 1
+  },
+  {
+   "operator": "ondmarc.com",
+   "sites": 34,
+   "records": 150
+  },
+  {
+   "operator": "mtasv.net",
+   "sites": 32,
+   "records": 1
+  },
+  {
+   "operator": "amazon.com",
+   "sites": 31,
+   "records": 4
+  },
+  {
+   "operator": "oraclecloud.com",
+   "sites": 28,
+   "records": 4
+  },
+  {
+   "operator": "freshemail.io",
+   "sites": 27,
+   "records": 12
+  },
+  {
+   "operator": "netsuite.com",
+   "sites": 26,
+   "records": 2
+  },
+  {
+   "operator": "zcsend.net",
+   "sites": 26,
+   "records": 2
+  },
+  {
+   "operator": "atlassian.net",
+   "sites": 25,
+   "records": 1
+  },
+  {
+   "operator": "sparkpostmail.com",
+   "sites": 25,
+   "records": 4
+  },
+  {
+   "operator": "vali.email",
+   "sites": 25,
+   "records": 25
+  },
+  {
+   "operator": "docebosaas.com",
+   "sites": 24,
+   "records": 1
+  },
+  {
+   "operator": "sendinblue.com",
+   "sites": 24,
+   "records": 1
+  },
+  {
+   "operator": "tipalti.com",
+   "sites": 23,
+   "records": 1
+  },
+  {
+   "operator": "yandex.net",
+   "sites": 23,
+   "records": 1
+  },
+  {
+   "operator": "easydmarc.pro",
+   "sites": 22,
+   "records": 50
+  },
+  {
+   "operator": "mlsend.com",
+   "sites": 21,
+   "records": 1
+  },
+  {
+   "operator": "unisender.com",
+   "sites": 21,
+   "records": 1
+  },
+  {
+   "operator": "knowbe4.com",
+   "sites": 20,
+   "records": 1
+  },
+  {
+   "operator": "mailchannels.net",
+   "sites": 20,
+   "records": 1
+  },
+  {
+   "operator": "oracleemaildelivery.com",
+   "sites": 19,
+   "records": 7
+  },
+  {
+   "operator": "zoho.com",
+   "sites": 19,
+   "records": 5
+  },
+  {
+   "operator": "mim.ec",
+   "sites": 18,
+   "records": 128
+  },
+  {
+   "operator": "protonmail.ch",
+   "sites": 18,
+   "records": 2
+  },
+  {
+   "operator": "registrar-servers.com",
+   "sites": 18,
+   "records": 1
+  },
+  {
+   "operator": "mail.ru",
+   "sites": 17,
+   "records": 2
+  },
+  {
+   "operator": "braintreegateway.com",
+   "sites": 16,
+   "records": 1
+  }
+ ]
+}

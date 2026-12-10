@@ -21,6 +21,8 @@ PARAMS = {
     "on_edge": {},
     "stats": {},
     "site_lookups": {},
+    "top_operators": {},
+    "hidden_dependents": {"name": "amazonses.com"},
     "dangling_from_seeds": {},
     "worst_plus_one": {},
     "deepest_chains": {"depth": 10},

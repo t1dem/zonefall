@@ -6,7 +6,10 @@
  "rows": [
   {
    "name": "github.com",
+   "status": "spf",
    "lookups": 10,
+   "opaque": 0,
+   "dangling": 0,
    "verdict": "EDGE"
   }
  ]
