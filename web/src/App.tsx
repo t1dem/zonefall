@@ -2,7 +2,7 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import { href, useRoute, type View } from './route';
 import { Check } from './views/Check';
 import { WhatIf } from './views/WhatIf';
-import { Findings } from './views/Findings';
+import { Findings, prefetchFindings } from './views/Findings';
 
 const TABS: [View, string][] = [
   ['check', 'Check'],
@@ -21,6 +21,11 @@ export function App() {
   useEffect(() => {
     scrollTo(0, 0);
   }, [route.view]);
+  // Findings opens without a wait: its queries run once the first view has had its turn.
+  useEffect(() => {
+    const timer = setTimeout(prefetchFindings, 1500);
+    return () => clearTimeout(timer);
+  }, []);
 
   return (
     <div className="flex min-h-dvh flex-col">

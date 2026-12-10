@@ -7,7 +7,7 @@ import { href } from '../route';
 import { Meter, plural, toneOf } from '../ui/Meter';
 import { Tree } from '../ui/Tree';
 import { Cypher } from '../ui/Cypher';
-import { Heading, Name, Verdict } from '../ui/bits';
+import { Counting, Heading, Name, Verdict } from '../ui/bits';
 import { AddPreview } from './AddPreview';
 
 const EXAMPLES = ['github.com', 'meesho.com', 'neo4j.com', 'who.int'];
@@ -85,7 +85,7 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
             {check.error}
           </p>
         ) : !result ? (
-          <p className="text-[15px] text-ink-3">Starting Relate in this tab and reading the SPF records of {domain}…</p>
+          <Counting>Starting Relate in this tab and reading the SPF records of {domain}…</Counting>
         ) : (
           <Report result={result} add={add} first={first} active={active} onActive={setActive} onRefresh={check.loading ? null : () => setFresh(domain)} />
         )}
@@ -307,27 +307,30 @@ function AddInclude({ me, vendor, first, taken }: { me: string; vendor: string |
             </a>
           )}
         </div>
-        <fieldset className="mt-3 flex items-center gap-3 text-[14px]">
-          <legend className="float-left mr-1 text-ink-3">Put it</legend>
-          <div className="inline-flex rounded-lg bg-sunk p-0.5">
-            {[true, false].map((isFirst) => (
-              <label
-                key={String(isFirst)}
-                className={`cursor-pointer rounded-md px-3 py-1 font-medium has-focus-visible:outline-2 has-focus-visible:outline-accent ${first === isFirst ? 'bg-page text-ink shadow-[0_1px_2px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
-              >
-                <input
-                  type="radio"
-                  name="at"
-                  checked={first === isFirst}
-                  // With a preview open, moving the include re-runs it; otherwise the choice waits for Preview.
-                  onChange={() => location.replace(href('check', me, { add: vendor, at: at(isFirst) }))}
-                  className="sr-only"
-                />
-                {isFirst ? 'first' : 'last'}
-              </label>
-            ))}
-          </div>
-        </fieldset>
+        {/* The order only matters once there is an include to place: until then the choice would change nothing on screen. */}
+        {vendor && (
+          <fieldset className="mt-3 flex items-center gap-3 text-[14px]">
+            <legend className="float-left mr-1 text-ink-3">Put it</legend>
+            <div className="inline-flex rounded-lg bg-sunk p-0.5">
+              {[true, false].map((isFirst) => (
+                <label
+                  key={String(isFirst)}
+                  className={`cursor-pointer rounded-md px-3 py-1 font-medium has-focus-visible:outline-2 has-focus-visible:outline-accent ${first === isFirst ? 'bg-page text-ink shadow-[0_1px_2px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
+                >
+                  <input
+                    type="radio"
+                    name="at"
+                    checked={first === isFirst}
+                    // Moving the include re-runs the preview.
+                    onChange={() => location.replace(href('check', me, { add: vendor, at: at(isFirst) }))}
+                    className="sr-only"
+                  />
+                  {isFirst ? 'first' : 'last'}
+                </label>
+              ))}
+            </div>
+          </fieldset>
+        )}
         <datalist id="records">
           {records.data?.rows.flatMap((r) => (taken.has(String(r.name)) || r.name === me ? [] : [<option key={String(r.name)} value={String(r.name)} />]))}
         </datalist>

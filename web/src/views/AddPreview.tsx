@@ -4,7 +4,7 @@ import type { Result } from '../engine/client';
 import { Meter, toneOf } from '../ui/Meter';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
-import { range } from '../ui/bits';
+import { Counting, range } from '../ui/bits';
 
 type Report = Result<'addInclude'>['before'];
 
@@ -19,7 +19,7 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
     );
   }
   // A quick first answer appears in one step, without a line of placeholder before it.
-  if (!add.data) return add.loading ? <p className="text-[15px] text-ink-3">Adding {vendor} to {me}…</p> : null;
+  if (!add.data) return add.loading ? <Counting>Adding {vendor} to {me}…</Counting> : null;
 
   const { before, after, status, through, proof } = add.data;
   // The previous preview stays, faded and inert, while this one runs.

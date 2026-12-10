@@ -7,7 +7,7 @@ import { Budget, LIMIT, toneOf } from '../ui/Meter';
 import { Skyline } from '../ui/Skyline';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
-import { Heading, Name, fmt, range } from '../ui/bits';
+import { Counting, Heading, Name, fmt, range } from '../ui/bits';
 import { AddPreview } from './AddPreview';
 
 const SCENARIOS: Scenario[] = ['plus_one', 'nxdomain', 'add_vendor'];
@@ -152,7 +152,7 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
     );
   }
   const data = impact.data;
-  if (!data) return <p className="text-[15px] text-ink-3">Running the change inside a transaction…</p>;
+  if (!data) return <Counting>Running the change inside a transaction…</Counting>;
   // The previous record's result stays, faded and inert, while the next one runs: the page keeps its shape.
   const stale = data.vendor !== vendor || data.scenario !== scenario;
 

@@ -1,12 +1,22 @@
 import { Children, useState, type ReactNode } from 'react';
 import { useRelate } from '../useRelate';
-import type { Run } from '../engine/client';
+import { relate, type Run } from '../engine/client';
 import { href } from '../route';
 import { plural, toneOf } from '../ui/Meter';
 import { Cypher } from '../ui/Cypher';
-import { fmt } from '../ui/bits';
+import { Counting, fmt } from '../ui/bits';
 
 type Site = { seed: string; rank: number; lookups: number };
+
+const QUERIES = ['stats', 'over_limit', 'on_edge', 'worst_plus_one', 'top_vendors', 'top_operators', 'dangling_from_seeds'];
+
+/**
+ * Runs the page's queries ahead of a visit (the worker keeps their results), one after another so a
+ * click elsewhere waits for one query at most, not for all seven (about 0.8 s together).
+ */
+export async function prefetchFindings() {
+  for (const query of QUERIES) await relate('run', query).catch(() => {});
+}
 
 export function Findings() {
   const info = useRelate('info');
@@ -32,9 +42,11 @@ export function Findings() {
 
   return (
     <div>
-      <h1 className="max-w-4xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">
-        {s ? `SPF records of the top ${fmt(s.seeds)} sites, as one graph` : 'Loading the snapshot into Relate…'}
-      </h1>
+      {s ? (
+        <h1 className="max-w-4xl text-3xl font-semibold tracking-tight text-balance sm:text-4xl">SPF records of the top {fmt(s.seeds)} sites, as one graph</h1>
+      ) : (
+        !error && <Counting>Loading the snapshot of the top sites into Relate…</Counting>
+      )}
       {error && <p className="mt-2 text-fail">{error}</p>}
       {s && (
         <>
