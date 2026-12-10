@@ -3,6 +3,8 @@
 - `zonefall_mcp.py`: MCP server (stdio) with two tools. `query` runs any file in `queries/`;
   `whatif` applies a change inside a transaction, reads the damage with the same queries and rolls back.
 - `SKILL.md`: tells a coding agent when to consult Zonefall and which call answers which question.
+- `spf_hook.py`: a Claude Code hook that counts every SPF record in a file the agent just edited and
+  shows the agent a blocking error when one needs more than 10 lookups. `test_hook.py` checks it.
 - `truth.py`, `tasks.jsonl`, `bench.py`, `score.py`, `runs/`, `RESULTS.md`: the benchmark of the same
   agent with and without these tools.
 
@@ -52,10 +54,56 @@ Expect `"count": 5` (oup.com, cdiscount.com, ladepeche.fr, webflow.com, preply.c
 "use zonefall: can posthog.com add include:spf.protection.outlook.com as its first term?" answers
 11 lookups, with the `mailgun.org` sender path needing 11 of 10 allowed lookups.
 
+## Add the hook
+
+The skill works when the agent decides to use it. The hook runs after every `Edit` or `Write`, whatever
+the agent decided. It reads each SPF record in the file (quoted strings, as in Terraform or a zone file,
+or a bare `v=spf1` line), takes the cost of every include target from `queries/lookups.cypher` on the
+store, and adds the record's own `a`, `mx`, `exists` and `ptr` terms. Past 10 it exits 2 and Claude Code
+shows its message to the agent next to the edit. A record within 10 passes silently, unless a target
+is missing from the snapshot (the count is then a floor) or is already evaluated inside another include
+of the same record (`queries/paths.cypher`); those notes reach the agent as context. Any error in the
+hook itself exits 0 with one line on stderr.
+
+The file has already been written when the hook runs; the agent reads the message and fixes or reverts
+it. Edits made through `Bash` (`sed -i`, a heredoc) do not trigger it.
+
+`.claude/settings.json` in the project where you edit DNS (use absolute paths):
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [{"type": "command", "command": "/path/to/zonefall/.venv/bin/python /path/to/zonefall/agent/spf_hook.py"}]
+      }
+    ]
+  }
+}
+```
+
+Check it without an agent, from the repo root:
+
+```bash
+printf '@ 300 IN TXT "v=spf1 include:spfa.blizzard.com include:mailgun.org -all"\n' > /tmp/zone.db && \
+  echo '{"tool_input": {"file_path": "/tmp/zone.db"}}' | .venv/bin/python agent/spf_hook.py; echo "exit $?"
+```
+
+```
+Zonefall, counted on the DNS snapshot of 2026-12-10, in zone.db:
+The SPF record `v=spf1 include:spfa.blizzard.com include:mailgun.org -all` needs 12 of 10 allowed lookups read to the end; a check that gets that far returns permerror (RFC 7208, 4.6.4).
+- mail through mailgun.org needs 8 to 12 of 10 allowed lookups on this path
+exit 2
+```
+
+`.venv/bin/python -m pytest -q agent/test_hook.py` runs the same check, a record within 10 that passes
+silently, and a malformed payload that exits 0.
+
 ## Run the benchmark
 
 ```bash
-make -C agent bench                 # round 1: 28 tasks x 2 arms; round 2: 14 tickets x 3 arms; then the tables
+make -C agent bench                 # round 1: 28 tasks x 2 arms; round 2: 14 tickets x 4 arms; then the tables
 make -C agent task ID=b07 ARM=graph # one task, one arm (ARM=all for every arm of its round)
 make -C agent score                 # rescore the saved transcripts
 make -C agent truth                 # recompute expected answers from data/crawl.jsonl
