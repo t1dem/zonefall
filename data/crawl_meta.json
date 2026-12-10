@@ -1,0 +1,13 @@
+{
+  "tranco_list_id": "382KL",
+  "tranco_created_on": "2026-12-09T22:00:02.357680",
+  "top": 5000,
+  "crawl_started": "2026-12-10T00:21:46+00:00",
+  "resolvers": [
+    "1.1.1.1",
+    "8.8.8.8"
+  ],
+  "transport": "tcp",
+  "max_depth": 10,
+  "names": 8449
+}
