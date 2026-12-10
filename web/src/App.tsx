@@ -3,6 +3,7 @@ import { href, useRoute, type View } from './route';
 import { Check } from './views/Check';
 import { WhatIf } from './views/WhatIf';
 import { Findings, prefetchFindings } from './views/Findings';
+import { Home } from './views/Home';
 
 const TABS: [View, string][] = [
   ['check', 'Check'],
@@ -43,7 +44,9 @@ export function App() {
       <Header view={route.view} me={me} />
 
       <main className="mx-auto w-full max-w-[1440px] flex-1 px-4 pt-6 pb-16 sm:px-8 sm:pt-8">
-        {route.view === 'what-if' ? (
+        {route.view === 'home' ? (
+          <Home />
+        ) : route.view === 'what-if' ? (
           <WhatIf vendor={route.arg || '_spf.google.com'} params={route.params} me={me} />
         ) : route.view === 'findings' ? (
           <Findings />
@@ -71,8 +74,9 @@ function Header({ view, me }: { view: View; me: string }) {
   useLayoutEffect(() => {
     const el = nav.current!;
     const place = () => {
+      // The home page is none of the views: no tab is lit.
       const tab = el.querySelector<HTMLElement>('[aria-current=page]');
-      if (tab) setPill({ x: tab.offsetLeft, width: tab.offsetWidth });
+      setPill(tab && { x: tab.offsetLeft, width: tab.offsetWidth });
     };
     place();
     // The tabs change width when the web font arrives.
@@ -86,7 +90,7 @@ function Header({ view, me }: { view: View; me: string }) {
       className={`sticky top-0 z-20 bg-page after:pointer-events-none after:absolute after:inset-x-0 after:top-full after:h-6 after:bg-linear-to-b after:from-page after:from-30% after:to-transparent after:transition-opacity after:duration-300 ${scrolled ? 'after:opacity-100' : 'after:opacity-0'}`}
     >
       <div className="mx-auto flex h-12 max-w-[1440px] items-center justify-between gap-3 px-4 sm:grid sm:grid-cols-[1fr_auto_1fr] sm:px-8">
-        <a href={href('check', me)} className="flex items-center gap-2 justify-self-start text-[16px] font-semibold tracking-tight">
+        <a href="#/" className="flex items-center gap-2 justify-self-start text-[16px] font-semibold tracking-tight">
           <img src="/favicon.svg" alt="" className="size-[22px]" />
           <span className="max-[359px]:sr-only">Zonefall</span>
         </a>

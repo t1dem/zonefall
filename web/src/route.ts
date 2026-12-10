@@ -3,7 +3,7 @@ import { useEffect, useState } from 'react';
 // State that can be linked lives in the hash: #/<view>/<name>?<params>.
 // The hash is typed by whoever sends the link, so decoding never throws.
 
-export type View = 'check' | 'what-if' | 'findings';
+export type View = 'home' | 'check' | 'what-if' | 'findings';
 
 function parse(hash: string) {
   const raw = hash.replace(/^#\/?/, '');
@@ -16,7 +16,7 @@ function parse(hash: string) {
     // a malformed escape: treat as no name
   }
   return {
-    view: (view === 'what-if' || view === 'findings' ? view : 'check') as View,
+    view: (view === '' || view === 'what-if' || view === 'findings' ? view || 'home' : 'check') as View,
     arg: arg.slice(0, 300),
     params: new URLSearchParams(q < 0 ? '' : raw.slice(q + 1)),
   };
