@@ -47,6 +47,9 @@ relate --database store/zonefall.rl --read-only --mode envelope --max-rows 0 \
 - `relate.js` has to be loaded by URL at runtime and sit next to `relate_bg.wasm`. The engine is
   9.5 MB, 3.4 MB compressed, which is most of the cold start.
 - Passing `{readOnly: true}` to `execute` rejects writes; every named query runs that way.
+- `plan` in the envelope is null for a plain statement. Prefixing it with `PROFILE` fills it with the
+  operator tree and actual rows for about 1 ms more, so the app runs every named query that way and
+  shows the plan next to the result.
 
 ## MCP
 

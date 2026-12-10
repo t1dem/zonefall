@@ -2,7 +2,7 @@
 
 Preview what an SPF change does before it is published: yours, or a vendor's that you do not control.
 
-![What if _spf.google.com costs one more lookup: 39 of the 1,131 sites that reach it would need more than 10](docs/img/what-if.png)
+![What if spf.protection.outlook.com costs one more lookup: 60 more sites cross 10 lookups, and for 46 of them the sender that goes past 10 is a different one, listed after it](docs/img/what-if.png)
 
 A domain's SPF record lists who may send mail in its name. A receiver checking it may spend 10 DNS
 lookups ([RFC 7208, 4.6.4](https://datatracker.ietf.org/doc/html/rfc7208#section-4.6.4)); past that
@@ -85,8 +85,13 @@ DNS read on 2026-12-10 for Tranco list `382KL`. Full numbers, and six findings r
   For 51 of them at least one sender path needs more than 10 on every check.
 - 314 sit at 9 or 10.
 - 1,131 sites evaluate `_spf.google.com`, 760 `spf.protection.outlook.com`, 561 `amazonses.com`.
-- One more lookup in `spf.protection.outlook.com` would take 60 more sites past 10, github.com and
-  intuit.com among them.
+- One more lookup in `spf.protection.outlook.com` would take 60 more sites past 10 (32 are past it
+  already), github.com and intuit.com among them. For 46 of the 60 the sender path that goes past 10
+  is not Microsoft's: it is a sender listed after it. For github.com that sender is SendGrid.
+- 126 of the 760 sites that evaluate Microsoft's record never name it; it arrives inside another
+  record they include. For `amazonses.com` it is 97 of 561, forter.com through `_spf.atlassian.net`.
+- Ranked by operator instead of by record, `hubspotemail.net` is seventh with 237 sites. It publishes
+  225 records, one per customer, so no single record of it makes the top 100.
 - 14 include targets do not exist. None of them can be registered by a third party, so there was
   nothing to withhold.
 
