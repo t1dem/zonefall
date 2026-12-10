@@ -1,6 +1,7 @@
 // Live SPF resolution over Cloudflare DNS over HTTPS. Produces rows in the
 // same shape as the snapshot export (contract, "Browser data"), so the worker
 // writes live results and the snapshot with the same statements.
+// DNS answers are untrusted input: every name and record is bounded and checked.
 
 export type DomainRow = {
   name: string;
@@ -18,7 +19,15 @@ export type DomainRow = {
 export type EdgeRow = { from: string; to: string; pos: number; kind: 'include' | 'redirect' };
 
 const LOOKUP_MECHANISMS = new Set(['a', 'mx', 'exists', 'ptr']);
-const MAX_NAMES = 80; // a real tree has 10 to 40 names; this stops include loops and abuse
+const MAX_NAMES = 100; // a real tree has 10 to 40 names
+const MAX_DEPTH = 10; // the named queries walk at most 10 hops
+const TIMEOUT_MS = 5000;
+// Paths the named queries would walk from the root (*0..10). Real trees have under 100;
+// an include loop with fan-out has billions and would hang the engine.
+const MAX_PATHS = 2000;
+
+/** A DNS failure the user should read as is. */
+export class DnsError extends Error {}
 
 // Mirrors crawler/spf.py: pos is the 0-based index of the term after v=spf1.
 function parseSpf(record: string) {
@@ -48,6 +57,10 @@ function parseSpf(record: string) {
 
 const target = (spec: string) => spec.toLowerCase().replace(/\.+$/, '');
 
+/** A name we are willing to ask DNS about: printable ASCII, DNS length limits. */
+const askable = (name: string) =>
+  /^[\x21-\x7e]+$/.test(name) && name.length <= 253 && name.split('.').every((l) => l.length > 0 && l.length <= 63);
+
 // eTLD+1 without the public suffix list: right for .com/.net/.io and the common
 // two-label suffixes, approximate elsewhere. Snapshot rows carry the crawler's exact org.
 const TWO_LABEL = /^(co|com|net|org|gov|ac|edu|ne|or)\.[a-z]{2}$/;
@@ -57,38 +70,55 @@ function orgOf(name: string) {
   return labels.slice(-n).join('.');
 }
 
+/** One TXT question. Throws DnsError when Cloudflare cannot give an answer. */
 async function fetchTxt(name: string): Promise<{ status: number; txt: string[] }> {
+  if (!navigator.onLine) throw new DnsError('This browser is offline, so DNS cannot be asked.');
   const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`;
-  for (let attempt = 0; ; attempt++) {
+  let res: Response | undefined;
+  for (let attempt = 0; !res; attempt++) {
     try {
-      const res = await fetch(url, { headers: { accept: 'application/dns-json' } });
-      if (!res.ok) throw new Error(`DoH ${res.status}`);
-      const body: { Status: number; Answer?: { type: number; data: string }[] } = await res.json();
-      // A TXT answer is one or more quoted strings that join into one record.
-      const txt = (body.Answer ?? [])
-        .filter((a) => a.type === 16)
-        .map((a) => [...a.data.matchAll(/"((?:[^"\\]|\\.)*)"/g)].map((m) => m[1]).join(''));
-      return { status: body.Status, txt };
+      const r = await fetch(url, { headers: { accept: 'application/dns-json' }, credentials: 'omit', signal: AbortSignal.timeout(TIMEOUT_MS) });
+      if (r.status >= 500 && attempt === 0) continue;
+      res = r;
     } catch (err) {
-      if (attempt === 3) throw err;
+      if (err instanceof DOMException && err.name === 'TimeoutError') throw new DnsError(`Cloudflare DNS did not answer within ${TIMEOUT_MS / 1000} s.`);
+      if (attempt === 0) continue;
+      throw new DnsError('Cloudflare DNS could not be reached. Check the connection and try again.');
     }
   }
+  if (res.status === 429) throw new DnsError('Cloudflare DNS is rate limiting this browser. Try again in a minute.');
+  if (!res.ok) throw new DnsError(`Cloudflare DNS answered with HTTP ${res.status}.`);
+  const body: unknown = await res.json().catch(() => null);
+  if (typeof body !== 'object' || body === null || typeof (body as { Status?: unknown }).Status !== 'number') {
+    throw new DnsError('Cloudflare DNS sent an answer that is not DNS JSON.');
+  }
+  const { Status, Answer } = body as { Status: number; Answer?: unknown };
+  // A TXT answer is one or more quoted strings that join into one record, with \" and \DDD escapes.
+  const txt = (Array.isArray(Answer) ? Answer : [])
+    .filter((a): a is { type: 16; data: string } => a?.type === 16 && typeof a.data === 'string')
+    .map((a) =>
+      [...a.data.matchAll(/"((?:[^"\\]|\\.)*)"/g)]
+        .map((m) => m[1]!.replace(/\\(\d{3}|.)/g, (_, c: string) => (c.length === 3 ? String.fromCharCode(Number(c)) : c)))
+        .join(''),
+    );
+  return { status: Status, txt };
 }
 
-async function resolveOne(name: string): Promise<{ row: DomainRow; edges: EdgeRow[] }> {
-  const row: DomainRow = { name, seed: false, rank: null, status: 'error', spf: null, own_lookups: 0, own_pos: [], all: '', redacted: false, org: orgOf(name) };
+type Resolved = { row: DomainRow; edges: EdgeRow[]; several?: boolean };
+
+/** A record that could not be read: the status the crawl gives a DNS failure. */
+const unread = (name: string): DomainRow => ({ name, seed: false, rank: null, status: 'error', spf: null, own_lookups: 0, own_pos: [], all: '', redacted: false, org: orgOf(name) });
+
+async function resolveOne(name: string): Promise<Resolved> {
+  const row = unread(name);
   if (name.includes('%')) return { row: { ...row, status: 'macro', org: null }, edges: [] };
-  let answer;
-  try {
-    answer = await fetchTxt(name);
-  } catch {
-    return { row, edges: [] };
-  }
+  if (!askable(name)) return { row: { ...row, org: null }, edges: [] };
+  const answer = await fetchTxt(name);
   if (answer.status === 3) return { row: { ...row, status: 'nxdomain' }, edges: [] };
   if (answer.status !== 0) return { row, edges: [] };
   const records = answer.txt.filter((t) => t.toLowerCase() === 'v=spf1' || t.toLowerCase().startsWith('v=spf1 '));
   if (records.length === 0) return { row: { ...row, status: 'no_spf' }, edges: [] };
-  if (records.length > 1) return { row, edges: [] };
+  if (records.length > 1) return { row, edges: [], several: true };
   const spf = records[0]!;
   const parsed = parseSpf(spf);
   return {
@@ -97,21 +127,62 @@ async function resolveOne(name: string): Promise<{ row: DomainRow; edges: EdgeRo
   };
 }
 
-/** Walks the include tree breadth first. Names in `known` are already in the graph and are not fetched. */
-export async function resolveTree(root: string, known: (names: string[]) => Promise<Set<string>>) {
+/**
+ * Walks the include tree breadth first, at most MAX_DEPTH hops and MAX_NAMES records.
+ * Names in `known` are already in the graph and are not fetched. A failure on the root
+ * throws DnsError; a failure deeper down becomes an `error` record, as in the crawl.
+ */
+export async function resolveTree(root: string, known: (names: string[]) => Set<string>) {
   const rows: DomainRow[] = [];
   const edges: EdgeRow[] = [];
+  const several: string[] = [];
   const seen = new Set([root]);
   let level = [root];
-  while (level.length > 0 && seen.size <= MAX_NAMES) {
-    const inGraph = await known(level);
-    const results = await Promise.all(level.filter((n) => !inGraph.has(n)).map(resolveOne));
+  let unresolved = 0;
+  for (let depth = 0; level.length > 0; depth++) {
+    const inGraph = known(level);
+    const todo = level.filter((n) => !inGraph.has(n));
+    const budget = depth > MAX_DEPTH ? 0 : MAX_NAMES - rows.length;
+    const results = await Promise.all(
+      todo.map(async (name, i): Promise<Resolved> => {
+        const unfetched = { row: unread(name), edges: [] };
+        if (i >= budget) return (unresolved++, unfetched);
+        try {
+          return await resolveOne(name);
+        } catch (err) {
+          if (name === root) throw err;
+          return (unresolved++, unfetched);
+        }
+      }),
+    );
     level = [];
     for (const r of results) {
       rows.push(r.row);
       edges.push(...r.edges);
+      if (r.several) several.push(r.row.name);
       for (const e of r.edges) if (!seen.has(e.to)) (seen.add(e.to), level.push(e.to));
     }
   }
-  return { rows, edges };
+  if (pathsFrom(root, edges) > MAX_PATHS) {
+    throw new DnsError(`${root}'s includes lead back into each other: a receiver would follow them past 10 lookups and return permerror. The tree is too large to draw.`);
+  }
+  return { rows, edges, several, unresolved };
+}
+
+/** How many paths of at most MAX_DEPTH hops start at root, counted up to MAX_PATHS + 1. */
+function pathsFrom(root: string, edges: EdgeRow[]) {
+  const children = new Map<string, EdgeRow[]>();
+  for (const e of edges) children.set(e.from, [...(children.get(e.from) ?? []), e]);
+  const memo = new Map<string, number>();
+  const count = (name: string, depth: number): number => {
+    const key = `${depth} ${name}`;
+    if (depth === MAX_DEPTH || !children.has(name)) return 1;
+    if (!memo.has(key)) {
+      let n = 1;
+      for (const e of children.get(name)!) if ((n += count(e.to, depth + 1)) > MAX_PATHS) break;
+      memo.set(key, n);
+    }
+    return memo.get(key)!;
+  };
+  return count(root, 0);
 }
