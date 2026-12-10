@@ -290,7 +290,8 @@ function reveal() {
 function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scenario: Change; selected: string | null; onSelect: (seed: string) => void }) {
   if (sites.length === 0) return <p className="text-base text-ink-2">{scenario === 'plus_one' ? 'Every site that reaches it stays within 10 lookups.' : 'No other site reaches it.'}</p>;
   return (
-    <ol className="-mx-2 max-h-[620px] min-w-0 overflow-y-auto" aria-label="Sites">
+    // The height stops partway through a row and the edge fades while more is below, so the list reads as one that scrolls.
+    <ol className="quiet-scroll fade-edges -mx-2 max-h-[592px] min-w-0 overflow-y-auto" aria-label="Sites">
       {sites.map((s) => (
         <li key={s.seed}>
           <button
