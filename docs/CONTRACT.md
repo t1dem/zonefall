@@ -151,3 +151,18 @@ is missing under a registered domain are shown as is.
 - Commit only paths you own, with explicit `git add <paths>`. Another agent commits in the same checkout; if the index is locked, wait and retry.
 - No API keys anywhere in the main path. No mock data in what ships: fixtures only in tests.
 - Keep it simple. No feature that is not in this contract without asking the lead.
+
+## Code quality
+
+The owner reads this code and so do the judges. Write the smallest code that does the job well.
+
+- A simple thing stays simple. No function, module or class larger than its job; no layers, registries,
+  plugin points, config systems or generic helpers for a case that occurs once.
+- No speculative features, flags or options. If the contract does not ask for it, it does not exist.
+- Tests are few and each one earns its place: one test per behavior that could really break
+  (the lookup rule, the rollback, WASM and CLI agreeing). Not a suite per function, no tests of
+  trivial getters, no parameter grids that restate the same case.
+- Prefer deleting to adding. Before committing, reread the diff and cut what a careful reviewer
+  would call padding: dead code, duplicated logic, defensive checks for things that cannot happen,
+  comments that restate the code.
+- Clear names, short files, obvious data flow. Someone new should understand a file in one read.
