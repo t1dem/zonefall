@@ -4,7 +4,7 @@ RELATE_VERSION := 1.6
 export PATH := $(HOME)/.local/bin:$(PATH)
 export RELATE_TELEMETRY := 0
 
-.PHONY: setup crawl build test query whatif
+.PHONY: setup crawl recrawl drift build test query whatif
 
 setup:
 	$(PYTHON) -m venv .venv
@@ -15,6 +15,13 @@ setup:
 # Needs the network: Tranco plus about 9000 DNS queries over TCP to 1.1.1.1 and 8.8.8.8.
 crawl:
 	$(PY) -m crawler.crawl
+
+# A later read of the same Tranco list, kept apart from the canonical crawl; `make drift` compares them.
+recrawl:
+	$(PY) -m crawler.crawl data/drift/$$(date -u +%Y-%m-%dT%H%MZ) $$($(PY) -c "import json; print(json.load(open('data/crawl_meta.json'))['tranco_list_id'])")
+
+drift:
+	$(PY) -m build.drift
 
 # Offline, from the committed data/crawl.jsonl.
 build:

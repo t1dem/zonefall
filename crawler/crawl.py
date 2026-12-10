@@ -1,12 +1,14 @@
 """Crawl the SPF include graph of the Tranco top sites into data/crawl.jsonl.
 
 Run from the repo root: python -m crawler.crawl
+A later crawl of the same list, kept apart for build/drift.py: python -m crawler.crawl data/drift/<time> <list id>
 """
 
 import asyncio
 import hashlib
 import json
 import re
+import sys
 import urllib.request
 from datetime import datetime, timezone
 from pathlib import Path
@@ -135,8 +137,8 @@ def redact(records, names):
                 other["spf"] = term.sub(lambda m: m.group(1) + redacted(name), other["spf"])
 
 
-async def main():
-    tranco = json.loads(fetch("https://tranco-list.eu/api/lists/date/latest"))
+async def main(out=DATA, list_id=None):
+    tranco = json.loads(fetch(f"https://tranco-list.eu/api/lists/{'id/' + list_id if list_id else 'date/latest'}"))
     rows = [line.split(",") for line in fetch(f"https://tranco-list.eu/download/{tranco['list_id']}/{TOP}").split()]
     ranks = {domain.lower(): int(rank) for rank, domain in rows}
     started = datetime.now(timezone.utc).isoformat(timespec="seconds")
@@ -154,17 +156,17 @@ async def main():
     candidates = [name for name, flag in zip(dangling, flags) if flag]
     print(f"{len(dangling)} dangling include targets, {len(candidates)} with an unregistered domain", flush=True)
 
-    (DATA / "private").mkdir(parents=True, exist_ok=True)
+    (out / "private").mkdir(parents=True, exist_ok=True)
     private = [
         {"name": n, "redacted": redacted(n), "org": records[n]["org"], "referrers": sorted(referrers[n])}
         for n in candidates
     ]
-    (DATA / "private" / "takeover.json").write_text(json.dumps(private, indent=2) + "\n")
+    (out / "private" / "takeover.json").write_text(json.dumps(private, indent=2) + "\n")
     redact(records, candidates)
 
-    with open(DATA / "crawl.jsonl", "w") as out:
+    with open(out / "crawl.jsonl", "w") as file:
         for name in sorted(records):
-            out.write(json.dumps({"name": name, **records[name]}, sort_keys=True) + "\n")
+            file.write(json.dumps({"name": name, **records[name]}, sort_keys=True) + "\n")
     meta = {
         "tranco_list_id": tranco["list_id"],
         "tranco_created_on": tranco["created_on"],
@@ -175,8 +177,8 @@ async def main():
         "max_depth": MAX_DEPTH,
         "names": len(records),
     }
-    (DATA / "crawl_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
+    (out / "crawl_meta.json").write_text(json.dumps(meta, indent=2) + "\n")
 
 
 if __name__ == "__main__":
-    asyncio.run(main())
+    asyncio.run(main(*(Path(sys.argv[1]), sys.argv[2]) if len(sys.argv) == 3 else ()))
