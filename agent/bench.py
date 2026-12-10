@@ -57,7 +57,9 @@ FORMATS = {
 
 
 def finished(path):
-    return path.exists() and '"type":"result"' in path.read_text()
+    # A run cut off by an API error (a rate limit) also ends with a result line; it has to run again.
+    text = path.read_text() if path.exists() else ""
+    return '"type":"result"' in text and '"is_error":true' not in text
 
 
 def run(task, arm):
