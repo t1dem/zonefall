@@ -1,17 +1,18 @@
 // Relate runs here, in memory, off the page thread. The page calls the functions
 // in `api` through client.ts; each named query result travels back as a Run.
 import type { RelateDb } from '@relate/relate-wasm';
+import { parseDomain } from '../domain';
 import { resolveTree, type DomainRow, type EdgeRow } from './spf';
 import { FINGERPRINT, KNOWN, RECORD, LOAD_SNAPSHOT, MUTATIONS, SCHEMA, VERSION, WRITE_LIVE, type Scenario } from './writes';
 
 const files = import.meta.glob<string>('../../../queries/*.cypher', { query: '?raw', import: 'default', eager: true });
-const QUERIES: Record<string, string> = Object.fromEntries(
-  Object.entries(files).map(([path, text]) => [path.split('/').pop()!.replace('.cypher', ''), text.trim().replace(/;$/, '')]),
-);
+const QUERIES = new Map(Object.entries(files).map(([path, text]) => [path.split('/').pop()!.replace('.cypher', ''), text.trim().replace(/;$/, '')]));
 
 export type Row = Record<string, unknown>;
 export type Params = Record<string, unknown>;
 export type Run = { query: string; cypher: string; params: Params; rows: Row[]; ms: number };
+/** A change to one record that many sites can depend on. */
+export type Impact = Exclude<Scenario, 'add_vendor'>;
 type Envelope = { rows: Row[]; error: string | null; elapsed_ms: number; stats: Record<string, number> };
 type Snapshot = { generated: string; domains: DomainRow[]; includes: EdgeRow[] };
 
@@ -19,37 +20,74 @@ let db: RelateDb;
 let snapshot: { generated: string; loadMs: number } | null = null;
 
 const ready = (async () => {
-  const snapshotResponse = fetch('/graph.json'); // in parallel with the engine download
+  const snapshotResponse = fetch('/graph.json').catch(() => null); // in parallel with the engine download
   const relate = await import(/* @vite-ignore */ new URL('/relate/relate.js', self.location.origin).href);
   await relate.default();
   db = new relate.RelateDb();
   SCHEMA.forEach((s) => exec(s));
-  const res = await snapshotResponse;
-  if (!res.ok) return; // no snapshot built yet: live checks still work
-  const t0 = performance.now();
-  const graph: Snapshot = await res.json();
-  const orgs = [...new Set(graph.domains.flatMap((d) => (d.org ? [d.org] : [])))];
-  const orgIndex = new Map(orgs.map((o, i) => [o, i]));
-  const domainIndex = new Map(graph.domains.map((d, i) => [d.name, i]));
-  exec(LOAD_SNAPSHOT, {
-    orgs,
-    domains: graph.domains.map((d) => ({ ...d, org: d.org ? orgIndex.get(d.org) : null })),
-    edges: graph.includes.map((e) => ({ ...e, from: domainIndex.get(e.from), to: domainIndex.get(e.to) })),
-  });
-  snapshot = { generated: graph.generated, loadMs: performance.now() - t0 };
+  // Without the snapshot the app still answers live checks; info() reports it missing.
+  try {
+    const res = await snapshotResponse;
+    if (!res?.ok) return;
+    const t0 = performance.now();
+    const graph: Snapshot = await res.json();
+    const orgs = [...new Set(graph.domains.flatMap((d) => (d.org ? [d.org] : [])))];
+    const orgIndex = new Map(orgs.map((o, i) => [o, i]));
+    const domainIndex = new Map(graph.domains.map((d, i) => [d.name, i]));
+    exec(LOAD_SNAPSHOT, {
+      orgs,
+      domains: graph.domains.map((d) => ({ ...d, org: d.org ? orgIndex.get(d.org) : null })),
+      edges: graph.includes.map((e) => ({ ...e, from: domainIndex.get(e.from), to: domainIndex.get(e.to) })),
+    });
+    snapshot = { generated: graph.generated, loadMs: performance.now() - t0 };
+  } catch {
+    snapshot = null;
+  }
 })();
 
-function exec(cypher: string, params: Params = {}): Envelope {
-  const envelope: Envelope = JSON.parse(db.execute(cypher, JSON.stringify(params)));
+function exec(cypher: string, params: Params = {}, readOnly = false): Envelope {
+  const envelope: Envelope = JSON.parse(db.execute(cypher, JSON.stringify(params), readOnly ? { readOnly } : undefined));
   if (envelope.error) throw new Error(envelope.error);
   return envelope;
 }
 
+/** A named query from ../queries, always read-only. */
 function run(query: string, params: Params = {}): Run {
-  const cypher = QUERIES[query];
+  const cypher = QUERIES.get(query);
   if (!cypher) throw new Error(`queries/${query}.cypher is missing`);
-  const envelope = exec(cypher, params);
+  const envelope = exec(cypher, params, true);
   return { query, cypher, params, rows: envelope.rows, ms: envelope.elapsed_ms };
+}
+
+const known = (names: string[]) => new Set(exec(KNOWN, { names }).rows.map((r) => r.name as string));
+
+/** Names whose live answer held more than one SPF record (status 'error' in the graph). */
+const severalSpf = new Set<string>();
+
+/** Puts a name that is not in the graph yet there, from live DNS. */
+async function ensure(name: string) {
+  if (known([name]).has(name)) return null;
+  const parsed = parseDomain(name);
+  if ('error' in parsed) throw new Error(parsed.error);
+  if (parsed.name !== name) throw new Error(`“${name.slice(0, 60)}” is not a domain name as DNS writes it; try ${parsed.name}.`);
+  const t0 = performance.now();
+  const tree = await resolveTree(name, known);
+  WRITE_LIVE.forEach((s) => exec(s, { domains: tree.rows, edges: tree.edges }));
+  tree.several.forEach((n) => severalSpf.add(n));
+  return { names: tree.rows.length, unresolved: tree.unresolved, ms: performance.now() - t0 };
+}
+
+/** Everything a meter and a tree need for one domain. */
+const site = (name: string) => ({ lookups: run('lookups', { name }), senders: run('senders', { name }), tree: run('tree', { name }) });
+
+/** begin, change, read, roll back. Nothing may await between begin() and rollback(). */
+function rolledBack<T>(scenario: Scenario, params: Params, read: () => T) {
+  db.begin();
+  try {
+    return { change: exec(MUTATIONS[scenario], params).stats, value: read() };
+  } finally {
+    db.rollback();
+  }
 }
 
 async function digest(rows: Row[]) {
@@ -57,6 +95,32 @@ async function digest(rows: Row[]) {
   const hex = [...new Uint8Array(bytes)].map((b) => b.toString(16).padStart(2, '0')).join('');
   return { domains: new Set(rows.map((r) => r.name)).size, edges: rows.filter((r) => r.rel).length, sha: hex.slice(0, 12) };
 }
+
+/** rolledBack, with fingerprints before, inside and after to show the change was real and is gone. */
+async function transaction<T>(scenario: Scenario, params: Params, read: () => T) {
+  const before = exec(FINGERPRINT).rows;
+  let inside: Row[] = [];
+  const t0 = performance.now();
+  const { change, value } = rolledBack(scenario, params, () => {
+    const value = read();
+    inside = exec(FINGERPRINT).rows;
+    return value;
+  });
+  const ms = performance.now() - t0;
+  const after = exec(FINGERPRINT).rows;
+  return {
+    value,
+    proof: {
+      cypher: MUTATIONS[scenario],
+      params,
+      change,
+      ms,
+      fingerprints: { before: await digest(before), inside: await digest(inside), after: await digest(after) },
+    },
+  };
+}
+
+export type Site = { seed: string; rank: number; before: number; after: number; crossed: boolean; sender: string | null; needs: number };
 
 const api = {
   async info() {
@@ -71,80 +135,62 @@ const api = {
 
   async check(name: string) {
     await ready;
-    const known = async (names: string[]) => new Set(exec(KNOWN, { names }).rows.map((r) => r.name as string));
-    const inGraph = (await known([name])).has(name);
-    let dns = null;
-    if (!inGraph) {
-      const t0 = performance.now();
-      const tree = await resolveTree(name, known);
-      WRITE_LIVE.forEach((s) => exec(s, { domains: tree.rows, edges: tree.edges }));
-      dns = { names: tree.rows.length, ms: performance.now() - t0 };
-    }
+    const dns = await ensure(name);
     const params = { name };
     const record = exec(RECORD, params).rows[0] as { status: string; spf: string | null; rank: number | null };
-    return { dns, record, lookups: run('lookups', params), senders: run('senders', params), tree: run('tree', params), dangling: run('dangling', params) };
+    return { dns, several: severalSpf.has(name), record, ...site(name), dangling: run('dangling', params) };
   },
 
-  // begin, mutate, read the damage with named queries, roll back. Fingerprints
-  // before, inside and after show the change was real and is gone.
-  async whatif(scenario: Scenario, vendor: string, me: string) {
+  // Every site that depends on the record, its lookups before and inside the change,
+  // and for each site pushed past 10 the first sender path that now needs more than 10.
+  async impact(scenario: Impact, vendor: string) {
     await ready;
-    const [query, params]: [string, Params] =
-      scenario === 'plus_one' ? ['over_limit', {}] : scenario === 'add_vendor' ? ['lookups', { name: me }] : ['radius', { name: vendor }];
-    const before = exec(FINGERPRINT).rows;
-    const baseline = run(query, params);
-    const t0 = performance.now();
-    db.begin();
-    let change, damage, inside, paths;
-    try {
-      change = exec(MUTATIONS[scenario], { vendor, me }).stats;
-      damage = run(query, params);
-      paths = senderPaths(scenario, baseline.rows, damage.rows, me);
-      inside = exec(FINGERPRINT).rows;
-    } finally {
-      db.rollback();
-    }
-    const ms = performance.now() - t0;
-    const after = exec(FINGERPRINT).rows;
-    return {
-      mutation: { cypher: MUTATIONS[scenario], params: { vendor, me }, change },
-      baseline,
-      damage,
-      paths,
-      agrees: scenario === 'plus_one' ? run('breaks_if_plus_one', { name: vendor }) : null,
-      ms,
-      fingerprints: { before: await digest(before), inside: await digest(inside), after: await digest(after) },
-    };
+    const params = { name: vendor };
+    const before = run('radius', params);
+    const was = new Map(before.rows.map((r) => [r.seed as string, r.lookups as number]));
+    const { value, proof } = await transaction(scenario, { vendor }, () => {
+      const after = run('radius', params);
+      const crossed = scenario === 'plus_one' ? after.rows.filter((r) => was.get(r.seed as string)! <= 10 && (r.lookups as number) > 10) : [];
+      return { after, senders: crossed.map((r) => run('senders', { name: r.seed })) };
+    });
+    const senders = new Map(value.senders.map((s) => [s.params.name as string, s.rows.find((r) => (r.max_lookups as number) > 10)]));
+    const sites: Site[] = value.after.rows
+      .map((r) => {
+        const seed = r.seed as string;
+        const path = senders.get(seed);
+        const after = r.lookups as number;
+        return { seed, rank: r.rank as number, before: was.get(seed)!, after, crossed: senders.has(seed), sender: (path?.sender as string) ?? null, needs: (path?.max_lookups as number) ?? after };
+      })
+      .sort((a, b) => a.rank - b.rank);
+    return { scenario, vendor, sites, before, after: value.after, senders: value.senders, agrees: scenario === 'plus_one' ? run('breaks_if_plus_one', params) : null, proof };
+  },
+
+  // One site under the same change: the chains that reach the record and its sender ranges before and after.
+  async detail(scenario: Impact, vendor: string, seed: string) {
+    await ready;
+    const read = () => ({ lookups: run('lookups', { name: seed }), senders: run('senders', { name: seed }) });
+    return { paths: run('paths', { seed, name: vendor }), before: read(), after: rolledBack(scenario, { vendor }, read).value };
+  },
+
+  // I add include:vendor to my own record: the same meter and sender paths, before and inside the change.
+  async addInclude(me: string, vendor: string) {
+    await ready;
+    if (me === vendor) throw new Error(`${me} cannot include itself.`);
+    await ensure(me);
+    await ensure(vendor);
+    const status = (exec(RECORD, { name: vendor }).rows[0]?.status as string) ?? 'error';
+    const before = site(me);
+    const { value: after, proof } = await transaction('add_vendor', { vendor, me }, () => site(me));
+    return { status, before, after, proof };
   },
 };
-
-/**
- * Inside the transaction: for each site the change pushes past 10, the first sender
- * path that now needs more than 10 lookups (null when only terms after the last include do).
- */
-function senderPaths(scenario: Scenario, baseline: Row[], damage: Row[], me: string) {
-  const wasOver = new Set(baseline.map((r) => r.seed));
-  const sites =
-    scenario === 'plus_one'
-      ? damage.filter((r) => !wasOver.has(r.seed)).map((r) => ({ seed: r.seed as string, rank: r.rank as number, lookups: r.lookups as number }))
-      : scenario === 'add_vendor' && (damage[0]?.lookups as number) > 10
-        ? [{ seed: me, rank: 0, lookups: damage[0]!.lookups as number }]
-        : [];
-  const runs = sites.map((site) => run('senders', { name: site.seed }));
-  return {
-    runs,
-    sites: sites.map((site, i) => {
-      const path = runs[i]!.rows.find((r) => (r.max_lookups as number) > 10);
-      return { ...site, sender: (path?.sender as string) ?? null, needs: (path?.max_lookups as number) ?? site.lookups };
-    }),
-  };
-}
 
 export type Api = typeof api;
 
 self.onmessage = async (event: MessageEvent<{ id: number; method: keyof Api; args: unknown[] }>) => {
   const { id, method, args } = event.data;
   try {
+    if (!Object.hasOwn(api, method)) throw new Error(`no method ${String(method)}`);
     // @ts-expect-error the client types each call against Api
     const value = await api[method](...args);
     self.postMessage({ id, value });

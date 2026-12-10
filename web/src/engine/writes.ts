@@ -51,14 +51,17 @@ OPTIONAL MATCH (d)-[r:INCLUDES|REDIRECTS]->(t:Domain)
 WITH d, r, t ORDER BY d.name, type(r), r.pos, t.name
 RETURN d.name AS name, d.status AS status, d.own_lookups AS own, type(r) AS rel, r.pos AS pos, t.name AS target`;
 
+// Each takes its values as parameters. add_vendor puts the include right after the last
+// term that costs a lookup, so it is evaluated after every sender already listed.
 export const MUTATIONS = {
   plus_one: 'MATCH (d:Domain {name: $vendor}) SET d.own_lookups = d.own_lookups + 1',
   add_vendor: `MATCH (me:Domain {name: $me}), (v:Domain {name: $vendor})
-CREATE (me)-[:INCLUDES {pos: COUNT { (me)-[:INCLUDES]->() }}]->(v)`,
+WITH me, v, reduce(m = -1, p IN coalesce(me.own_pos, []) + [(me)-[i:INCLUDES]->() | i.pos] | CASE WHEN p > m THEN p ELSE m END) AS last
+CREATE (me)-[:INCLUDES {pos: last + 1}]->(v)`,
   nxdomain: `MATCH (d:Domain {name: $vendor})
 OPTIONAL MATCH (d)-[r:INCLUDES|REDIRECTS]->()
 DELETE r
-SET d.status = 'nxdomain', d.spf = null, d.own_lookups = 0`,
+SET d.status = 'nxdomain', d.spf = null, d.own_lookups = 0, d.own_pos = []`,
 } as const;
 
 export type Scenario = keyof typeof MUTATIONS;

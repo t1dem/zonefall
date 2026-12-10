@@ -12,6 +12,12 @@ worker.onmessage = (event: MessageEvent<{ id: number; value?: unknown; error?: s
   else call.reject(new Error(error));
 };
 
+// A worker that cannot start (a blocked script, an old browser) fails every call instead of hanging it.
+worker.onerror = () => {
+  for (const call of pending.values()) call.reject(new Error('The Relate worker could not start in this browser.'));
+  pending.clear();
+};
+
 export type Result<M extends keyof Api> = Awaited<ReturnType<Api[M]>>;
 
 /** Calls a function of the worker's api. */
@@ -21,4 +27,4 @@ export function relate<M extends keyof Api>(method: M, ...args: Parameters<Api[M
   return new Promise((resolve, reject) => pending.set(id, { resolve: resolve as (value: unknown) => void, reject }));
 }
 
-export type { Run, Row } from './worker';
+export type { Run, Row, Site, Impact } from './worker';
