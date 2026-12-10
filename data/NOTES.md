@@ -4,7 +4,7 @@ For the web agent and the lead. Everything here was run on relate 1.6.0 (CLI and
 
 ## Files
 
-- `store/zonefall.rl`: the persistent store, 1.1 MB, 8449 `Domain`, 5754 `Org`, 10019 `INCLUDES`/`REDIRECTS`.
+- `store/zonefall.rl`: the persistent store, 1.1 MB, 8449 `Domain`, 5754 `Org`, 10018 `INCLUDES`/`REDIRECTS`.
   Built by `make build` from `data/crawl.jsonl`. A rebuild gives the same graph but not the same bytes.
 - `data/graph.json`: the browser export, 3.5 MB, in the contract's shape. Copy it to `web/public/graph.json`
   (I don't write into `web/`).

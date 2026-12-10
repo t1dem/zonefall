@@ -61,12 +61,12 @@ Seeds whose SPF tree reaches the record, at any depth.
 | 7 | `sendgrid.net` | 303 |
 | 8 | `servers.mcsv.net` | 191 |
 | 9 | `spf.mandrillapp.com` | 187 |
-| 10 | `_spf1.mailgun.org` | 165 |
-| 11 | `_spf2.mailgun.org` | 165 |
-| 12 | `_spf.mailgun.org` | 157 |
-| 13 | `_spf.eu.mailgun.org` | 154 |
+| 10 | `_spf1.mailgun.org` | 164 |
+| 11 | `_spf2.mailgun.org` | 164 |
+| 12 | `_spf.mailgun.org` | 156 |
+| 13 | `_spf.eu.mailgun.org` | 153 |
 | 14 | `%{ir}.%{v}.%{d}.spf.has.pphosted.com` (macro) | 142 |
-| 15 | `mailgun.org` | 140 |
+| 15 | `mailgun.org` | 139 |
 | 16 | `mktomail.com` | 124 |
 | 17 | `%{i}._ip.%{h}._ehlo.%{d}._spf.vali.email` (macro) | 105 |
 | 18 | `stspg-customer.com` | 97 |

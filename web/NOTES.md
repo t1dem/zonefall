@@ -11,7 +11,7 @@ https://relatedb.ai/docs/reference/api/wasm.md and the package's `relate.d.ts`.
 - The load is one statement (`LOAD_SNAPSHOT` in `src/engine/writes.ts`). Edges and orgs refer to list
   positions (`domains[e.from]`) instead of `MATCH (a:Domain {name: e.from})`: on a synthetic 22k-domain,
   80k-edge graph that took 1.9 s against 3.8 s for batched name lookups. The real snapshot (8,449 domains,
-  10,019 edges, 5,754 orgs) loads in about 1.4 s.
+  10,018 edges, 5,754 orgs) loads in about 1.4 s.
 - `relate.js` must be loaded by URL at runtime (`import('/relate/relate.js')`) and sit next to
   `relate_bg.wasm` and `snippets/`. The engine is 9.5 MB uncompressed.
 

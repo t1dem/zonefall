@@ -1284,25 +1284,25 @@
   },
   {
    "name": "_spf1.mailgun.org",
-   "seeds": 165,
+   "seeds": 164,
    "status": "spf",
    "own_lookups": 0
   },
   {
    "name": "_spf2.mailgun.org",
-   "seeds": 165,
+   "seeds": 164,
    "status": "spf",
    "own_lookups": 0
   },
   {
    "name": "_spf.mailgun.org",
-   "seeds": 157,
+   "seeds": 156,
    "status": "spf",
    "own_lookups": 0
   },
   {
    "name": "_spf.eu.mailgun.org",
-   "seeds": 154,
+   "seeds": 153,
    "status": "spf",
    "own_lookups": 0
   },
@@ -1314,7 +1314,7 @@
   },
   {
    "name": "mailgun.org",
-   "seeds": 140,
+   "seeds": 139,
    "status": "spf",
    "own_lookups": 0
   },

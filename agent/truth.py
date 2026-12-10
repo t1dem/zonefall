@@ -53,6 +53,7 @@ def parse(spf):
             out.append((pos, "own", None))
         elif mech == "all":
             has_all = True
+            break  # RFC 7208 5.1: nothing after `all` is tested
     # RFC 7208 6.1: a redirect is ignored when the record has an all mechanism.
     return [t for t in out if not (has_all and t[1] == "redirect")]
 

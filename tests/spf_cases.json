@@ -1,0 +1,16 @@
+[
+ {"record": "v=spf1  +a:mail.x.test/24 MX//64 ?exists:%{i}._spf.x.test ptr Include:Vendor.Test. ip6:::1 exp=why.x.test ~ALL redirect=y.test",
+  "includes": [[4, "vendor.test"]], "redirect": null, "own_pos": [0, 1, 2, 3], "all": "~"},
+ {"record": "v=spf1 include:%{d}.x.test redirect=y.test",
+  "includes": [[0, "%{d}.x.test"]], "redirect": "y.test", "own_pos": [], "all": ""},
+ {"record": "v=spf1 -all include:mailgun.org ~all",
+  "includes": [], "redirect": null, "own_pos": [], "all": "-"},
+ {"record": "v=spf1 redirect=_spf.x.test",
+  "includes": [], "redirect": "_spf.x.test", "own_pos": [], "all": ""},
+ {"record": "v=spf1 ip4:192.0.2.0/24 a mx:mail.x.test include:a.test include:b.test unknown=1 -all",
+  "includes": [[3, "a.test"], [4, "b.test"]], "redirect": null, "own_pos": [1, 2], "all": "-"},
+ {"record": "V=SPF1 INCLUDE:UPPER.TEST ALL",
+  "includes": [[0, "upper.test"]], "redirect": null, "own_pos": [], "all": "+"},
+ {"record": "v=spf1 include: a -all",
+  "includes": [], "redirect": null, "own_pos": [1], "all": "-"}
+]

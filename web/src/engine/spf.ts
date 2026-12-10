@@ -26,16 +26,14 @@ const TIMEOUT_MS = 5000;
 // an include loop with fan-out has billions and would hang the engine.
 const MAX_PATHS = 2000;
 
-/** A DNS failure the user should read as is. */
-export class DnsError extends Error {}
-
 // Mirrors crawler/spf.py: pos is the 0-based index of the term after v=spf1.
-function parseSpf(record: string) {
+export function parseSpf(record: string) {
   const edges: { to: string; pos: number; kind: EdgeRow['kind'] }[] = [];
   let redirect: string | null = null;
   const ownPos: number[] = [];
   let all = '';
   record.split(/\s+/).filter(Boolean).slice(1).forEach((term, pos) => {
+    if (all) return; // RFC 7208 5.1: nothing after `all` is tested
     const modifier = /^([a-z][a-z0-9_.-]*)=(.*)$/i.exec(term);
     if (modifier) {
       if (modifier[1]!.toLowerCase() === 'redirect') redirect = target(modifier[2]!);
@@ -70,9 +68,9 @@ function orgOf(name: string) {
   return labels.slice(-n).join('.');
 }
 
-/** One TXT question. Throws DnsError when Cloudflare cannot give an answer. */
+/** One TXT question. Throws when Cloudflare cannot give an answer. */
 async function fetchTxt(name: string): Promise<{ status: number; txt: string[] }> {
-  if (!navigator.onLine) throw new DnsError('This browser is offline, so DNS cannot be asked.');
+  if (!navigator.onLine) throw new Error('This browser is offline, so DNS cannot be asked.');
   const url = `https://cloudflare-dns.com/dns-query?name=${encodeURIComponent(name)}&type=TXT`;
   let res: Response | undefined;
   for (let attempt = 0; !res; attempt++) {
@@ -81,16 +79,16 @@ async function fetchTxt(name: string): Promise<{ status: number; txt: string[] }
       if (r.status >= 500 && attempt === 0) continue;
       res = r;
     } catch (err) {
-      if (err instanceof DOMException && err.name === 'TimeoutError') throw new DnsError(`Cloudflare DNS did not answer within ${TIMEOUT_MS / 1000} s.`);
+      if (err instanceof DOMException && err.name === 'TimeoutError') throw new Error(`Cloudflare DNS did not answer within ${TIMEOUT_MS / 1000} s.`);
       if (attempt === 0) continue;
-      throw new DnsError('Cloudflare DNS could not be reached. Check the connection and try again.');
+      throw new Error('Cloudflare DNS could not be reached. Check the connection and try again.');
     }
   }
-  if (res.status === 429) throw new DnsError('Cloudflare DNS is rate limiting this browser. Try again in a minute.');
-  if (!res.ok) throw new DnsError(`Cloudflare DNS answered with HTTP ${res.status}.`);
+  if (res.status === 429) throw new Error('Cloudflare DNS is rate limiting this browser. Try again in a minute.');
+  if (!res.ok) throw new Error(`Cloudflare DNS answered with HTTP ${res.status}.`);
   const body: unknown = await res.json().catch(() => null);
   if (typeof body !== 'object' || body === null || typeof (body as { Status?: unknown }).Status !== 'number') {
-    throw new DnsError('Cloudflare DNS sent an answer that is not DNS JSON.');
+    throw new Error('Cloudflare DNS sent an answer that is not DNS JSON.');
   }
   const { Status, Answer } = body as { Status: number; Answer?: unknown };
   // A TXT answer is one or more quoted strings that join into one record, with \" and \DDD escapes.
@@ -130,7 +128,7 @@ async function resolveOne(name: string): Promise<Resolved> {
 /**
  * Walks the include tree breadth first, at most MAX_DEPTH hops and MAX_NAMES records.
  * Names in `known` are already in the graph and are not fetched. A failure on the root
- * throws DnsError; a failure deeper down becomes an `error` record, as in the crawl.
+ * throws; a failure deeper down becomes an `error` record, as in the crawl.
  */
 export async function resolveTree(root: string, known: (names: string[]) => Set<string>) {
   const rows: DomainRow[] = [];
@@ -164,25 +162,32 @@ export async function resolveTree(root: string, known: (names: string[]) => Set<
     }
   }
   if (pathsFrom(root, edges) > MAX_PATHS) {
-    throw new DnsError(`${root}'s includes lead back into each other: a receiver would follow them past 10 lookups and return permerror. The tree is too large to draw.`);
+    throw new Error(`${root}'s include tree has more than ${MAX_PATHS} paths, too many to count here.`);
   }
   return { rows, edges, several, unresolved };
 }
 
-/** How many paths of at most MAX_DEPTH hops start at root, counted up to MAX_PATHS + 1. */
+/**
+ * How many paths of at most MAX_DEPTH hops start at root, counted up to MAX_PATHS + 1.
+ * Throws on an include loop: the named queries walk each edge once per path and would
+ * report a small number, while a receiver follows the loop past 10 lookups.
+ */
 function pathsFrom(root: string, edges: EdgeRow[]) {
   const children = new Map<string, EdgeRow[]>();
   for (const e of edges) children.set(e.from, [...(children.get(e.from) ?? []), e]);
   const memo = new Map<string, number>();
-  const count = (name: string, depth: number): number => {
-    const key = `${depth} ${name}`;
-    if (depth === MAX_DEPTH || !children.has(name)) return 1;
+  const count = (name: string, ancestors: string[]): number => {
+    if (ancestors.includes(name)) {
+      throw new Error(`${name} is included again inside its own include chain. A receiver follows the loop past 10 lookups and returns permerror.`);
+    }
+    const key = `${ancestors.length} ${name}`;
+    if (ancestors.length === MAX_DEPTH || !children.has(name)) return 1;
     if (!memo.has(key)) {
       let n = 1;
-      for (const e of children.get(name)!) if ((n += count(e.to, depth + 1)) > MAX_PATHS) break;
+      for (const e of children.get(name)!) if ((n += count(e.to, [...ancestors, name])) > MAX_PATHS) break;
       memo.set(key, n);
     }
     return memo.get(key)!;
   };
-  return count(root, 0);
+  return count(root, []);
 }

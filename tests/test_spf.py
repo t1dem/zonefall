@@ -1,3 +1,6 @@
+import json
+from pathlib import Path
+
 import relate
 
 from build.build_store import graph, populate
@@ -5,17 +8,11 @@ from build.cli import statement
 from crawler.spf import parse, spf_records
 
 
-def test_parse_tricky_record():
-    record = "v=spf1  +a:mail.x.test/24 MX//64 ?exists:%{i}._spf.x.test ptr Include:Vendor.Test. ip6:::1 exp=why.x.test ~ALL redirect=y.test"
-    assert parse(record) == {
-        "includes": [(4, "vendor.test")],
-        "redirect": None,  # ignored, the record has an all mechanism
-        "own_pos": [0, 1, 2, 3],
-        "all": "~",
-    }
-    assert parse("v=spf1 include:%{d}.x.test redirect=y.test") == {
-        "includes": [(0, "%{d}.x.test")], "redirect": "y.test", "own_pos": [], "all": "",
-    }
+def test_parse_matches_the_cases_shared_with_the_browser_parser():
+    # web/test/spf.test.ts runs the same file through the TypeScript parser.
+    for case in json.loads(Path("tests/spf_cases.json").read_text()):
+        record = case.pop("record")
+        assert parse(record) == {**case, "includes": [tuple(i) for i in case["includes"]]}, record
 
 
 def test_spf_records_needs_the_exact_version_tag():

@@ -35,10 +35,9 @@ def parse(record):
         elif name in LOOKUP_MECHANISMS:
             own_pos.append(pos)
         elif name == "all":
-            all_q = qualifier or "+"
-    # RFC 7208 6.1: redirect is ignored when the record has an 'all' mechanism.
-    if all_q:
-        redirect = None
+            # RFC 7208 5.1 and 6.1: nothing after `all` is tested, and it makes redirect a no-op.
+            all_q, redirect = qualifier or "+", None
+            break
     return {"includes": includes, "redirect": redirect, "own_pos": own_pos, "all": all_q}
 
 
