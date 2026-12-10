@@ -2,7 +2,7 @@ import type { ReactNode } from 'react';
 import { useRelate } from '../useRelate';
 import type { Run } from '../engine/client';
 import { href } from '../route';
-import { Budget } from '../ui/Meter';
+import { Budget, plural } from '../ui/Meter';
 import { Cypher } from '../ui/Cypher';
 import { fmt } from '../ui/bits';
 
@@ -15,8 +15,13 @@ export function Findings() {
   const edge = useRelate('run', 'on_edge');
   const worst = useRelate('run', 'worst_plus_one');
   const vendors = useRelate('run', 'top_vendors');
+  const operators = useRelate('run', 'top_operators');
   const dangling = useRelate('run', 'dangling_from_seeds');
   const s = stats.data?.rows[0];
+  // The operator with the most sites none of whose records the per-record ranking lists. A record belongs
+  // to an operator when it is the operator's registrable domain or a name under it.
+  const ranked = vendors.data?.rows.map((v) => String(v.name)) ?? [];
+  const hidden = vendors.data && operators.data?.rows.find((o) => !ranked.some((n) => n === o.operator || n.endsWith(`.${String(o.operator)}`)));
 
   if (info.data && !info.data.snapshot) {
     return <p className="max-w-2xl text-lg text-ink-2">The snapshot of the top sites did not load, so there are no findings to show. Check still works: it asks DNS live.</p>;
@@ -60,7 +65,24 @@ export function Findings() {
             </Row>
           ))}
         </List>
-        <List wide title="Includes that lead nowhere" note="The chain ends in a name that does not exist or has no SPF record. Names anyone could register are withheld." run={dangling.data}>
+        <List
+          title="Operators the most sites depend on"
+          note={
+            hidden
+              ? `Counted across all of an operator's records. ${hidden.operator} runs ${fmt(hidden.records)} records and none of them is among the ${ranked.length} in the per-record ranking, yet ${fmt(hidden.sites)} sites evaluate at least one.`
+              : "Counted across all of an operator's records, so one operator behind many small records ranks by every site it reaches."
+          }
+          run={operators.data}
+        >
+          {operators.data?.rows.map((o) => (
+            <Row key={String(o.operator)}>
+              <span className="min-w-0 flex-1 truncate font-mono text-[13px]">{String(o.operator)}</span>
+              <span className="shrink-0 text-xs tabular-nums text-ink-3">{plural(Number(o.records), 'record')}</span>
+              <span className="w-20 shrink-0 text-right text-xs tabular-nums text-ink-2">{fmt(o.sites)} sites</span>
+            </Row>
+          ))}
+        </List>
+        <List title="Includes that lead nowhere" note="The chain ends in a name that does not exist or has no SPF record." run={dangling.data}>
           {dangling.data?.rows.map((d) => {
             const path = d.path as string[];
             return (
@@ -105,9 +127,9 @@ function Sites({ title, note, run }: { title: string; note: string; run?: Run })
   );
 }
 
-function List({ title, note, run, wide, children }: { title: string; note?: string; run?: Run; wide?: boolean; children: ReactNode }) {
+function List({ title, note, run, children }: { title: string; note?: string; run?: Run; children: ReactNode }) {
   return (
-    <section className={`min-w-0 ${wide ? 'lg:col-span-2' : ''}`}>
+    <section className="min-w-0">
       <div className="flex items-baseline justify-between gap-3">
         <h2 className="text-[15px] font-semibold">{title}</h2>
         {run && <span className="text-sm tabular-nums text-ink-3">{fmt(run.rows.length)}</span>}
@@ -119,12 +141,17 @@ function List({ title, note, run, wide, children }: { title: string; note?: stri
   );
 }
 
-function Row({ href, children }: { href: string; children: ReactNode }) {
+function Row({ href, children }: { href?: string; children: ReactNode }) {
+  const row = 'flex items-center gap-3 border-b border-line/60 px-1 py-2 text-sm text-ink-2';
   return (
     <li>
-      <a href={href} className="flex items-center gap-3 border-b border-line/60 px-1 py-2 text-sm text-ink-2 hover:bg-sunk/60 hover:text-ink">
-        {children}
-      </a>
+      {href ? (
+        <a href={href} className={`${row} hover:bg-sunk/60 hover:text-ink`}>
+          {children}
+        </a>
+      ) : (
+        <div className={row}>{children}</div>
+      )}
     </li>
   );
 }

@@ -3,7 +3,7 @@
 import type { RelateDb } from '@relate/relate-wasm';
 import { parseDomain } from '../domain';
 import { resolveTree, type DomainRow, type EdgeRow } from './spf';
-import { FINGERPRINT, INCLUDED, KNOWN, RECORD, LOAD_SNAPSHOT, MUTATIONS, SCHEMA, UNLINK, VERSION, WRITE_LIVE, type Scenario } from './writes';
+import { FINGERPRINT, INCLUDED, KNOWN, NAMES, RECORD, LOAD_SNAPSHOT, MUTATIONS, SCHEMA, UNLINK, VERSION, WRITE_LIVE, type Scenario } from './writes';
 
 const files = import.meta.glob<string>('../../../queries/*.cypher', { query: '?raw', import: 'default', eager: true });
 const QUERIES = new Map(Object.entries(files).map(([path, text]) => [path.split('/').pop()!.replace('.cypher', ''), text.trim().replace(/;$/, '')]));
@@ -139,7 +139,24 @@ async function transaction<T>(scenario: Scenario, params: Params, read: () => T)
   };
 }
 
-export type Site = { seed: string; rank: number; before: number; after: number; crossed: boolean; sender: string | null; needs: number };
+/**
+ * A site that evaluates the changed record. `crossed`: pushed past 10 by plus_one; `sender` is then the
+ * first sender path past 10, and `later` says that path does not reach the record but is listed after it.
+ * `permerror`: under nxdomain the check reaches the missing name. `via`: the site does not name the
+ * record; it arrives inside these includes.
+ */
+export type Site = {
+  seed: string;
+  rank: number;
+  before: number;
+  after: number;
+  crossed: boolean;
+  permerror: boolean;
+  sender: string | null;
+  needs: number;
+  later: boolean;
+  via: string[] | null;
+};
 
 const api = {
   async info() {
@@ -150,6 +167,12 @@ const api = {
   async run(query: string, params: Params = {}) {
     await ready;
     return run(query, params);
+  },
+
+  /** Every record name in the graph, for the record filter. */
+  async names() {
+    await ready;
+    return exec(NAMES).rows.map((r) => r.name as string);
   },
 
   async check(name: string, fresh = false) {
@@ -168,28 +191,49 @@ const api = {
     };
   },
 
-  // Every site that depends on the record, its lookups before and inside the change,
-  // and for each site pushed past 10 the first sender path that now needs more than 10.
+  // Every site that depends on the record, before and inside the change. plus_one reads lookups again and,
+  // for each site pushed past 10, its sender paths; nxdomain reads which sites now reach a missing name.
   async impact(scenario: Impact, vendor: string) {
     await ready;
     const params = { name: vendor };
     const before = run('radius', params);
+    const hidden = run('hidden_dependents', params);
     const was = new Map(before.rows.map((r) => [r.seed as string, r.lookups as number]));
     const { value, proof } = await transaction(scenario, { vendor }, () => {
+      if (scenario === 'nxdomain') return { after: run('dangling_from_seeds'), senders: [] };
       const after = run('radius', params);
-      const crossed = scenario === 'plus_one' ? after.rows.filter((r) => was.get(r.seed as string)! <= 10 && (r.lookups as number) > 10) : [];
+      const crossed = after.rows.filter((r) => was.get(r.seed as string)! <= 10 && (r.lookups as number) > 10);
       return { after, senders: crossed.map((r) => run('senders', { name: r.seed })) };
     });
-    const senders = new Map(value.senders.map((s) => [s.params.name as string, s.rows.find((r) => (r.max_lookups as number) > 10)]));
-    const sites: Site[] = value.after.rows
+    const lookups = scenario === 'plus_one' ? new Map(value.after.rows.map((r) => [r.seed as string, r.lookups as number])) : was;
+    const permerror = new Set(scenario === 'nxdomain' ? value.after.rows.filter((r) => (r.path as string[]).at(-1) === vendor).map((r) => r.seed as string) : []);
+    const pastTen = new Map(value.senders.map((s) => [s.params.name as string, s.rows.find((r) => (r.max_lookups as number) > 10)]));
+    // A one-lookup change moves no edge, so the paths to the record are read outside the transaction.
+    const paths = [...pastTen.keys()].map((seed) => run('paths', { seed, name: vendor }));
+    const reaching = new Map(paths.map((p) => [p.params.seed as string, new Set(p.rows.map((r) => (r.path as string[])[1]))]));
+    const via = new Map(hidden.rows.map((r) => [r.seed as string, r.via as string[]]));
+    const sites: Site[] = before.rows
       .map((r) => {
         const seed = r.seed as string;
-        const path = senders.get(seed);
-        const after = r.lookups as number;
-        return { seed, rank: r.rank as number, before: was.get(seed)!, after, crossed: senders.has(seed), sender: (path?.sender as string) ?? null, needs: (path?.max_lookups as number) ?? after };
+        const path = pastTen.get(seed);
+        const sender = (path?.sender as string | undefined) ?? null;
+        const after = lookups.get(seed)!;
+        return {
+          seed,
+          rank: r.rank as number,
+          before: r.lookups as number,
+          after,
+          crossed: pastTen.has(seed),
+          permerror: permerror.has(seed),
+          sender,
+          needs: (path?.max_lookups as number | undefined) ?? after,
+          later: sender !== null && seed !== vendor && !reaching.get(seed)!.has(sender),
+          via: via.get(seed) ?? null,
+        };
       })
       .sort((a, b) => a.rank - b.rank);
-    return { scenario, vendor, sites, before, after: value.after, senders: value.senders, agrees: scenario === 'plus_one' ? run('breaks_if_plus_one', params) : null, proof };
+    const agrees = scenario === 'plus_one' ? run('breaks_if_plus_one', params) : null;
+    return { scenario, vendor, sites, before, after: value.after, senders: value.senders, paths, hidden, agrees, proof };
   },
 
   // One site under the same change: the chains that reach the record and its sender ranges before and after.

@@ -43,6 +43,8 @@ export const UNLINK = 'MATCH (:Domain {name: $name})-[r:INCLUDES|REDIRECTS]->() 
 
 export const KNOWN = 'MATCH (d:Domain) WHERE d.name IN $names RETURN d.name AS name';
 
+export const NAMES = 'MATCH (d:Domain) RETURN d.name AS name ORDER BY name';
+
 export const RECORD = 'MATCH (d:Domain {name: $name}) RETURN d.status AS status, d.spf AS spf, d.rank AS rank';
 
 export const INCLUDED = 'MATCH (:Domain {name: $me})-[i:INCLUDES]->(:Domain {name: $vendor}) RETURN count(i) AS n';

@@ -34,27 +34,21 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
           <span className="text-ink">rollback()</span>
         </li>
       </ol>
-      <dl className="mt-4 grid max-w-xl grid-cols-3 gap-3">
+      <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-ink-3">
+        <span>SHA-256 of the graph</span>
         {(
           [
-            ['before', before, ''],
+            ['before', before, 'text-ink-2'],
             ['inside', inside, 'text-fail'],
             ['after', after, after.sha === before.sha ? 'text-ok' : 'text-fail'],
           ] as const
-        ).map(([label, f, tone]) => (
-          <div key={label} className="min-w-0">
-            <dt className="text-xs text-ink-3">{label}</dt>
-            <dd className={`font-mono text-[13px] ${tone}`}>{f.sha}</dd>
-            <dd className="text-xs tabular-nums text-ink-3">
-              {fmt(f.domains)} records, {fmt(f.edges)} edges
-            </dd>
-          </div>
+        ).map(([label, f, tone], i) => (
+          <span key={label} title={`${fmt(f.domains)} records, ${fmt(f.edges)} edges`}>
+            {i > 0 && '→ '}
+            {label} <span className={`font-mono text-[12.5px] ${tone}`}>{f.sha}</span>
+          </span>
         ))}
-      </dl>
-      <p className="mt-3 text-xs text-ink-2">
-        {after.sha === before.sha
-          ? 'SHA-256 of every record, include and redirect: identical before and after. The change existed only inside the transaction.'
-          : 'The graph differs after rollback.'}
+        <span className="text-ink-2">{after.sha === before.sha ? 'Identical before and after: the change existed only inside the transaction.' : 'The graph differs after rollback.'}</span>
       </p>
     </div>
   );

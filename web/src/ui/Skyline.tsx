@@ -1,15 +1,15 @@
 import { useEffect, useRef, useState } from 'react';
-import type { Impact, Site } from '../engine/client';
+import type { Site } from '../engine/client';
 import { LIMIT } from './Meter';
 import { fmt } from './bits';
 
 /**
  * Every site that depends on a record, one column each in rank order, as tall as the
  * lookups it needs read to the end. Columns start at their height before the change and
- * grow (or shrink) to their height inside it; the ones past the line turn red.
+ * grow to their height inside it; the ones past the line, or returning permerror, turn red.
  * One SVG with a column unit of 1, stretched to the width: legible for 60 sites and for 1,131.
  */
-export function Skyline({ sites, scenario, selected, onSelect }: { sites: Site[]; scenario: Impact; selected: string | null; onSelect: (seed: string) => void }) {
+export function Skyline({ sites, selected, onSelect }: { sites: Site[]; selected: string | null; onSelect: (seed: string) => void }) {
   const [applied, setApplied] = useState(false);
   const [hover, setHover] = useState<number | null>(null);
   const box = useRef<HTMLDivElement>(null);
@@ -30,9 +30,11 @@ export function Skyline({ sites, scenario, selected, onSelect }: { sites: Site[]
   };
   const move = (i: number) => onSelect(sites[Math.min(n - 1, Math.max(0, i))]!.seed);
 
-  // Only being past the line is coloured; sites that were past it before the change are not the news, so they stay dim.
-  const gone = applied && scenario === 'nxdomain';
-  const fill = (s: Site) => (gone || (applied ? s.after : s.before) > LIMIT ? 'fill-fail' : 'fill-spent');
+  // Only being past the line, or returning permerror, is coloured; sites that were past it before the
+  // change are not the news, so they stay dim. A missing include changes no height: the count stops mattering.
+  const red = (s: Site) => applied && s.permerror;
+  const fill = (s: Site) => (red(s) || (applied ? s.after : s.before) > LIMIT ? 'fill-fail' : 'fill-spent');
+  const outcome = (s: Site) => (s.permerror ? 'permerror' : `${s.after}`);
   const current = pointed === null ? null : sites[pointed]!;
 
   return (
@@ -45,7 +47,7 @@ export function Skyline({ sites, scenario, selected, onSelect }: { sites: Site[]
         aria-valuemin={1}
         aria-valuemax={n}
         aria-valuenow={at + 1}
-        aria-valuetext={at >= 0 ? `${sites[at]!.seed}, rank ${sites[at]!.rank}, ${sites[at]!.before} to ${sites[at]!.after} lookups` : 'none selected'}
+        aria-valuetext={at >= 0 ? `${sites[at]!.seed}, rank ${sites[at]!.rank}, ${sites[at]!.before} lookups to ${outcome(sites[at]!)}` : 'none selected'}
         className="relative h-[168px] cursor-crosshair touch-pan-y select-none sm:h-[240px]"
         onPointerMove={(e) => setHover(indexAt(e.clientX))}
         onPointerLeave={() => setHover(null)}
@@ -65,14 +67,14 @@ export function Skyline({ sites, scenario, selected, onSelect }: { sites: Site[]
               key={s.seed}
               className={`column ${fill(s)}`}
               // Dense skylines draw columns under a pixel wide; a screen-space stroke keeps red ones visible.
-              stroke={pad === 0 && fill(s) === 'fill-fail' && (gone || s.before <= LIMIT) ? 'var(--color-fail)' : 'none'}
+              stroke={pad === 0 && fill(s) === 'fill-fail' && (red(s) || s.before <= LIMIT) ? 'var(--color-fail)' : 'none'}
               strokeWidth={1.25}
               vectorEffect="non-scaling-stroke"
               x={i + pad}
               width={1 - 2 * pad}
               y={top - s.after}
               height={s.after}
-              opacity={s.before > LIMIT && !gone ? 0.35 : 1}
+              opacity={s.before > LIMIT && !red(s) ? 0.35 : 1}
               style={{
                 transform: applied ? undefined : `scaleY(${s.before / Math.max(s.after, 0.01)})`,
                 // transform, then fill and opacity once the column is near its new height (see .column)
@@ -101,7 +103,7 @@ export function Skyline({ sites, scenario, selected, onSelect }: { sites: Site[]
             <span className="font-mono text-ink">{current.seed}</span>
             <span className="ml-2 text-ink-3">#{fmt(current.rank)}</span>
             <span className="ml-2 tabular-nums text-ink-2">
-              {current.before} → <span className={current.after > LIMIT ? 'text-fail' : ''}>{current.after}</span>
+              {current.before} → <span className={current.permerror || current.after > LIMIT ? 'text-fail' : ''}>{outcome(current)}</span>
             </span>
           </div>
         )}
