@@ -54,6 +54,15 @@ async def ask(name, rdtype, first=0):
     return None
 
 
+def spf_in(response):
+    return spf_records([
+        b"".join(rdata.strings).decode("utf-8", "replace")
+        for rrset in response.answer
+        if rrset.rdtype == dns.rdatatype.TXT
+        for rdata in rrset
+    ])
+
+
 async def lookup(name):
     if is_macro(name):
         return {"status": "macro"}
@@ -66,13 +75,12 @@ async def lookup(name):
         return {"status": "error", "detail": "no answer after retries"}
     if response.rcode() == dns.rcode.NXDOMAIN:
         return {"status": "nxdomain"}
-    txts = [
-        b"".join(rdata.strings).decode("utf-8", "replace")
-        for rrset in response.answer
-        if rrset.rdtype == dns.rdatatype.TXT
-        for rdata in rrset
-    ]
-    spfs = spf_records(txts)
+    spfs = spf_in(response)
+    if not spfs:
+        # Some name servers send only part of a large TXT set in some replies (disneyplus.com),
+        # so "no SPF" is believed only when the other resolver says it too.
+        again = await ask(name, "TXT", first=1)
+        spfs = spf_in(again) if again else spfs
     if len(spfs) > 1:
         return {"status": "error", "detail": "multiple spf records"}
     if not spfs:

@@ -28,7 +28,7 @@ make whatif VENDOR=spf.protection.outlook.com
 | Criterion | Where to look |
 |---|---|
 | Use of Relate and connected data | [`queries/`](queries): variable-length paths in both directions; path counting as the lookup rule. What-if as a rolled-back transaction: [`build/whatif.py`](build/whatif.py), [`web/src/engine/worker.ts`](web/src/engine/worker.ts), [`agent/zonefall_mcp.py`](agent/zonefall_mcp.py). The persistent store: [`store/zonefall.rl`](store/zonefall.rl). |
-| Works end to end | Crawl, build, CLI, browser and agent run from one command each. `make test` (6 tests), `cd web && npm test` (19 tests, including WASM rows equal to CLI rows for every named query). |
+| Works end to end | Crawl, build, CLI, browser and agent run from one command each. `make test` (7 tests, one of them an independent Python walk that must agree with the graph on all 3,733 sites), `cd web && npm test` (20 tests, including WASM rows equal to CLI rows for every named query). |
 | Usefulness | Anyone who edits an SPF record, by hand or through an agent, sees the lookup budget per sender before publishing. The reverse view tells a mail vendor who a record change would reach. |
 | Docs and reproducibility | This file, [README.md](README.md), [data/FINDINGS.md](data/FINDINGS.md) with the `dig` commands behind six findings, [docs/CONTRACT.md](docs/CONTRACT.md). No keys. A fresh clone sets up and tests in under a minute; after that everything but the crawl runs offline. |
 | Originality | A change that has not happened yet, evaluated against the graph of every site that would feel it. Earlier work is listed in the README. |

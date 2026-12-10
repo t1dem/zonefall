@@ -43,10 +43,14 @@ def whatif(name):
 
 
 def main():
+    if len(sys.argv) != 2:
+        sys.exit("usage: make whatif VENDOR=sendgrid.net")
     name = sys.argv[1]
     start = digest()
     crossed, paths = whatif(name)
     predicted = {r["seed"]: r["after"] for r in rows("breaks_if_plus_one", name=name)}
+    # A site listed here need not send through `name`: the extra lookup pushes every sender after it.
+    print(f"If {name} cost one more lookup, these sender paths would need more than 10:")
     for seed, sender, low, high in paths:
         need = high if low == high else f"{low} to {high}"
         print(f"{seed}: mail sent through {sender} needs {need} of 10 allowed lookups on this path")

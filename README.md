@@ -22,7 +22,7 @@ sites at once, and that is what the graph is for.
 
 ## Run it
 
-Needs Python 3.13, Node 22.18 or newer, `make` and `curl`. No API keys, no accounts.
+Needs Python 3.10 or newer, Node 22.18 or newer, `make` and `curl`. No API keys, no accounts.
 
 ```bash
 make setup test              # installs Relate and runs the tests against the committed store
@@ -45,7 +45,7 @@ relate --database store/zonefall.rl --read-only --param 'name="github.com"' "$(c
 | | |
 |---|---|
 | One file | `store/zonefall.rl`, 1.1 MB, built by `make build` from `data/crawl.jsonl`. |
-| One set of queries | The 14 files in [`queries/`](queries) run unchanged in the CLI, in the browser (Relate WASM) and in the agent's MCP server. `web/test/parity.test.ts` asserts the browser returns the CLI's rows. |
+| One set of queries | The 15 files in [`queries/`](queries) run unchanged in the CLI, in the browser (Relate WASM) and in the agent's MCP server. `web/test/parity.test.ts` asserts the browser returns the CLI's rows. |
 | Paths in both directions | The lookup count is a count of paths, because a record reached twice is evaluated twice. The reverse radius walks the same edges backwards from a vendor record to every site. |
 | Transactions | A what-if is `begin`, one write, the same read queries, `rollback`. The app shows a SHA-256 of the graph before, inside and after; `make whatif` checks the store file is byte-identical. |
 
@@ -72,7 +72,8 @@ ORDER BY rank
 ```
 
 The transactional what-if and this read-only query must name the same sites. The app and
-`tests/test_whatif.py` both check that they do.
+`tests/test_whatif.py` both check that they do. The count itself is checked against a walk written
+in plain Python with no Relate in it: the two agree on all 3,733 sites (`tests/test_oracle.py`).
 
 ## What the snapshot shows
 

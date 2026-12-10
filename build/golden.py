@@ -20,6 +20,7 @@ PARAMS = {
     "over_limit": {},
     "on_edge": {},
     "stats": {},
+    "site_lookups": {},
     "dangling_from_seeds": {},
     "worst_plus_one": {},
     "deepest_chains": {"depth": 10},
