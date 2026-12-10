@@ -5,8 +5,6 @@ import type { Scenario } from '../engine/writes';
 import { Cypher } from '../ui/Cypher';
 import { Card, Verdict, fmt } from '../ui/bits';
 
-type Site = { seed: string; rank: number; lookups: number };
-
 export function WhatIf({ vendor, me }: { vendor: string; me: string }) {
   const [scenario, setScenario] = useState<Scenario>('plus_one');
   const vendors = useRelate('run', 'top_vendors');
@@ -40,14 +38,14 @@ export function WhatIf({ vendor, me }: { vendor: string; me: string }) {
       <Card className="order-1 lg:order-2">
         <p className="text-sm font-medium text-ink-2">What if this record changes</p>
         <h1 className="mt-1 text-xl font-semibold tracking-tight break-all sm:text-2xl">{vendor}</h1>
-        <div className="mt-4 inline-flex flex-wrap gap-1 rounded-md bg-sunk p-1" role="radiogroup">
+        <div className="mt-4 grid gap-1 rounded-md bg-sunk p-1 sm:inline-flex" role="radiogroup">
           {options.map(([id, label]) => (
             <button
               key={id}
               role="radio"
               aria-checked={scenario === id}
               onClick={() => setScenario(id)}
-              className={`rounded-sm px-3 py-1.5 text-sm font-medium ${scenario === id ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'}`}
+              className={`rounded-sm px-3 py-1.5 text-left text-sm font-medium ${scenario === id ? 'bg-surface text-ink shadow-card' : 'text-ink-2 hover:text-ink'}`}
             >
               {label}
             </button>
@@ -68,33 +66,31 @@ export function WhatIf({ vendor, me }: { vendor: string; me: string }) {
   );
 }
 
+type Site = { seed: string; rank: number; lookups: number; sender?: string | null; needs?: number };
+
 function Outcome({ result, scenario, vendor, me }: { result: Result<'whatif'>; scenario: Scenario; vendor: string; me: string }) {
-  const { baseline, damage, agrees } = result;
+  const { baseline, damage, agrees, paths } = result;
   return (
     <>
       {scenario === 'add_vendor' ? (
-        <AddVendor before={baseline.rows[0]} after={damage.rows[0]} vendor={vendor} me={me} />
+        <AddVendor before={baseline.rows[0]} after={damage.rows[0]} path={paths.sites[0]} vendor={vendor} me={me} />
       ) : (
-        <Broken
-          sites={brokenSites(scenario, baseline.rows, damage.rows)}
-          headline={scenario === 'plus_one' ? 'top sites would need 11 or more of 10 allowed lookups' : `top sites include ${vendor}; a check that reaches it would return permerror`}
+        <Sites
+          sites={(scenario === 'plus_one' ? paths.sites : (damage.rows as Site[])).toSorted((a, b) => a.rank - b.rank)}
+          headline={scenario === 'plus_one' ? 'top sites would get a sender path that needs more than 10 allowed lookups' : `top sites include ${vendor}. A check that reaches it would return permerror.`}
           agrees={agrees?.rows}
         />
       )}
       <Transaction result={result} />
-      <Cypher runs={[baseline, damage, ...(agrees ? [agrees] : [])]} note="The damage is read with the same named query before the change and inside the transaction." />
+      <Cypher
+        runs={[baseline, damage, ...paths.runs.slice(0, 1), ...(agrees ? [agrees] : [])]}
+        note={`Read with the same named query before the change and inside the transaction.${paths.runs.length > 1 ? ` senders.cypher ran once per site, ${paths.runs.length} times; the first run is shown.` : ''}`}
+      />
     </>
   );
 }
 
-/** Seeds the change breaks: new to over_limit for +1, every seed that reaches the record for nxdomain. */
-function brokenSites(scenario: Scenario, baseline: Row[], damage: Row[]) {
-  const before = new Set(baseline.map((r) => r.seed));
-  const sites = (scenario === 'plus_one' ? damage.filter((r) => !before.has(r.seed)) : damage) as Site[];
-  return sites.toSorted((a, b) => a.rank - b.rank);
-}
-
-function Broken({ sites, headline, agrees }: { sites: Site[]; headline: string; agrees?: Row[] }) {
+function Sites({ sites, headline, agrees }: { sites: Site[]; headline: string; agrees?: Row[] }) {
   const same = agrees && agrees.length === sites.length && agrees.every((r) => sites.some((s) => s.seed === r.seed));
   return (
     <div>
@@ -109,13 +105,23 @@ function Broken({ sites, headline, agrees }: { sites: Site[]; headline: string; 
         </p>
       )}
       {sites.length > 0 && (
-        <ol className="mt-4 grid max-h-[300px] grid-cols-1 gap-x-6 overflow-y-auto border-t border-line pt-2 sm:grid-cols-2">
+        <ol className="mt-4 max-h-[340px] overflow-y-auto border-t border-line">
           {sites.map((s) => (
             <li key={s.seed}>
-              <a href={`#/check/${s.seed}`} className="flex items-center gap-3 border-b border-line/60 py-1.5 text-sm hover:text-ink-2">
+              <a href={`#/check/${s.seed}`} className="flex items-baseline gap-3 border-b border-line/60 py-2 text-sm hover:bg-sunk">
                 <span className="w-12 shrink-0 text-xs tabular-nums text-ink-3">#{fmt(s.rank)}</span>
-                <span className="min-w-0 flex-1 truncate font-medium">{s.seed}</span>
-                <span className="shrink-0 text-xs tabular-nums text-ink-3">{s.lookups} lookups</span>
+                <span className="min-w-0 flex-1 sm:truncate">
+                  <span className="font-medium">{s.seed}</span>
+                  {s.sender !== undefined && (
+                    <span className="block truncate text-xs text-ink-3 sm:inline sm:text-sm">
+                      <span className="hidden sm:inline"> · </span>
+                      {s.sender ? `mail through ${s.sender}` : 'mail no include matches'}
+                    </span>
+                  )}
+                </span>
+                <span className="shrink-0 text-xs tabular-nums text-ink-2">
+                  {s.needs !== undefined ? <span className="text-fail">needs {s.needs} of 10</span> : `${s.lookups} lookups`}
+                </span>
               </a>
             </li>
           ))}
@@ -125,7 +131,7 @@ function Broken({ sites, headline, agrees }: { sites: Site[]; headline: string; 
   );
 }
 
-function AddVendor({ before, after, vendor, me }: { before?: Row; after?: Row; vendor: string; me: string }) {
+function AddVendor({ before, after, path, vendor, me }: { before?: Row; after?: Row; path?: Site; vendor: string; me: string }) {
   if (!before || !after) return <p className="text-ink-2">{me} is not in the graph yet. Check it first.</p>;
   return (
     <div>
@@ -139,7 +145,7 @@ function AddVendor({ before, after, vendor, me }: { before?: Row; after?: Row; v
         <Verdict verdict={String(before.verdict)} /> → <Verdict verdict={String(after.verdict)} />
         <span>
           {after.verdict === 'PERMERROR'
-            ? `With include:${vendor}, ${me} would need ${String(after.lookups)} of 10 allowed lookups and return permerror.`
+            ? `With include:${vendor}, mail matched through ${path?.sender ?? 'no include'} would need ${path?.needs ?? String(after.lookups)} of 10 allowed lookups and return permerror.`
             : `${me} can add include:${vendor} and stay under the limit.`}
         </span>
       </p>
@@ -150,7 +156,7 @@ function AddVendor({ before, after, vendor, me }: { before?: Row; after?: Row; v
 function Transaction({ result }: { result: Result<'whatif'> }) {
   const { before, inside, after } = result.fingerprints;
   const changed = Object.entries(result.mutation.change).filter(([, n]) => n > 0);
-  const step = 'flex flex-wrap items-baseline gap-x-3 gap-y-1 py-1.5';
+  const step = 'grid gap-x-3 gap-y-0.5 py-1.5 sm:grid-cols-[5rem_minmax(0,1fr)_auto]';
   return (
     <div className="mt-6 rounded-md border border-line p-4 text-sm">
       <div className="flex flex-wrap items-baseline justify-between gap-2">
@@ -159,20 +165,27 @@ function Transaction({ result }: { result: Result<'whatif'> }) {
       </div>
       <ol className="mt-2 font-mono text-xs text-ink-2">
         <li className={step}>
-          <span className="w-20 shrink-0 text-ink">begin()</span>
+          <span className="text-ink">begin()</span>
         </li>
         <li className={step}>
-          <span className="w-20 shrink-0 text-ink">change</span>
+          <span className="text-ink">change</span>
           <code className="min-w-0 flex-1 break-words whitespace-pre-wrap">{result.mutation.cypher}</code>
           <span className="text-ink-3">{changed.map(([k, n]) => `${k.replace(/_/g, ' ')}: ${n}`).join(', ')}</span>
         </li>
         <li className={step}>
-          <span className="w-20 shrink-0 text-ink">read</span>
+          <span className="text-ink">read</span>
           <span>queries/{result.damage.query}.cypher</span>
           <span className="text-ink-3">{result.damage.rows.length} rows</span>
         </li>
+        {result.paths.runs.length > 0 && (
+          <li className={step}>
+            <span className="text-ink">read</span>
+            <span>queries/senders.cypher</span>
+            <span className="text-ink-3">once per site, {result.paths.runs.length}×</span>
+          </li>
+        )}
         <li className={step}>
-          <span className="w-20 shrink-0 text-ink">rollback()</span>
+          <span className="text-ink">rollback()</span>
         </li>
       </ol>
       <div className="mt-3 grid grid-cols-3 gap-2 border-t border-line pt-3">
@@ -186,8 +199,10 @@ function Transaction({ result }: { result: Result<'whatif'> }) {
           <div key={label} className="min-w-0">
             <div className="text-xs text-ink-3">{label}</div>
             <div className={`font-mono text-[13px] ${label === 'inside' ? 'text-fail' : label === 'after' && f.sha === before.sha ? 'text-ok' : ''}`}>{f.sha}</div>
-            <div className="truncate text-xs tabular-nums text-ink-3">
-              {fmt(f.domains)} records · {fmt(f.edges)} edges
+            <div className="text-xs tabular-nums text-ink-3">
+              {fmt(f.domains)} records
+              <br />
+              {fmt(f.edges)} edges
             </div>
           </div>
         ))}

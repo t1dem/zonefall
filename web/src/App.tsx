@@ -75,7 +75,7 @@ function EngineLine({ info, className = '' }: { info: Info; className?: string }
         ? 'Starting Relate in this tab…'
         : `Relate ${info.version} running in this tab` +
           (stats && info.snapshot
-            ? ` · ${Number(stats.domains).toLocaleString('en-US')} records from the top ${Number(stats.seeds).toLocaleString('en-US')} sites, crawled ${new Date(info.snapshot.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}`
+            ? ` · ${Number(stats.domains).toLocaleString('en-US')} records from the top ${Number(stats.seeds).toLocaleString('en-US')} sites, crawled ${new Date(info.snapshot.generated).toLocaleDateString('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })}, loaded in ${(info.snapshot.loadMs / 1000).toFixed(1)} s`
             : ' · no snapshot loaded, checks use live DNS')}
     </p>
   );

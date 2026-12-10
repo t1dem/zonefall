@@ -48,7 +48,9 @@ export function Findings() {
             </Row>
           ))}
         </List>
-        <List title="Includes that point at nothing" note="The chain ends in a name that does not exist or has no SPF record. Names anyone could register are withheld." run={dangling.data} error={dangling.error}>
+        {/* Shown once queries/dangling_from_seeds.cypher exists; the worker throws while it does not. */}
+        {!dangling.error && (
+        <List title="Includes that point at nothing" note="The chain ends in a name that does not exist or has no SPF record. Names anyone could register are withheld." run={dangling.data}>
           {dangling.data?.rows.map((d) => {
             const path = d.path as string[];
             return (
@@ -63,6 +65,7 @@ export function Findings() {
             );
           })}
         </List>
+        )}
       </div>
     </div>
   );
@@ -92,7 +95,7 @@ function Sites({ title, note, run }: { title: string; note: string; run?: Run })
   );
 }
 
-function List({ title, note, run, error, children }: { title: string; note?: string; run?: Run; error?: string; children: ReactNode }) {
+function List({ title, note, run, children }: { title: string; note?: string; run?: Run; children: ReactNode }) {
   return (
     <Card>
       <div className="flex items-baseline justify-between gap-3">
@@ -100,7 +103,6 @@ function List({ title, note, run, error, children }: { title: string; note?: str
         {run && <span className="text-sm tabular-nums text-ink-3">{fmt(run.rows.length)}</span>}
       </div>
       {note && <p className="mt-1 text-sm text-ink-2">{note}</p>}
-      {error && <p className="mt-3 text-sm text-fail">{error}</p>}
       <ul className="mt-3 max-h-[360px] overflow-y-auto border-t border-line">{children}</ul>
       {run && <Cypher runs={[run]} />}
     </Card>

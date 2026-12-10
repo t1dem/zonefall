@@ -19,11 +19,12 @@ let db: RelateDb;
 let snapshot: { generated: string; loadMs: number } | null = null;
 
 const ready = (async () => {
+  const snapshotResponse = fetch('/graph.json'); // in parallel with the engine download
   const relate = await import(/* @vite-ignore */ new URL('/relate/relate.js', self.location.origin).href);
   await relate.default();
   db = new relate.RelateDb();
   SCHEMA.forEach((s) => exec(s));
-  const res = await fetch('/graph.json');
+  const res = await snapshotResponse;
   if (!res.ok) return; // no snapshot built yet: live checks still work
   const t0 = performance.now();
   const graph: Snapshot = await res.json();
@@ -81,10 +82,10 @@ const api = {
     }
     const params = { name };
     const record = exec(RECORD, params).rows[0] as { status: string; spf: string | null; rank: number | null };
-    return { dns, record, lookups: run('lookups', params), tree: run('tree', params), dangling: run('dangling', params) };
+    return { dns, record, lookups: run('lookups', params), senders: run('senders', params), tree: run('tree', params), dangling: run('dangling', params) };
   },
 
-  // begin, mutate, read the damage with a named query, roll back. Fingerprints
+  // begin, mutate, read the damage with named queries, roll back. Fingerprints
   // before, inside and after show the change was real and is gone.
   async whatif(scenario: Scenario, vendor: string, me: string) {
     await ready;
@@ -94,10 +95,11 @@ const api = {
     const baseline = run(query, params);
     const t0 = performance.now();
     db.begin();
-    let change, damage, inside;
+    let change, damage, inside, paths;
     try {
       change = exec(MUTATIONS[scenario], { vendor, me }).stats;
       damage = run(query, params);
+      paths = senderPaths(scenario, baseline.rows, damage.rows, me);
       inside = exec(FINGERPRINT).rows;
     } finally {
       db.rollback();
@@ -108,12 +110,35 @@ const api = {
       mutation: { cypher: MUTATIONS[scenario], params: { vendor, me }, change },
       baseline,
       damage,
+      paths,
       agrees: scenario === 'plus_one' ? run('breaks_if_plus_one', { name: vendor }) : null,
       ms,
       fingerprints: { before: await digest(before), inside: await digest(inside), after: await digest(after) },
     };
   },
 };
+
+/**
+ * Inside the transaction: for each site the change pushes past 10, the first sender
+ * path that now needs more than 10 lookups (null when only terms after the last include do).
+ */
+function senderPaths(scenario: Scenario, baseline: Row[], damage: Row[], me: string) {
+  const wasOver = new Set(baseline.map((r) => r.seed));
+  const sites =
+    scenario === 'plus_one'
+      ? damage.filter((r) => !wasOver.has(r.seed)).map((r) => ({ seed: r.seed as string, rank: r.rank as number, lookups: r.lookups as number }))
+      : scenario === 'add_vendor' && (damage[0]?.lookups as number) > 10
+        ? [{ seed: me, rank: 0, lookups: damage[0]!.lookups as number }]
+        : [];
+  const runs = sites.map((site) => run('senders', { name: site.seed }));
+  return {
+    runs,
+    sites: sites.map((site, i) => {
+      const path = runs[i]!.rows.find((r) => (r.max_lookups as number) > 10);
+      return { ...site, sender: (path?.sender as string) ?? null, needs: (path?.max_lookups as number) ?? site.lookups };
+    }),
+  };
+}
 
 export type Api = typeof api;
 

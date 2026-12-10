@@ -46,8 +46,29 @@ export function buildTree(name: string, status: string, rows: Row[], lookups: nu
 
 export const flatten = (node: TreeNode): TreeNode[] => [node, ...node.children.flatMap(flatten)];
 
-/** Meter groups: the root's own terms, then one group per include the root lists. */
-export function meterGroups(root: TreeNode) {
-  const groups = root.children.map((c) => ({ key: c.key, label: c.name, mine: 1, hidden: c.cost - 1 }));
-  return root.own > 0 ? [{ key: root.key, label: 'your own a, mx, exists, ptr terms', mine: root.own, hidden: 0 }, ...groups] : groups;
+type Sender = { sender: string; min_lookups: number; max_lookups: number };
+
+/**
+ * Meter groups in record order, from senders.cypher: each include spans its
+ * min..max lookups, the root's own terms fill the gaps, and whatever comes after
+ * the last include (own terms, a redirect) closes the row.
+ */
+export function meterGroups(root: TreeNode, rows: Row[]) {
+  const own = (key: string, mine: number) => ({ key, label: `${root.name}'s own a, mx, exists, ptr terms`, mine, hidden: 0 });
+  const groups = [];
+  let spent = 0;
+  for (const s of rows as Sender[]) {
+    if (s.min_lookups - 1 > spent) groups.push(own(`own ${spent}`, s.min_lookups - 1 - spent));
+    groups.push({ key: `${root.name} > ${s.sender}`, label: s.sender, mine: 1, hidden: s.max_lookups - s.min_lookups });
+    spent = s.max_lookups;
+  }
+  const redirect = root.children.find((c) => c.kind === 'REDIRECTS');
+  const rest = root.cost - spent - (redirect?.cost ?? 0);
+  if (rest > 0) groups.push(own('own rest', rest));
+  if (redirect) groups.push({ key: redirect.key, label: redirect.name, mine: 1, hidden: redirect.cost - 1 });
+  return groups;
 }
+
+/** Lookup range of each direct include, keyed like tree nodes. */
+export const senderRanges = (root: TreeNode, rows: Row[]) =>
+  new Map((rows as Sender[]).map((s) => [`${root.name} > ${s.sender}`, { min: s.min_lookups, max: s.max_lookups }]));

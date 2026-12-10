@@ -1,13 +1,14 @@
 import { useEffect, useState } from 'react';
 import { useRelate } from '../useRelate';
-import { buildTree, meterGroups, type TreeNode } from '../tree';
+import { buildTree, meterGroups, senderRanges, type TreeNode } from '../tree';
 import type { Result, Row } from '../engine/client';
 import { Meter } from '../ui/Meter';
 import { Tree } from '../ui/Tree';
 import { Cypher } from '../ui/Cypher';
 import { Card, Verdict } from '../ui/bits';
 
-const TONE: Record<string, string> = { OK: 'text-ok', EDGE: 'text-edge', PERMERROR: 'text-fail' };
+// Cells take the verdict colour; past the limit the meter turns them red itself.
+const TONE: Record<string, string> = { OK: 'text-ok', EDGE: 'text-edge', PERMERROR: 'text-ink' };
 
 const EXAMPLES = ['github.com', 'applovin.com', 'neo4j.com', 'stripe.com'];
 
@@ -80,7 +81,7 @@ type CheckResult = Result<'check'>;
 function Report({ result, active, onActive }: { result: CheckResult; active: string | null; onActive: (key: string | null) => void }) {
   const { name, lookups, verdict } = result.lookups.rows[0] as { name: string; lookups: number; verdict: string };
   const root = buildTree(name, result.record.status, result.tree.rows, lookups);
-  const groups = meterGroups(root);
+  const groups = meterGroups(root, result.senders.rows);
   const hidden = groups.reduce((s, g) => s + g.hidden, 0);
   const tone = TONE[verdict]!;
 
@@ -100,7 +101,7 @@ function Report({ result, active, onActive }: { result: CheckResult; active: str
         </div>
 
         <p className="mt-5 flex items-baseline gap-2">
-          <span className={`text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl ${tone}`}>{lookups}</span>
+          <span className={`text-6xl font-semibold tracking-tight tabular-nums sm:text-7xl ${verdict === 'PERMERROR' ? 'text-fail' : tone}`}>{lookups}</span>
           <span className="text-lg text-ink-2">of 10 allowed lookups, read to the end</span>
         </p>
 
@@ -120,21 +121,24 @@ function Report({ result, active, onActive }: { result: CheckResult; active: str
         </div>
 
         <div className="mt-6 border-t border-line pt-4">
-          <h2 className="mb-2 text-sm font-medium text-ink-2">Every record a receiver evaluates, in order</h2>
+          <div className="mb-2 flex items-baseline justify-between gap-4 text-sm text-ink-2">
+            <h2 className="font-medium">Every record a receiver may evaluate, in order</h2>
+            <span className="shrink-0 text-xs text-ink-3">lookups on the path</span>
+          </div>
           {root.children.length > 0 ? (
-            <Tree root={root} tone={tone} active={active} onActive={onActive} />
+            <Tree root={root} ranges={senderRanges(root, result.senders.rows)} tone={tone} active={active} onActive={onActive} />
           ) : (
             <p className="text-sm text-ink-2">{name} includes no other records.</p>
           )}
         </div>
-        <Cypher runs={[result.lookups, result.tree]} />
+        <Cypher runs={[result.lookups, result.senders, result.tree]} />
       </Card>
 
       <div className="flex flex-col gap-5">
         <Card>
           <h2 className="text-sm font-medium text-ink-2">What this means</h2>
           <div className="mt-2 space-y-3 text-[15px] leading-relaxed sm:text-base">
-            {explain(name, result.record.status, lookups, verdict, root, result.dangling.rows).map((p) => (
+            {explain(name, result.record.status, lookups, verdict, root, result.senders.rows, result.dangling.rows).map((p) => (
               <p key={p}>{p}</p>
             ))}
           </div>
@@ -172,7 +176,7 @@ function Report({ result, active, onActive }: { result: CheckResult; active: str
 
 const plural = (n: number, word: string) => `${n} ${word}${n === 1 ? '' : 's'}`;
 
-function explain(name: string, status: string, lookups: number, verdict: string, root: TreeNode, dangling: Row[]) {
+function explain(name: string, status: string, lookups: number, verdict: string, root: TreeNode, senders: Row[], dangling: Row[]) {
   if (status === 'nxdomain') return [`${name} does not exist in DNS.`];
   if (status === 'no_spf') return [`${name} publishes no SPF record, so receivers cannot tell which servers may send its mail.`];
   if (status !== 'spf') return [`DNS gave no usable answer for ${name}, so its SPF record could not be read.`];
@@ -186,7 +190,9 @@ function explain(name: string, status: string, lookups: number, verdict: string,
         ? `, ${lookups - includes - root.own} of them inside vendors' records: ${vendors.map((v) => `${v.name} adds ${v.cost - 1}`).join(', ')}.`
         : '.'),
   ];
-  if (verdict === 'PERMERROR') out.push(`Mail from a sender listed late needs more than 10 allowed lookups on its path and returns permerror. Senders listed early can still pass.`);
+  const over = senders.find((s) => (s.max_lookups as number) > 10);
+  if (over) out.push(`Mail matched through ${over.sender}${over === senders.at(-1) ? '' : ' or a sender after it'} needs up to ${over.max_lookups} of 10 allowed lookups on its path, so its check can return permerror. Senders listed before it stay within 10.`);
+  else if (verdict === 'PERMERROR') out.push(`Every include stays within 10, but mail that matches none of them needs ${lookups} of 10 allowed lookups and returns permerror.`);
   else if (verdict === 'EDGE') out.push(`${lookups === 10 ? 'One more lookup' : 'Two more lookups'} in any vendor's record and mail from the last sender needs 11 of 10 allowed lookups. Vendors change their records without notice.`);
   else out.push(`${plural(10 - lookups, 'lookup')} to spare on the longest path.`);
   if (dangling.length > 0) out.push(`${plural(dangling.length, 'include chain')} ${dangling.length === 1 ? 'ends' : 'end'} in a name with no SPF record. A check that reaches it returns permerror.`);

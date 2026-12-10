@@ -12,7 +12,9 @@ export const STATUS: Record<string, { label: string; tone: string } | undefined>
 };
 
 /** The include tree as SPF evaluates it, drawn as an indented node-link diagram. */
-export function Tree({ root, tone, active, onActive }: { root: TreeNode; tone: string; active: string | null; onActive: (key: string | null) => void }) {
+type Range = { min: number; max: number };
+
+export function Tree({ root, ranges, tone, active, onActive }: { root: TreeNode; ranges: Map<string, Range>; tone: string; active: string | null; onActive: (key: string | null) => void }) {
   const nodes = flatten(root);
   const row = new Map(nodes.map((n, i) => [n.key, i]));
   const edges = nodes.slice(1).map((n) => {
@@ -30,14 +32,14 @@ export function Tree({ root, tone, active, onActive }: { root: TreeNode; tone: s
       </svg>
       <ul>
         {nodes.map((n) => (
-          <TreeRow key={n.key} node={n} tone={tone} dim={active !== null && active !== n.branch && n.depth > 0} onActive={onActive} />
+          <TreeRow key={n.key} node={n} range={ranges.get(n.key)} tone={tone} dim={active !== null && active !== n.branch && n.depth > 0} onActive={onActive} />
         ))}
       </ul>
     </div>
   );
 }
 
-function TreeRow({ node, tone, dim, onActive }: { node: TreeNode; tone: string; dim: boolean; onActive: (key: string | null) => void }) {
+function TreeRow({ node, range, tone, dim, onActive }: { node: TreeNode; range?: Range; tone: string; dim: boolean; onActive: (key: string | null) => void }) {
   const status = STATUS[node.status];
   const isRoot = node.depth === 0;
   const body = (
@@ -49,9 +51,16 @@ function TreeRow({ node, tone, dim, onActive }: { node: TreeNode; tone: string; 
       {node.kind === 'REDIRECTS' && <span className="shrink-0 text-xs text-ink-3">redirect</span>}
       {status && <span className={`shrink-0 text-xs font-medium ${status.tone}`}>{status.label}</span>}
       {node.redacted && <span className="hidden shrink-0 text-xs text-ink-3 sm:inline">withheld: anyone could register it</span>}
-      <span className={`mx-2 min-w-4 flex-1 self-center border-b border-dotted border-ink-3/50 ${isRoot && node.own === 0 ? 'invisible' : ''}`} />
+      <span className={`mx-1 min-w-1 flex-1 self-center border-b border-dotted border-transparent sm:mx-2 sm:min-w-4 sm:border-ink-3/50 ${isRoot && node.own === 0 ? 'invisible' : ''}`} />
       <span className="flex shrink-0 items-center gap-2">
-        {node.depth === 1 && node.children.length > 0 && <span className="text-xs tabular-nums text-ink-3">{node.cost} total</span>}
+        {range && (
+          <span
+            title={`Mail matched through ${node.name} needs ${range.min === range.max ? range.max : `${range.min} to ${range.max}`} of 10 allowed lookups`}
+            className={`w-12 text-right text-xs font-medium tabular-nums ${range.max > 10 ? 'text-fail' : range.max >= 9 ? 'text-edge-ink' : 'text-ink-3'}`}
+          >
+            {range.min === range.max ? range.max : `${range.min}–${range.max}`}
+          </span>
+        )}
         <Cells tone={tone} mine={isRoot ? node.own : node.depth === 1 ? 1 : 0} hidden={isRoot ? 0 : node.depth === 1 ? node.own : node.own + 1} />
       </span>
     </>
