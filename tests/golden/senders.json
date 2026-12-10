@@ -1,0 +1,64 @@
+{
+ "query": "senders",
+ "params": {
+  "name": "meesho.com"
+ },
+ "rows": [
+  {
+   "pos": 2,
+   "sender": "spf.mtasv.net",
+   "status": "spf",
+   "min_lookups": 3,
+   "max_lookups": 3
+  },
+  {
+   "pos": 3,
+   "sender": "_spf.google.com",
+   "status": "spf",
+   "min_lookups": 4,
+   "max_lookups": 4
+  },
+  {
+   "pos": 4,
+   "sender": "mail.zendesk.com",
+   "status": "spf",
+   "min_lookups": 5,
+   "max_lookups": 5
+  },
+  {
+   "pos": 5,
+   "sender": "oraclecloud.com",
+   "status": "spf",
+   "min_lookups": 6,
+   "max_lookups": 16
+  },
+  {
+   "pos": 6,
+   "sender": "email.freshdesk.com",
+   "status": "spf",
+   "min_lookups": 17,
+   "max_lookups": 23
+  },
+  {
+   "pos": 7,
+   "sender": "1278314a1.spf2.netcorecloud.net",
+   "status": "spf",
+   "min_lookups": 24,
+   "max_lookups": 25
+  },
+  {
+   "pos": 8,
+   "sender": "_spf.psm.knowbe4.com",
+   "status": "spf",
+   "min_lookups": 26,
+   "max_lookups": 26
+  },
+  {
+   "pos": 9,
+   "sender": "zsend.in",
+   "status": "spf",
+   "min_lookups": 27,
+   "max_lookups": 30
+  }
+ ]
+}

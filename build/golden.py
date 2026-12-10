@@ -15,6 +15,7 @@ PARAMS = {
     "dangling": {"name": "withgoogle.com"},
     "radius": {"name": "sendgrid.net"},
     "breaks_if_plus_one": {"name": "sendgrid.net"},
+    "senders": {"name": "meesho.com"},
     "top_vendors": {},
     "over_limit": {},
     "on_edge": {},
