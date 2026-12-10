@@ -204,7 +204,7 @@ function Report({
         <AddInclude me={name} vendor={add} first={first} taken={new Set(result.senders.rows.map((s) => String(s.sender)))} />
 
         <div className="mt-14">
-          <div className="mb-3 flex items-baseline justify-between gap-4">
+          <div className="mb-3 flex flex-col gap-1 sm:flex-row sm:items-baseline sm:justify-between sm:gap-4">
             <Heading>Every record a receiver may evaluate, in order</Heading>
             <span className="shrink-0 text-[13px] text-ink-3">lookups on the path</span>
           </div>

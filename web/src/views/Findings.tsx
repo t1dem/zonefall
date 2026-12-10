@@ -121,7 +121,8 @@ export function Findings() {
 
 function Stat({ value, label, tone = '' }: { value: unknown; label: string; tone?: string }) {
   return (
-    <div className="flex flex-col-reverse">
+    // Reversed so the number reads first; justify-end keeps it at the top when a neighbour's label is longer.
+    <div className="flex flex-col-reverse justify-end">
       <dt className="mt-1.5 text-[15px] leading-snug text-ink-2">{label}</dt>
       <dd className={`text-4xl font-semibold tracking-tight tabular-nums ${tone}`}>{fmt(value)}</dd>
     </div>

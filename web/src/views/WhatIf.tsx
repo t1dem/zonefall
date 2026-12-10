@@ -291,7 +291,7 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
   if (sites.length === 0) return <p className="text-base text-ink-2">{scenario === 'plus_one' ? 'Every site that reaches it stays within 10 lookups.' : 'No other site reaches it.'}</p>;
   return (
     // The height stops partway through a row and the edge fades while more is below, so the list reads as one that scrolls.
-    <ol className="quiet-scroll fade-edges -mx-2 max-h-[592px] min-w-0 overflow-y-auto" aria-label="Sites">
+    <ol className="quiet-scroll fade-edges -mx-2 max-h-[344px] min-w-0 overflow-y-auto sm:max-h-[592px]" aria-label="Sites">
       {sites.map((s) => (
         <li key={s.seed}>
           <button
@@ -299,7 +299,7 @@ function SiteList({ sites, scenario, selected, onSelect }: { sites: Site[]; scen
             aria-pressed={s.seed === selected}
             className={`flex w-full items-center gap-3 rounded-lg px-3 py-2.5 text-left text-[15px] transition-colors ${s.seed === selected ? 'bg-sunk' : 'hover:bg-surface active:bg-sunk'}`}
           >
-            <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(s.rank)}</span>
+            <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3 max-sm:hidden">#{fmt(s.rank)}</span>
             <span className="min-w-0 flex-1">
               <span className="block truncate font-medium text-ink">{s.seed}</span>
               <span className="flex text-[13px] text-ink-3">
