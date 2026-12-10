@@ -1,0 +1,146 @@
+# Zonefall
+
+Preview what an SPF change does before it is published: yours, or a vendor's that you do not control.
+
+![What if _spf.google.com costs one more lookup: 39 of the 1,131 sites that reach it would need more than 10](docs/img/what-if.png)
+
+A domain's SPF record lists who may send mail in its name. A receiver checking it may spend 10 DNS
+lookups ([RFC 7208, 4.6.4](https://datatracker.ietf.org/doc/html/rfc7208#section-4.6.4)); past that
+the check returns `permerror`. The list is nested. `github.com` writes 8 includes, two of those
+vendors include more names, and the record needs 10 of 10 lookups when read to the end. GitHub
+controls 8 of them.
+
+Zonefall holds the SPF include trees of the Tranco top 5,000 sites as one graph in
+[Relate](https://relatedb.ai), 8,449 records and 10,019 includes, and answers three questions:
+
+1. **Check a domain.** How many lookups does it need, through which chain, and for which sender?
+2. **Reverse radius.** If this vendor record changes, which sites does it reach?
+3. **What if.** Apply a change inside a transaction, read which sender paths go past 10, roll back.
+
+A flat SPF checker answers the first. The other two walk the includes backwards across thousands of
+sites at once, and that is what the graph is for.
+
+## Run it
+
+Needs Python 3.13, Node 22 or newer, `make` and `curl`. No API keys, no accounts.
+
+```bash
+make setup build test        # installs Relate 1.6.0 and builds store/zonefall.rl from the committed crawl, 15 s
+make query Q=lookups NAME=github.com
+make whatif VENDOR=sendgrid.net
+
+cd web && npm install && npm run dev     # the app, Relate WASM in your browser tab
+```
+
+`store/zonefall.rl` is committed, so the first thing a judge can do is open it:
+
+```bash
+relate --database store/zonefall.rl --read-only --param 'name="github.com"' "$(cat queries/lookups.cypher)"
+```
+
+[JUDGES.md](JUDGES.md) is a one-minute path through the app and maps the judging criteria to files.
+
+## What Relate does here
+
+| | |
+|---|---|
+| One file | `store/zonefall.rl`, 1.1 MB, built by `make build` from `data/crawl.jsonl`. |
+| One set of queries | The 14 files in [`queries/`](queries) run unchanged in the CLI, in the browser (Relate WASM) and in the agent's MCP server. `web/test/parity.test.ts` asserts the browser returns the CLI's rows. |
+| Paths in both directions | The lookup count is a count of paths, because a record reached twice is evaluated twice. The reverse radius walks the same edges backwards from a vendor record to every site. |
+| Transactions | A what-if is `begin`, one write, the same read queries, `rollback`. The app shows a SHA-256 of the graph before, inside and after; `make whatif` checks the store file is byte-identical. |
+
+The lookup count for one domain, [`queries/lookups.cypher`](queries/lookups.cypher):
+
+```cypher
+MATCH p = (root:Domain {name: $name})-[:INCLUDES|REDIRECTS*0..10]->(t:Domain)
+WITH root, count(p) - 1 + sum(t.own_lookups) AS lookups
+RETURN root.name AS name, lookups,
+       CASE WHEN lookups > 10 THEN 'PERMERROR' WHEN lookups >= 9 THEN 'EDGE' ELSE 'OK' END AS verdict
+```
+
+Which sites cross 10 if a vendor record costs one more lookup,
+[`queries/breaks_if_plus_one.cypher`](queries/breaks_if_plus_one.cypher):
+
+```cypher
+MATCH (:Domain {name: $name})<-[:INCLUDES|REDIRECTS*0..10]-(s:Domain {seed: true})
+WITH s, count(*) AS visits
+MATCH p = (s)-[:INCLUDES|REDIRECTS*0..10]->(t:Domain)
+WITH s, visits, count(p) - 1 + sum(t.own_lookups) AS lookups
+WHERE lookups <= 10 AND lookups + visits > 10
+RETURN s.name AS seed, s.rank AS rank, lookups, lookups + visits AS after
+ORDER BY rank
+```
+
+The transactional what-if and this read-only query must name the same sites. The app and
+`tests/test_whatif.py` both check that they do.
+
+## What the snapshot shows
+
+DNS read on 2026-12-10 for Tranco list `382KL`. Full numbers, and six findings re-checked by hand with
+`dig`, are in [data/FINDINGS.md](data/FINDINGS.md).
+
+- 3,733 of the 5,000 sites publish an SPF record.
+- 93 need more than 10 lookups when read to the end, among them who.int (13) and etsy.com (11).
+  For 51 of them at least one sender path needs more than 10 on every check.
+- 314 sit at 9 or 10.
+- 1,131 sites evaluate `_spf.google.com`, 760 `spf.protection.outlook.com`, 561 `amazonses.com`.
+- One more lookup in `spf.protection.outlook.com` would take 60 more sites past 10, github.com and
+  intuit.com among them.
+- 14 include targets do not exist. None of them can be registered by a third party, so there was
+  nothing to withhold.
+
+## What the count means
+
+Evaluation runs left to right and stops at the first sender that matches. Mail from a sender listed
+early is checked with fewer lookups and can pass while a later one cannot. So Zonefall reports each
+sender path with a range, [`queries/senders.cypher`](queries/senders.cypher): "mail through
+sendgrid.net needs 9 to 11 of 10 allowed lookups on this path".
+
+It measures the SPF check and says nothing about delivery. What a receiver does with `permerror` is
+its own decision; DMARC counts it as an SPF failure, and DKIM can still carry the message.
+
+Not modelled: the separate limit of 10 names per `mx` term, the limit of 2 void lookups, and macro
+targets (`%{...}`), which cost one lookup and are opaque below that.
+
+## For coding agents
+
+[`agent/`](agent) has an MCP server with two tools, `query` (any named query) and `whatif` (the
+transaction with rollback), and a skill file that tells an agent to consult it before editing an SPF
+record. Setup takes one command, see [agent/README.md](agent/README.md).
+
+AGENT_RESULTS
+
+## Reproduce the data
+
+```bash
+make crawl     # Tranco top 5,000, about 9,000 DNS queries, under a minute
+make build     # store, browser export, golden rows, findings
+```
+
+`make crawl` needs the network; everything else runs offline from `data/crawl.jsonl`. DNS moves, so a
+new crawl shifts some counts by one or two.
+
+## Earlier work
+
+The 10-lookup limit and the concentration of SPF includes in a few providers are well studied:
+[Lazy Gatekeepers](https://doi.org/10.1145/3618257.3624827) (IMC 2023),
+[SPF Beyond the Standard](https://www.usenix.org/system/files/usenixsecurity24-ashiq.pdf) (USENIX
+Security 2024) and [BreakSPF](https://www.ndss-symposium.org/wp-content/uploads/2024-113-paper.pdf)
+(NDSS 2024) measure it on millions of domains, and checkers such as dmarcian's SPF Surveyor count
+nested lookups for one domain. Zonefall adds the part between them: a change that has not happened
+yet, run against the graph of everyone who would feel it, with the path to each.
+
+## Layout
+
+```
+crawler/   Tranco list -> DNS -> data/crawl.jsonl
+build/     crawl.jsonl -> store/zonefall.rl, browser export, golden rows, findings, what-if
+queries/   the named Cypher, shared by CLI, browser and agent
+store/     zonefall.rl
+web/       the app: Vite, React, Relate WASM in a worker
+agent/     MCP server, skill, benchmark
+tests/     parser, lookup rule, rollback, golden rows
+docs/      CONTRACT.md: schema, rules and wording the build followed
+```
+
+MIT license.

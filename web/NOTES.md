@@ -83,5 +83,3 @@ replaces the entry instead of pushing one, so the back button leaves the what-if
 - The snapshot comes from `graph.json`, not `store/zonefall.rl`: the WASM build cannot open `.rl` files.
 - Live checks set `Org` to a two-label guess (three labels for `co.uk`-style suffixes) instead of the public suffix list.
   Snapshot rows keep the crawler's exact org.
-- `radius.cypher` counts the record's own site when the record is itself a seed (`*0..10`), `top_vendors.cypher` does
-  not (`*1..10`). So What if shows 303 sites reaching `sendgrid.net` where the list says 302.
