@@ -1,7 +1,7 @@
 """Ground truth for the benchmark, computed without Relate and without queries/.
 
 It reads the raw SPF text in data/crawl.jsonl, parses it with its own small parser and walks the
-include tree in plain Python, following the lookup rule of docs/CONTRACT.md. Then it picks the
+include tree in plain Python, following the lookup rule of docs/MODEL.md. Then it picks the
 benchmark tasks from the snapshot and writes them, with their expected answers, to agent/tasks.jsonl.
 
 Round 2 rereads the same include trees from live DNS with dig (agent/live.jsonl), because its agents

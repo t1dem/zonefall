@@ -1,0 +1,55 @@
+# Notes on Relate 1.6
+
+What we learned building on Relate 1.6.0 (CLI, `relate-db` for Python, `@relate/relate-wasm`), for
+anyone building something similar.
+
+## One store, three runtimes
+
+- `store/zonefall.rl` is built with the Python package and cloned once with `relate clone`: a clone
+  holds the current state without the WAL history, which keeps the committed file at 1.1 MB.
+- A rebuild gives the same graph and different bytes. Tests compare rows, not files.
+- The WASM build (1.6.0) opens `:memory:` and `opfs://` stores and cannot open a `.rl` file, so the
+  browser loads `data/graph.json` with one `UNWIND` statement. Opening a bundle from bytes
+  (`RelateDb.openBundle`) is merged upstream for a later release
+  ([relate#1382](https://github.com/relatedb/relate/issues/1382)).
+- Loading by list position (`domains[e.from]`) instead of `MATCH (a:Domain {name: e.from})` halved
+  the load time: 8,449 nodes and 10,018 relationships in about 1.4 s in a browser tab.
+
+## CLI
+
+```bash
+relate --database store/zonefall.rl --read-only --mode envelope --max-rows 0 \
+  --param 'name="github.com"' "$(cat queries/lookups.cypher)"
+```
+
+- Quote string parameters as JSON. A bare `--param name=1password.com` starts like a number and exits 2.
+- Under an agent harness the CLI caps output at 100 rows; `--max-rows 0` lifts the cap.
+- `RELATE_TELEMETRY=0` turns off usage metrics.
+- A `.rl` file cannot be opened read-only while a writer holds it. Run a what-if on a copy if
+  something else has the store open.
+
+## Transactions
+
+- CLI: `.begin` and `.rollback` are dot commands in a piped script.
+- Python: `conn.autocommit = False`, write, read, `conn.rollback()`. Closing a connection without
+  commit, or killing the process inside the transaction, leaves the store byte-identical.
+- WASM: `db.begin()`, `db.commit()`, `db.rollback()` work in 1.6.0; `BEGIN` as Cypher is a syntax
+  error. The reference page's "Not in this build" table still lists explicit transactions as absent.
+- A statement error fails the transaction and only `rollback()` clears it, so the app wraps the write
+  and the reads in `try { ... } finally { db.rollback() }`.
+
+## WASM details
+
+- `db.execute(cypher, paramsJson)` is synchronous and returns a JSON envelope:
+  `{columns, rows, stats, notifications, elapsed_ms, plan, error, ...}`. A failing statement sets
+  `error` and does not throw.
+- A trailing `;` makes a second, empty statement; the app strips it from the query files.
+- `relate.js` has to be loaded by URL at runtime and sit next to `relate_bg.wasm`. The engine is
+  9.5 MB, 3.4 MB compressed, which is most of the cold start.
+- Passing `{readOnly: true}` to `execute` rejects writes; every named query runs that way.
+
+## MCP
+
+`relate serve --mcp stdio --read-only --database store/zonefall.rl` gives an agent `read_cypher` and
+`get_schema` on the store with no code. It runs one statement per call, so it cannot write, read and
+roll back in one transaction. `agent/zonefall_mcp.py` is the small server that does.

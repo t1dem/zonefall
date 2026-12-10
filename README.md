@@ -45,7 +45,7 @@ relate --database store/zonefall.rl --read-only --param 'name="github.com"' "$(c
 | | |
 |---|---|
 | One file | `store/zonefall.rl`, 1.1 MB, built by `make build` from `data/crawl.jsonl`. |
-| One set of queries | The 15 files in [`queries/`](queries) run unchanged in the CLI, in the browser (Relate WASM) and in the agent's MCP server. `web/test/parity.test.ts` asserts the browser returns the CLI's rows. |
+| One set of queries | The 17 files in [`queries/`](queries) run unchanged in the CLI, in the browser (Relate WASM) and in the agent's MCP server. `web/test/parity.test.ts` asserts the browser returns the CLI's rows. |
 | Paths in both directions | The lookup count is a count of paths, because a record reached twice is evaluated twice. The reverse radius walks the same edges backwards from a vendor record to every site. |
 | Transactions | A what-if is `begin`, one write, the same read queries, `rollback`. The app shows a SHA-256 of the graph before, inside and after; `make whatif` checks the store file is byte-identical. |
 
@@ -144,7 +144,7 @@ store/     zonefall.rl
 web/       the app: Vite, React, Relate WASM in a worker
 agent/     MCP server, skill, benchmark
 tests/     parser, lookup rule, rollback, golden rows
-docs/      CONTRACT.md: schema, rules and wording the build followed
+docs/      MODEL.md: schema, counting rule, wording; RELATE.md: notes on Relate 1.6
 ```
 
 MIT license.
