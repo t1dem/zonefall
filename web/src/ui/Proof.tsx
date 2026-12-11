@@ -1,5 +1,5 @@
 import type { Result } from '../engine/client';
-import { fmt } from './bits';
+import { Chevron, fmt } from './bits';
 
 type Proof = Result<'impact'>['proof'];
 
@@ -8,19 +8,30 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
   const { before, inside, after } = proof.fingerprints;
   const changed = Object.entries(proof.change).filter(([, n]) => n > 0);
   const step = 'grid gap-x-4 gap-y-0.5 py-1 sm:grid-cols-[5.5rem_minmax(0,1fr)_auto]';
+  const same = after.sha === before.sha;
   return (
-    <div className="mt-8 border-t border-line pt-5 text-sm">
-      <div className="flex flex-wrap items-baseline justify-between gap-2">
-        <h2 className="font-medium">Ran as one Relate transaction, then rolled back</h2>
-        <span className="text-xs tabular-nums text-ink-3">{proof.ms.toFixed(0)} ms from begin to rollback</span>
-      </div>
-      <ol className="mt-3 font-mono text-xs text-ink-2">
+    <details className="group mt-12 rounded-2xl bg-surface text-sm">
+      <summary className="flex cursor-pointer list-none flex-wrap items-center gap-x-3 gap-y-1 px-5 py-4 select-none">
+        <span className="flex items-baseline gap-2.5 text-[15px] font-semibold text-ink">
+          <span className={`size-2 shrink-0 -translate-y-px rounded-full ${same ? 'bg-ok' : 'bg-fail'}`} />
+          Ran as one Relate transaction, then rolled back
+        </span>
+        <span className="text-[14px] text-ink-2">{same ? 'graph identical afterwards' : 'graph differs after rollback'} · {proof.ms.toFixed(0)} ms</span>
+        <Chevron className="ml-auto size-[18px] text-ink-3 group-open:rotate-90" />
+      </summary>
+      <div className="px-5 pb-5">
+      <ol className="font-mono text-[12.5px] leading-relaxed text-ink-2">
         <li className={step}>
           <span className="text-ink">begin()</span>
         </li>
         <li className={step}>
           <span className="text-ink">change</span>
-          <code className="min-w-0 break-words whitespace-pre-wrap">{proof.cypher}</code>
+          <details className="group/write min-w-0">
+            <summary className="tap inline-flex cursor-pointer list-none items-center gap-1 font-sans text-ink-3 hover:text-ink">
+              <Chevron className="size-3.5 group-open/write:rotate-90" /> show write
+            </summary>
+            <code className="mt-1 block break-words whitespace-pre-wrap">{proof.cypher}</code>
+          </details>
           <span className="text-ink-3">{changed.map(([k, n]) => `${k.replace(/_/g, ' ')}: ${n}`).join(', ')}</span>
         </li>
         {reads.map(([query, note]) => (
@@ -34,7 +45,7 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
           <span className="text-ink">rollback()</span>
         </li>
       </ol>
-      <p className="mt-3 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-xs text-ink-3">
+      <p className="mt-4 flex flex-wrap items-baseline gap-x-2 gap-y-1 text-[13px] text-ink-3">
         <span>SHA-256 of the graph</span>
         {(
           [
@@ -48,8 +59,9 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
             {label} <span className={`font-mono text-[12.5px] ${tone}`}>{f.sha}</span>
           </span>
         ))}
-        <span className="text-ink-2">{after.sha === before.sha ? 'Identical before and after: the change existed only inside the transaction.' : 'The graph differs after rollback.'}</span>
+        <span className="text-ink-2">{same ? 'Identical before and after: the change existed only inside the transaction.' : 'The graph differs after rollback.'}</span>
       </p>
-    </div>
+      </div>
+    </details>
   );
 }

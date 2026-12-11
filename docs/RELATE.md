@@ -9,11 +9,13 @@ anyone building something similar.
   holds the current state without the WAL history, which keeps the committed file at 1.1 MB.
 - A rebuild gives the same graph and different bytes. Tests compare rows, not files.
 - The WASM build (1.6.0) opens `:memory:` and `opfs://` stores and cannot open a `.rl` file, so the
-  browser loads `data/graph.json` with one `UNWIND` statement. Opening a bundle from bytes
+  browser loads `data/graph.json` with three `UNWIND` statements. Opening a bundle from bytes
   (`RelateDb.openBundle`) is merged upstream for a later release
   ([relate#1382](https://github.com/relatedb/relate/issues/1382)).
-- Loading by list position (`domains[e.from]`) instead of `MATCH (a:Domain {name: e.from})` halved
-  the load time: 8,449 nodes and 10,018 relationships in about 1.4 s in a browser tab.
+- Load time, 8,449 nodes and 18,436 relationships: one statement that created orgs with `FOREACH`
+  per domain and edges by list position (`domains[e.from]`) took 1.55 s; orgs, then domains, then
+  edges matched by name through the unique constraints take 0.9 s. Carrying the list of created
+  nodes through more than one `UNWIND` is slower still (5.8 s).
 
 ## CLI
 
