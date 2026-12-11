@@ -8,6 +8,9 @@ export const LIMIT = 10;
 /** The verdict colour of a lookup count. */
 export const toneOf = (lookups: number) => (lookups > LIMIT ? 'text-fail' : lookups >= 9 ? 'text-edge' : 'text-ok');
 
+/** The same colour for a count set as small text, which needs the darker shades to stay readable. */
+export const inkOf = (lookups: number) => (lookups > LIMIT ? 'text-fail' : lookups >= 9 ? 'text-edge-ink' : 'text-ok-ink');
+
 type Group = { key: string; label: string; mine: number; hidden: number };
 type Slot = { group: Group | null; hidden: boolean };
 

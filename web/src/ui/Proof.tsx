@@ -51,7 +51,7 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
           [
             ['before', before, 'text-ink-2'],
             ['inside', inside, 'text-fail'],
-            ['after', after, after.sha === before.sha ? 'text-ok' : 'text-fail'],
+            ['after', after, after.sha === before.sha ? 'text-ok-ink' : 'text-fail'],
           ] as const
         ).map(([label, f, tone], i) => (
           <span key={label} title={`${fmt(f.domains)} records, ${fmt(f.edges)} edges`}>

@@ -2,7 +2,7 @@ import { Children, useState, type ReactNode } from 'react';
 import { useRelate } from '../useRelate';
 import { relate, type Run } from '../engine/client';
 import { href } from '../route';
-import { plural, toneOf } from '../ui/Meter';
+import { inkOf, plural } from '../ui/Meter';
 import { Cypher } from '../ui/Cypher';
 import { fmt } from '../ui/bits';
 import { Counting } from '../ui/Counting';
@@ -136,7 +136,7 @@ function Sites({ title, note, run }: { title: string; note: string; run?: Run })
         <Row key={s.seed} href={href('check', s.seed)}>
           <span className="w-12 shrink-0 text-[13px] tabular-nums text-ink-3">#{fmt(s.rank)}</span>
           <span className="min-w-0 flex-1 truncate text-ink">{s.seed}</span>
-          <span className={`shrink-0 text-right text-[15px] font-semibold tabular-nums ${toneOf(s.lookups)}`}>
+          <span className={`shrink-0 text-right text-[15px] font-semibold tabular-nums ${inkOf(s.lookups)}`}>
             {s.lookups}
             <span className="font-normal text-ink-3"> of 10</span>
           </span>
