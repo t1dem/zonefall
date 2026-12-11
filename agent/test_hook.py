@@ -1,4 +1,4 @@
-"""The SPF hook, run as Claude Code runs it: payload on stdin, exit code and output read back.
+"""The SPF hook, run as Claude Code and Codex run it: payload on stdin, exit code and output read back.
 
     .venv/bin/python -m pytest -q agent/test_hook.py
 """
@@ -38,3 +38,29 @@ def test_safe_record_passes_silently(tmp_path):
 def test_malformed_payload_exits_0():
     r = hook("not json")
     assert r.returncode == 0 and r.stdout == "" and r.stderr.startswith("spf_hook: skipped")
+
+
+def codex_patch(tmp_path, record, verb="Update File"):
+    """A Codex apply_patch payload: the file is already written, the patch names it relative to cwd."""
+    (tmp_path / "dns").mkdir(exist_ok=True)
+    (tmp_path / "dns/zone.tf").write_text(f'records = ["{record}"]\n')
+    patch = f'*** Begin Patch\n*** {verb}: dns/zone.tf\n@@\n-records = ["v=spf1 -all"]\n+records = ["{record}"]\n*** End Patch\n'
+    return hook(json.dumps({"hook_event_name": "PostToolUse", "tool_name": "apply_patch", "cwd": str(tmp_path),
+                            "tool_input": {"command": patch}}))
+
+
+def test_codex_apply_patch_over_limit_is_blocked(tmp_path):
+    r = codex_patch(tmp_path, "v=spf1 include:spfa.blizzard.com include:mailgun.org -all")
+    assert r.returncode == 2 and r.stdout == ""
+    assert "in zone.tf:" in r.stderr and "needs 12 of 10 allowed lookups read to the end" in r.stderr
+
+
+def test_codex_added_file_safe_record_passes_silently(tmp_path):
+    r = codex_patch(tmp_path, "v=spf1 include:spfa.blizzard.com -all", verb="Add File")
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
+
+
+def test_codex_patch_that_only_deletes_exits_0(tmp_path):
+    patch = "*** Begin Patch\n*** Delete File: dns/old.tf\n*** End Patch\n"
+    r = hook(json.dumps({"tool_name": "apply_patch", "cwd": str(tmp_path), "tool_input": {"command": patch}}))
+    assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
