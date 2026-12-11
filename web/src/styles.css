@@ -185,3 +185,18 @@ body {
     animation: none;
   }
 }
+
+/* Home page cards: lookups light up one after another. */
+@keyframes pip {
+  from {
+    scale: 0 1;
+  }
+}
+.pip {
+  animation: pip 200ms cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pip {
+    animation: none;
+  }
+}
