@@ -39,7 +39,7 @@ export function WhatIf({ vendor, params, me }: { vendor: string; params: URLSear
               key={id}
               href={link}
               aria-current={change === id ? 'true' : undefined}
-              className={`flex min-w-0 items-center justify-center rounded-[7px] px-2 py-2 text-center text-[14px] leading-tight font-medium [overflow-wrap:anywhere] sm:px-3.5 sm:text-[15px] ${change === id ? 'bg-page text-ink shadow-[0_1px_3px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
+              className={`tap flex min-w-0 items-center justify-center rounded-[7px] px-2 py-2 text-center text-[14px] leading-tight font-medium [overflow-wrap:anywhere] sm:px-3.5 sm:text-[15px] ${change === id ? 'bg-page text-ink shadow-[0_1px_3px_oklch(0.2_0.015_260/0.12)]' : 'text-ink-2 hover:text-ink'}`}
             >
               {label}
             </a>
@@ -163,7 +163,7 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
   const select = (seed: string) => location.replace(href('what-if', vendor, { change: scenario === 'plus_one' ? null : scenario, site: seed }));
 
   return (
-    <div aria-busy={stale} className={`transition-opacity ${stale ? 'pointer-events-none opacity-40' : ''}`}>
+    <div aria-busy={stale} inert={stale} className={`transition-opacity ${stale ? 'opacity-40' : ''}`}>
       {data.sites.length === 0 ? (
         <p className="text-lg text-ink-2">No site in the snapshot reaches {data.vendor}, so this change moves nothing.</p>
       ) : (
@@ -197,7 +197,7 @@ function Impact({ scenario, vendor, site }: { scenario: Change; vendor: string; 
           {/* Room for the tallest site card (about 715 px), so picking another site does not change the page height. */}
           <div className="mt-12 grid items-start gap-8 xl:min-h-[760px] xl:grid-cols-2">
             <SiteList sites={hit} scenario={data.scenario} selected={current?.seed ?? null} onSelect={select} />
-            {current && <Detail scenario={data.scenario} vendor={data.vendor} site={current} />}
+            {current && <Detail key={`${data.scenario} ${data.vendor}`} scenario={data.scenario} vendor={data.vendor} site={current} />}
           </div>
         </>
       )}

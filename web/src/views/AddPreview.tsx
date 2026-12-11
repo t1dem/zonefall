@@ -30,7 +30,7 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
   const then = lookupsOf(after);
   const past = after.senders.rows.filter((s) => (s.max_lookups as number) > 10);
   return (
-    <div aria-busy={stale} className={`transition-opacity ${stale ? 'pointer-events-none opacity-40' : ''}`}>
+    <div aria-busy={stale} inert={stale} className={`transition-opacity ${stale ? 'opacity-40' : ''}`}>
       <div className="grid max-w-2xl grid-cols-[4.5rem_minmax(0,1fr)] items-center gap-x-5 gap-y-8">
         <Label text="now" lookups={now} />
         <Meter groups={groupsOf(me, before)} span={Math.max(now, then)} />

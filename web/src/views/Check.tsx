@@ -33,7 +33,7 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
     <div>
       <DomainForm domain={domain} className="max-w-xl" />
 
-      <div aria-busy={check.loading} className={`mt-10 transition-opacity ${stale ? 'pointer-events-none opacity-40' : check.loading ? 'opacity-60' : ''}`}>
+      <div aria-busy={check.loading} inert={stale} className={`mt-10 transition-opacity ${stale ? 'opacity-40' : check.loading ? 'opacity-60' : ''}`}>
         {check.error ? (
           <p role="alert" className="max-w-2xl text-lg text-fail">
             {check.error}
@@ -41,7 +41,7 @@ export function Check({ domain, add, first }: { domain: string; add: string | nu
         ) : !result ? (
           <Counting>Starting Relate in this tab and reading the SPF records of {domain}…</Counting>
         ) : (
-          <Report result={result} add={add} first={first} active={active} onActive={setActive} onRefresh={check.loading ? null : () => setFresh(domain)} />
+          <Report key={String(result.lookups.rows[0]?.name)} result={result} add={add} first={first} active={active} onActive={setActive} onRefresh={check.loading ? null : () => setFresh(domain)} />
         )}
       </div>
     </div>
