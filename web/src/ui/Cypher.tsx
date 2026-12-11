@@ -1,12 +1,12 @@
 import type { PlanStep, Run } from '../engine/client';
-import { fmt } from './bits';
+import { Chevron, fmt } from './bits';
 
 /** The named queries behind a panel, exactly as Relate ran them, with the plan it chose. */
 export function Cypher({ runs, note }: { runs: Run[]; note?: string }) {
   return (
     <details className="group mt-4 text-[13px] text-ink-3">
       <summary className="tap inline-flex max-w-full cursor-pointer list-none items-center gap-1.5 select-none hover:text-ink">
-        <span className="shrink-0 transition-transform group-open:rotate-90">›</span>
+        <Chevron className="size-3.5 group-open:rotate-90" />
         <span className="truncate">Cypher: {[...new Set(runs.map((r) => r.query))].join(', ')}</span>
       </summary>
       {note && <p className="mt-3 text-ink-2">{note}</p>}

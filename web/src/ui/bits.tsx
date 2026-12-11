@@ -36,3 +36,12 @@ export function Heading({ children }: { children: ReactNode }) {
 
 /** A sender path's lookups in the contract's words: "9 to 11", or "11" when both ends agree. */
 export const range = (s: Record<string, unknown>) => (s.min_lookups === s.max_lookups ? `${s.max_lookups}` : `${s.min_lookups} to ${s.max_lookups}`);
+
+/** The disclosure arrow of a <details>; the caller rotates it when open (group-open:rotate-90). */
+export function Chevron({ className = '' }: { className?: string }) {
+  return (
+    <svg viewBox="0 0 16 16" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" aria-hidden className={`shrink-0 transition-transform ${className}`}>
+      <path d="m6 3.5 4.5 4.5L6 12.5" />
+    </svg>
+  );
+}

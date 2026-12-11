@@ -1,5 +1,5 @@
 import type { Result } from '../engine/client';
-import { fmt } from './bits';
+import { Chevron, fmt } from './bits';
 
 type Proof = Result<'impact'>['proof'];
 
@@ -17,7 +17,7 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
           Ran as one Relate transaction, then rolled back
         </span>
         <span className="text-[14px] text-ink-2">{same ? 'graph identical afterwards' : 'graph differs after rollback'} · {proof.ms.toFixed(0)} ms</span>
-        <span className="ml-auto text-ink-3 transition-transform group-open:rotate-90">›</span>
+        <Chevron className="ml-auto size-[18px] text-ink-3 group-open:rotate-90" />
       </summary>
       <div className="px-5 pb-5">
       <ol className="font-mono text-[12.5px] leading-relaxed text-ink-2">
@@ -26,9 +26,9 @@ export function Proof({ proof, reads }: { proof: Proof; reads: [string, string][
         </li>
         <li className={step}>
           <span className="text-ink">change</span>
-          <details className="group min-w-0">
-            <summary className="tap cursor-pointer list-none font-sans text-ink-3 hover:text-ink">
-              <span className="inline-block transition-transform group-open:rotate-90">›</span> show write
+          <details className="group/write min-w-0">
+            <summary className="tap inline-flex cursor-pointer list-none items-center gap-1 font-sans text-ink-3 hover:text-ink">
+              <Chevron className="size-3.5 group-open/write:rotate-90" /> show write
             </summary>
             <code className="mt-1 block break-words whitespace-pre-wrap">{proof.cypher}</code>
           </details>

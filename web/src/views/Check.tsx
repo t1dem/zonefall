@@ -7,7 +7,7 @@ import { href } from '../route';
 import { Meter, plural, toneOf } from '../ui/Meter';
 import { Tree } from '../ui/Tree';
 import { Cypher } from '../ui/Cypher';
-import { Heading, Name, Verdict } from '../ui/bits';
+import { Chevron, Heading, Name, Verdict } from '../ui/bits';
 import { Counting } from '../ui/Counting';
 import { AddPreview } from './AddPreview';
 import { DomainForm } from '../ui/DomainForm';
@@ -193,7 +193,7 @@ function Report({
         {spf && (
           <details className="group">
             <summary className="tap flex cursor-pointer list-none items-center gap-1.5 text-[15px] font-semibold text-ink select-none">
-              <span className="text-ink-3 transition-transform group-open:rotate-90">›</span> The record as published
+              <Chevron className="size-4 text-ink-3 group-open:rotate-90" /> The record as published
             </summary>
             <p className="mt-3 rounded-lg bg-page p-3.5 font-mono text-[13px] leading-relaxed text-ink ring-1 ring-line [overflow-wrap:anywhere]">{spf}</p>
           </details>
