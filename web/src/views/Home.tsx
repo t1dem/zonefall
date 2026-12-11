@@ -22,8 +22,7 @@ export function Home() {
       </p>
       <DomainForm examples={false} focus className="mt-8 w-full max-w-xl" />
       {/* Edge to edge: the row runs past the page margins and fades out at the sides. */}
-      <div className="mt-6 -mx-4 self-stretch sm:-mx-8 sm:mt-10">
-        <p className="mb-3 text-center text-[14px] text-ink-3">Top sites already at or past the limit</p>
+      <div className="mt-8 -mx-4 self-stretch sm:-mx-8 sm:mt-12">
         <Reel sites={sites} />
       </div>
     </div>
