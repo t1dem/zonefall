@@ -1,14 +1,21 @@
-"""Claude Code PostToolUse hook for Edit and Write: count every SPF record in the file just written.
+"""PostToolUse hook for Claude Code (Edit, Write) and Codex (apply_patch): count every SPF record in
+each file just written.
 
 The cost of each include target comes from queries/lookups.cypher on the Zonefall store; the record's
 own a, mx, exists and ptr terms cost one each. A record that needs more than 10 lookups read to the
-end exits 2, which Claude Code shows to the model as a blocking error next to the tool result. Notes
-on a record within 10 (a target missing from the snapshot, a vendor already reached inside another
-include) go back as additionalContext. Anything else exits 0 quietly, and so does any internal error:
-a hook must not break the session it guards.
+end exits 2, which Claude Code and Codex show to the model as a blocking error next to the tool
+result. Notes on a record within 10 (a target missing from the snapshot, a vendor already reached
+inside another include) go back as additionalContext. Anything else exits 0 quietly, and so does any
+internal error: a hook must not break the session it guards.
+
+Claude Code sends the file in tool_input.file_path. Codex sends the whole patch in tool_input.command;
+the files are read from its `*** Add File:`, `*** Update File:` and `*** Move to:` lines, relative to
+the payload's cwd. Both treat exit 2 with the message on stderr as a block and read additionalContext
+from hookSpecificOutput.
 
 Settings: {"matcher": "Edit|Write", "hooks": [{"type": "command",
            "command": "/path/to/zonefall/.venv/bin/python /path/to/zonefall/agent/spf_hook.py"}]}
+(Codex: the same in ~/.codex/hooks.json with "matcher": "apply_patch")
 """
 
 import json
@@ -28,6 +35,22 @@ def spf_in(text):
     strings = [s.replace('\\"\\"', "").replace('\\"', '"') for s in re.findall(r'"((?:[^"\\]|\\.)*)"', text)]
     found = [s for s in strings if s.lower() == "v=spf1" or s.lower().startswith("v=spf1 ")]
     return found or re.findall(r"\bv=spf1(?: [^\n\"']*)?", text, re.I)
+
+
+PATCH_FILE = re.compile(r"^\*\*\* (?:Add File|Update File|Move to): (.+?)\s*$", re.M)
+
+
+def written(payload):
+    """The files a PostToolUse payload says were just written: Claude Code's file_path, or every file
+    added, updated or moved to in a Codex apply_patch (deleted files are gone and need no count)."""
+    tool_input = payload["tool_input"]
+    if tool_input.get("file_path"):
+        return [Path(tool_input["file_path"])]
+    cwd = Path(payload.get("cwd") or ".")
+    patch = tool_input["command"]
+    patch = " ".join(patch) if isinstance(patch, list) else patch
+    # a file moved away no longer exists at its old name, so is_file drops it
+    return [cwd / p for p in dict.fromkeys(PATCH_FILE.findall(patch)) if (cwd / p).is_file()]
 
 
 def terms(record):
@@ -73,28 +96,37 @@ def check(conn, query, record):
 
 def main():
     try:
-        path = Path(json.load(sys.stdin)["tool_input"]["file_path"])
-        records = spf_in(path.read_text(errors="replace"))
-        if not records:
+        payload = json.load(sys.stdin)
+        cwd = Path(payload.get("cwd") or ".").resolve()
+        found = {}  # shown name -> [(message, blocking)]
+        for path in written(payload):
+            records = spf_in(path.read_text(errors="replace"))
+            if records:
+                # Relative to cwd, not the bare name: one Codex patch can touch dns/zone.tf and prod/zone.tf.
+                path = path.resolve()
+                found[str(path.relative_to(cwd)) if path.is_relative_to(cwd) else str(path)] = records
+        if not found:
             return 0
         import relate  # only when there is a record to count: the store open is the slow part
 
         query = {q: (ROOT / f"queries/{q}.cypher").read_text() for q in ("lookups", "paths")}
         conn = relate.connect(str(STORE), read_only=True)
         try:
-            found = [r for r in (check(conn, query, rec) for rec in records) if r]
+            found = {name: [r for r in (check(conn, query, rec) for rec in recs) if r] for name, recs in found.items()}
         finally:
             conn.close()
     except Exception as e:
         print(f"spf_hook: skipped, {type(e).__name__}: {e}", file=sys.stderr)
         return 0
-    if any(blocking for _, blocking in found):
-        print(f"Zonefall, counted on the DNS snapshot of 2026-12-10, in {path.name}:", file=sys.stderr)
-        print("\n".join(m for m, _ in found), file=sys.stderr)
+    found = {name: msgs for name, msgs in found.items() if msgs}
+    if any(blocking for msgs in found.values() for _, blocking in msgs):
+        for name, msgs in found.items():
+            print(f"Zonefall, counted on the DNS snapshot of 2026-12-10, in {name}:", file=sys.stderr)
+            print("\n".join(m for m, _ in msgs), file=sys.stderr)
         return 2
     if found:
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PostToolUse",
-                                                 "additionalContext": "\n".join(m for m, _ in found)}}))
+                                                 "additionalContext": "\n".join(m for msgs in found.values() for m, _ in msgs)}}))
     return 0
 
 

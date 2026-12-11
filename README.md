@@ -122,7 +122,8 @@ one reports the loop instead of a count.
 
 [`agent/`](agent) has an MCP server with two tools, `query` (any named query) and `whatif` (the
 transaction with rollback), and a skill file that tells an agent to consult it before editing an SPF
-record. Setup takes one command, see [agent/README.md](agent/README.md).
+record. It can be added to Claude Code, Codex and Antigravity; setup takes one or two commands, see
+[agent/README.md](agent/README.md).
 
 We ran the same agent (Claude Sonnet 5.5) with and without these tools, on tasks sealed before any
 run. Given the snapshot and the counting rules, it answered 28 of 28 questions either way: the graph
@@ -134,8 +135,8 @@ The benchmark also caught Zonefall leaving out a fact that mattered (the site al
 vendor inside another include); the tool reports it now. Method, tables, transcripts and limits are
 in [agent/RESULTS.md](agent/RESULTS.md).
 
-Round 2 showed that the graph only helps when the model decides to ask. So there is also a Claude
-Code hook, [agent/spf_hook.py](agent/spf_hook.py): after every edit it counts the SPF records in the
+Round 2 showed that the graph only helps when the model decides to ask. So there is also a hook
+for Claude Code and Codex, [agent/spf_hook.py](agent/spf_hook.py): after every edit it counts the SPF records in the
 file against the store and blocks one that needs more than 10. In a follow-up run, designed after
 round 2, an agent with no rule and no tools wrote a record past 10 three times; the hook caught each
 one and the agent fixed the file.

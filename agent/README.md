@@ -3,8 +3,9 @@
 - `zonefall_mcp.py`: MCP server (stdio) with two tools. `query` runs any file in `queries/`;
   `whatif` applies a change inside a transaction, reads the damage with the same queries and rolls back.
 - `SKILL.md`: tells a coding agent when to consult Zonefall and which call answers which question.
-- `spf_hook.py`: a Claude Code hook that counts every SPF record in a file the agent just edited and
-  shows the agent a blocking error when one needs more than 10 lookups. `test_hook.py` checks it.
+- `spf_hook.py`: a hook for Claude Code and Codex that counts every SPF record in a file the agent
+  just edited and shows the agent a blocking error when one needs more than 10 lookups. `test_hook.py`
+  checks it.
 - `truth.py`, `tasks.jsonl`, `bench.py`, `score.py`, `runs/`, `RESULTS.md`: the benchmark of the same
   agent with and without these tools.
 
@@ -42,6 +43,68 @@ Or as `.mcp.json` in the project where you edit DNS (use absolute paths):
 }
 ```
 
+## Add it to Codex
+
+Codex CLI reads the same MCP server and the same skill file. Checked with `codex-cli` 0.177.1: asked
+the question at the end of this section, Codex called `whatif` and answered 10 → 11. From the repo
+root, after `make setup`:
+
+```bash
+codex mcp add zonefall --env RELATE_TELEMETRY=0 -- "$PWD/.venv/bin/python" "$PWD/agent/zonefall_mcp.py"
+mkdir -p ~/.agents/skills/zonefall && cp agent/SKILL.md ~/.agents/skills/zonefall/
+```
+
+`codex mcp add` writes this to `~/.codex/config.toml`; you can also write it by hand, or put it in
+`.codex/config.toml` of a trusted project:
+
+```toml
+[mcp_servers.zonefall]
+command = "/path/to/zonefall/.venv/bin/python"
+args = ["/path/to/zonefall/agent/zonefall_mcp.py"]
+
+[mcp_servers.zonefall.env]
+RELATE_TELEMETRY = "0"
+```
+
+For one project only, put the skill in `.agents/skills/zonefall/SKILL.md` of that repo instead of
+your home folder. `codex mcp list` shows `zonefall ... enabled`, and `/skills` inside Codex lists
+`zonefall`. Then ask "use zonefall: can posthog.com add include:spf.protection.outlook.com as its
+first term?" It should answer 11 lookups, as Claude Code does.
+
+## Add it to Antigravity
+
+Antigravity (the IDE, the app and the `agy` CLI) reads the same server and skill. Its MCP file is
+`~/.gemini/config/mcp_config.json` for every project, or `.agents/mcp_config.json` in one workspace,
+in the same shape as Claude Code's `.mcp.json` (use absolute paths):
+
+```json
+{
+  "mcpServers": {
+    "zonefall": {
+      "command": "/path/to/zonefall/.venv/bin/python",
+      "args": ["/path/to/zonefall/agent/zonefall_mcp.py"],
+      "env": {"RELATE_TELEMETRY": "0"}
+    }
+  }
+}
+```
+
+In the IDE the same file opens from the agent panel: ... > MCP Servers > Manage MCP Servers > View
+raw config. The skill goes to `~/.gemini/config/skills/zonefall/SKILL.md`, or to
+`.agents/skills/zonefall/SKILL.md` in one workspace:
+
+```bash
+mkdir -p ~/.gemini/config/skills/zonefall && cp agent/SKILL.md ~/.gemini/config/skills/zonefall/
+```
+
+Check it with `agy mcp list` or `/mcp` in the CLI (`zonefall` with a check mark), or the MCP Servers
+panel in the IDE. Checked with the `agy` CLI and `.agents/mcp_config.json` in a workspace: asked the
+same question as above, it called `whatif` and answered 11 of 10.
+
+Antigravity has no equivalent of the hook below. Its `PostToolUse` hook returns nothing to the
+agent, so it cannot block an edit or tell the agent the record is over 10. In Antigravity Zonefall
+works through the skill and the MCP server only.
+
 ## Check it in one minute
 
 ```bash
@@ -54,13 +117,13 @@ Expect `"count": 5` (oup.com, cdiscount.com, ladepeche.fr, webflow.com, preply.c
 "use zonefall: can posthog.com add include:spf.protection.outlook.com as its first term?" answers
 11 lookups, with the `mailgun.org` sender path needing 11 of 10 allowed lookups.
 
-## Add the hook
+## Add the hook (Claude Code and Codex)
 
 The skill works when the agent decides to use it. The hook runs after every `Edit` or `Write`, whatever
 the agent decided. It reads each SPF record in the file (quoted strings, as in Terraform or a zone file,
 or a bare `v=spf1` line), takes the cost of every include target from `queries/lookups.cypher` on the
 store, and adds the record's own `a`, `mx`, `exists` and `ptr` terms. Past 10 it exits 2 and Claude Code
-shows its message to the agent next to the edit. A record within 10 passes silently, unless a target
+or Codex shows its message to the agent next to the edit. A record within 10 passes silently, unless a target
 is missing from the snapshot (the count is then a floor) or is already evaluated inside another include
 of the same record (`queries/paths.cypher`); those notes reach the agent as context. Any error in the
 hook itself exits 0 with one line on stderr.
@@ -83,6 +146,28 @@ it. Edits made through `Bash` (`sed -i`, a heredoc) do not trigger it.
 }
 ```
 
+For Codex, the same hook goes in `~/.codex/hooks.json` (or `.codex/hooks.json` of a trusted
+project) with the matcher `apply_patch`, which covers every file edit Codex makes. Codex sends the
+patch instead of a file path; the hook reads the file names from it. Checked with `codex-cli`
+0.177.1: told to add `include:mailgun.org` to blizzard.com's record, Codex wrote it, the hook
+answered "needs 12 of 10 allowed lookups", and Codex passed that on. Codex reads `.codex/` of a
+project only once the project is trusted, and runs a new hook only after you trust it: open Codex
+and run `/hooks`. A patch Codex runs through the
+shell (an `apply_patch` heredoc) does not trigger it, the same limit as `Bash` edits in Claude Code.
+
+```json
+{
+  "hooks": {
+    "PostToolUse": [
+      {
+        "matcher": "apply_patch",
+        "hooks": [{"type": "command", "command": "/path/to/zonefall/.venv/bin/python /path/to/zonefall/agent/spf_hook.py"}]
+      }
+    ]
+  }
+}
+```
+
 Check it without an agent, from the repo root:
 
 ```bash
@@ -98,7 +183,8 @@ exit 2
 ```
 
 `.venv/bin/python -m pytest -q agent/test_hook.py` runs the same check, a record within 10 that passes
-silently, and a malformed payload that exits 0.
+silently, a malformed payload that exits 0, and the same cases as Codex sends them (an `apply_patch`
+that updates, adds or only deletes a file).
 
 ## Run the benchmark
 
