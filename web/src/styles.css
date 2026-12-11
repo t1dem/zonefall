@@ -170,3 +170,18 @@ body {
     translate: -50% -50%;
   }
 }
+
+/* The home page's row of sites: one copy's width per loop (the row holds two). */
+@keyframes reel {
+  to {
+    translate: -50% 0;
+  }
+}
+.reel {
+  animation: reel linear infinite;
+}
+@media (prefers-reduced-motion: reduce) {
+  .reel {
+    animation: none;
+  }
+}

@@ -1,106 +1,55 @@
-import { useEffect, useRef, useState } from 'react';
 import { href } from '../route';
-import { toneOf } from './Meter';
+import { LIMIT, toneOf } from './Meter';
 
-export type ReelSite = { seed: string; lookups: number };
+export type ReelSite = { seed: string; rank: number; lookups: number };
 
-const SLOT = 172; // px per site: the tile and the gap after it
-const GAP = 8;
-const DRIFT = 22; // px per second while nobody spins
-const SPIN_MS = 3200;
+const CARD = 220; // px per card: its width and the gap after it
+const SPEED = 28; // px per second
 
 /**
- * Real top sites drift past; Spin runs the strip fast and stops it on one at random, under the marker,
- * then opens its check. The strip is drawn twice side by side, so moving it by its own width changes nothing.
+ * Real top sites drift past on their own; a card opens that site's check. The row is drawn twice side by
+ * side and moves by one copy's width, so the loop has no seam. It stops under the pointer, and with
+ * reduced motion it stands still and scrolls by hand instead.
  */
 export function Reel({ sites }: { sites: ReelSite[] }) {
-  const box = useRef<HTMLDivElement>(null);
-  const strip = useRef<HTMLDivElement>(null);
-  const x = useRef(0);
-  const spin = useRef<{ from: number; to: number; start: number; site: number } | null>(null);
-  const held = useRef(false);
-  const [landed, setLanded] = useState<number | null>(null);
-  const [spinning, setSpinning] = useState(false);
-  const width = sites.length * SLOT;
-
-  useEffect(() => {
-    if (!width) return;
-    const still = matchMedia('(prefers-reduced-motion: reduce)').matches;
-    let last = performance.now();
-    let frame = 0;
-    let open = 0;
-    const step = (now: number) => {
-      const dt = Math.min(now - last, 64);
-      last = now;
-      const s = spin.current;
-      if (s) {
-        const t = still ? 1 : Math.min((now - s.start) / SPIN_MS, 1);
-        x.current = s.from + (s.to - s.from) * (1 - (1 - t) ** 4);
-        if (t === 1) {
-          spin.current = null;
-          setLanded(s.site);
-          open = window.setTimeout(() => (location.hash = href('check', sites[s.site]!.seed)), 700);
-        }
-      } else if (!held.current && !still) x.current += (DRIFT * dt) / 1000;
-      strip.current!.style.transform = `translate3d(${-(((x.current % width) + width) % width)}px,0,0)`;
-      frame = requestAnimationFrame(step);
-    };
-    frame = requestAnimationFrame(step);
-    return () => (cancelAnimationFrame(frame), clearTimeout(open));
-  }, [sites, width]);
-
-  const go = () => {
-    if (spin.current || landed !== null) return;
-    const center = box.current!.clientWidth / 2;
-    // Lands 30 to 60 sites ahead of the one under the marker now: far enough to read as a spin.
-    const target = Math.floor((x.current + center) / SLOT) + 30 + Math.floor(Math.random() * 30);
-    held.current = true;
-    setSpinning(true);
-    spin.current = { from: x.current, to: target * SLOT + (SLOT - GAP) / 2 - center, start: performance.now(), site: target % sites.length };
-  };
-
-  const tiles = (copy: number) =>
-    sites.map((s, i) => (
+  const cards = (copy: number) =>
+    sites.map((s) => (
       <a
         key={`${copy}-${s.seed}`}
         href={href('check', s.seed)}
-        tabIndex={-1}
+        tabIndex={copy ? -1 : undefined}
         aria-hidden={copy ? true : undefined}
-        style={{ width: SLOT - GAP, marginRight: GAP }}
-        className={`flex shrink-0 flex-col rounded-lg border bg-page px-3 py-2 transition-[border-color,box-shadow] duration-300 ${landed === i ? 'border-accent ring-3 ring-accent/15' : 'border-line hover:border-ink-3'}`}
+        style={{ width: CARD - 12 }}
+        className="mr-3 flex shrink-0 flex-col rounded-xl border border-line bg-page p-4 shadow-[0_1px_2px_oklch(0.2_0.015_260/0.05)] transition-[border-color,box-shadow] hover:border-ink-3 hover:shadow-[0_4px_14px_oklch(0.2_0.015_260/0.08)]"
       >
-        <span className="truncate text-[14px] font-medium text-ink">{s.seed}</span>
-        <span className={`text-[13px] tabular-nums ${toneOf(s.lookups)}`}>{s.lookups} lookups</span>
+        <span className="flex items-baseline justify-between gap-2">
+          <span className="truncate text-[15px] font-medium text-ink">{s.seed}</span>
+          <span className="shrink-0 text-[12px] tabular-nums text-ink-3">#{s.rank}</span>
+        </span>
+        <span className="mt-3 flex items-baseline gap-1.5">
+          <span className={`text-[28px] leading-none font-semibold tracking-tight tabular-nums ${toneOf(s.lookups)}`}>{s.lookups}</span>
+          <span className="text-[13px] text-ink-3">of {LIMIT} lookups</span>
+        </span>
+        {/* The ten allowed lookups; past ten every one is spent. */}
+        <span aria-hidden className={`mt-3 flex gap-[3px] ${toneOf(s.lookups)}`}>
+          {Array.from({ length: LIMIT }, (_, i) => (
+            <span key={i} className={`h-1.5 flex-1 rounded-full ${i < s.lookups ? 'bg-current' : 'bg-sunk'}`} />
+          ))}
+        </span>
       </a>
     ));
 
+  // The row holds a card's height before the snapshot loads, so the page above does not shift when the cards arrive.
   return (
-    <div className="w-full">
+    <div className="group min-h-[126px] overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:overflow-x-auto">
       <div
-        ref={box}
-        onPointerEnter={(e) => e.pointerType === 'mouse' && !spinning && (held.current = true)}
-        onPointerLeave={() => !spinning && (held.current = false)}
-        className="relative overflow-hidden py-2 [mask-image:linear-gradient(to_right,transparent,black_15%,black_85%,transparent)]"
+        style={{ animationDuration: `${(sites.length * CARD) / SPEED}s` }}
+        className={`reel flex w-max transition-opacity duration-500 group-hover:[animation-play-state:paused] ${sites.length ? 'opacity-100' : 'opacity-0'}`}
       >
-        <div ref={strip} className={`flex w-max transition-opacity duration-500 will-change-transform ${width ? 'opacity-100' : 'opacity-0'}`}>
-          <div className="flex" aria-label="Top sites at or past the limit">
-            {tiles(0)}
-          </div>
-          <div className="flex">{tiles(1)}</div>
+        <div className="flex" aria-label="Top sites at or past the limit">
+          {cards(0)}
         </div>
-        {/* The marker: where Spin stops. */}
-        <span aria-hidden className="absolute top-0 left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
-        <span aria-hidden className="absolute bottom-0 left-1/2 h-1.5 w-0.5 -translate-x-1/2 rounded-full bg-ink" />
-      </div>
-      <div className="mt-5 flex justify-center">
-        <button
-          type="button"
-          onClick={go}
-          disabled={!width || spinning}
-          className="h-11 rounded-md border border-line bg-page px-5 text-[15px] font-semibold text-ink transition-colors hover:border-ink-3 disabled:text-ink-3 disabled:hover:border-line"
-        >
-          {landed !== null ? `Opening ${sites[landed]!.seed}…` : 'Spin'}
-        </button>
+        <div className="flex motion-reduce:hidden">{cards(1)}</div>
       </div>
     </div>
   );
