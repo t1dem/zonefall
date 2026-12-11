@@ -45,10 +45,9 @@ Or as `.mcp.json` in the project where you edit DNS (use absolute paths):
 
 ## Add it to Codex
 
-Codex CLI reads the same MCP server and the same skill file. The setup below was configured with
-`codex-cli` 0.177.1 (`codex mcp list` and the skill list confirm it), but no Codex agent session has
-run it yet; the question at the end of this section is the check. From the repo root, after
-`make setup`:
+Codex CLI reads the same MCP server and the same skill file. Checked with `codex-cli` 0.177.1: asked
+the question at the end of this section, Codex called `whatif` and answered 10 → 11. From the repo
+root, after `make setup`:
 
 ```bash
 codex mcp add zonefall --env RELATE_TELEMETRY=0 -- "$PWD/.venv/bin/python" "$PWD/agent/zonefall_mcp.py"
@@ -99,15 +98,12 @@ mkdir -p ~/.gemini/config/skills/zonefall && cp agent/SKILL.md ~/.gemini/config/
 ```
 
 Check it with `agy mcp list` or `/mcp` in the CLI (`zonefall` with a check mark), or the MCP Servers
-panel in the IDE. This setup was checked against the Antigravity docs, not run in Antigravity.
+panel in the IDE. Checked with the `agy` CLI and `.agents/mcp_config.json` in a workspace: asked the
+same question as above, it called `whatif` and answered 11 of 10.
 
 Antigravity has no equivalent of the hook below. Its `PostToolUse` hook returns nothing to the
 agent, so it cannot block an edit or tell the agent the record is over 10. In Antigravity Zonefall
 works through the skill and the MCP server only.
-
-Every setup above uses the agent's own documented config files and the agent's own login. Zonefall
-reads a local file and never touches the agent's account, token or API, so it does not put an
-account at risk.
 
 ## Check it in one minute
 
@@ -152,9 +148,11 @@ it. Edits made through `Bash` (`sed -i`, a heredoc) do not trigger it.
 
 For Codex, the same hook goes in `~/.codex/hooks.json` (or `.codex/hooks.json` of a trusted
 project) with the matcher `apply_patch`, which covers every file edit Codex makes. Codex sends the
-patch instead of a file path; the hook reads the file names from it. This follows the Codex hooks
-docs and is covered by `test_hook.py`, but has not been run inside a live Codex session. Codex runs
-a new hook only after you trust it: open Codex and run `/hooks`. A patch Codex runs through the
+patch instead of a file path; the hook reads the file names from it. Checked with `codex-cli`
+0.177.1: told to add `include:mailgun.org` to blizzard.com's record, Codex wrote it, the hook
+answered "needs 12 of 10 allowed lookups", and Codex passed that on. Codex reads `.codex/` of a
+project only once the project is trusted, and runs a new hook only after you trust it: open Codex
+and run `/hooks`. A patch Codex runs through the
 shell (an `apply_patch` heredoc) does not trigger it, the same limit as `Bash` edits in Claude Code.
 
 ```json

@@ -96,11 +96,15 @@ def check(conn, query, record):
 
 def main():
     try:
-        found = {}  # file name -> [(message, blocking)]
-        for path in written(json.load(sys.stdin)):
+        payload = json.load(sys.stdin)
+        cwd = Path(payload.get("cwd") or ".").resolve()
+        found = {}  # shown name -> [(message, blocking)]
+        for path in written(payload):
             records = spf_in(path.read_text(errors="replace"))
             if records:
-                found[path.name] = records
+                # Relative to cwd, not the bare name: one Codex patch can touch dns/zone.tf and prod/zone.tf.
+                path = path.resolve()
+                found[str(path.relative_to(cwd)) if path.is_relative_to(cwd) else str(path)] = records
         if not found:
             return 0
         import relate  # only when there is a record to count: the store open is the slow part

@@ -52,7 +52,7 @@ def codex_patch(tmp_path, record, verb="Update File"):
 def test_codex_apply_patch_over_limit_is_blocked(tmp_path):
     r = codex_patch(tmp_path, "v=spf1 include:spfa.blizzard.com include:mailgun.org -all")
     assert r.returncode == 2 and r.stdout == ""
-    assert "in zone.tf:" in r.stderr and "needs 12 of 10 allowed lookups read to the end" in r.stderr
+    assert "in dns/zone.tf:" in r.stderr and "needs 12 of 10 allowed lookups read to the end" in r.stderr
 
 
 def test_codex_added_file_safe_record_passes_silently(tmp_path):
@@ -64,3 +64,12 @@ def test_codex_patch_that_only_deletes_exits_0(tmp_path):
     patch = "*** Begin Patch\n*** Delete File: dns/old.tf\n*** End Patch\n"
     r = hook(json.dumps({"tool_name": "apply_patch", "cwd": str(tmp_path), "tool_input": {"command": patch}}))
     assert (r.returncode, r.stdout, r.stderr) == (0, "", "")
+
+
+def test_codex_patch_with_two_files_of_one_name_counts_both(tmp_path):
+    for d, record in (("dns", "v=spf1 include:spfa.blizzard.com include:mailgun.org -all"), ("prod", "v=spf1 -all")):
+        (tmp_path / d).mkdir()
+        (tmp_path / d / "zone.tf").write_text(f'records = ["{record}"]\n')
+    patch = "*** Begin Patch\n*** Update File: dns/zone.tf\n*** Update File: prod/zone.tf\n*** End Patch\n"
+    r = hook(json.dumps({"tool_name": "apply_patch", "cwd": str(tmp_path), "tool_input": {"command": patch}}))
+    assert r.returncode == 2 and "in dns/zone.tf:" in r.stderr
