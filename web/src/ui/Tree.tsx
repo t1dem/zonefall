@@ -7,7 +7,7 @@ const INDENT = 20;
 const STATUS: Record<string, { label: string; tone: string } | undefined> = {
   nxdomain: { label: 'does not exist', tone: 'text-fail' },
   no_spf: { label: 'no SPF record', tone: 'text-fail' },
-  error: { label: 'no usable answer', tone: 'text-edge' },
+  error: { label: 'no usable answer', tone: 'text-edge-ink' },
   macro: { label: 'macro, not followed', tone: 'text-ink-3' },
 };
 
@@ -56,7 +56,7 @@ function TreeRow({ node, range, dim, onActive }: { node: TreeNode; range?: Range
         {range && (
           <span
             title={`Mail matched through ${node.name} needs ${range.min === range.max ? range.max : `${range.min} to ${range.max}`} of 10 allowed lookups`}
-            className={`text-right text-[15px] tabular-nums ${range.max > 10 ? 'font-semibold text-fail' : range.max >= 9 ? 'font-semibold text-edge' : 'text-ink-3'}`}
+            className={`text-right text-[15px] tabular-nums ${range.max > 10 ? 'font-semibold text-fail' : range.max >= 9 ? 'font-semibold text-edge-ink' : 'text-ink-3'}`}
           >
             {range.min === range.max ? range.max : `${range.min}–${range.max}`}
           </span>

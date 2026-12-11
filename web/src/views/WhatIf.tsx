@@ -3,7 +3,7 @@ import { useRelate } from '../useRelate';
 import type { Impact as Change, Result, Row, Site } from '../engine/client';
 import type { Scenario } from '../engine/writes';
 import { href } from '../route';
-import { Budget, LIMIT, toneOf } from '../ui/Meter';
+import { Budget, inkOf, LIMIT } from '../ui/Meter';
 import { Skyline } from '../ui/Skyline';
 import { Proof } from '../ui/Proof';
 import { Cypher } from '../ui/Cypher';
@@ -359,7 +359,7 @@ function Detail({ scenario, vendor, site: picked }: { scenario: Change; vendor: 
       </div>
       <dl className="mt-4 grid grid-cols-[auto_auto_minmax(0,1fr)] items-center gap-x-3 gap-y-2 text-[15px]">
         <dt className="text-ink-3">now</dt>
-        <dd className={`text-right font-semibold tabular-nums ${toneOf(site.before)}`}>{site.before}</dd>
+        <dd className={`text-right font-semibold tabular-nums ${inkOf(site.before)}`}>{site.before}</dd>
         <dd>
           <Budget lookups={site.before} />
         </dd>
@@ -433,7 +433,7 @@ function Detail({ scenario, vendor, site: picked }: { scenario: Change; vendor: 
                     ) : (
                       <span className="shrink-0 tabular-nums">
                         {changed && before && <span className="text-ink-3">{before} → </span>}
-                        <span className={max > LIMIT ? 'font-semibold text-fail' : max >= 9 ? 'font-semibold text-edge' : 'text-ink'}>{range(s)}</span>
+                        <span className={max > LIMIT ? 'font-semibold text-fail' : max >= 9 ? 'font-semibold text-edge-ink' : 'text-ink'}>{range(s)}</span>
                       </span>
                     )}
                   </li>

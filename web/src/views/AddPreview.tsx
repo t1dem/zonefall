@@ -45,7 +45,7 @@ export function AddPreview({ me, vendor, first = false }: { me: string; vendor: 
           </p>
         ) : null}
         {via.length > 0 && (
-          <p className="text-edge [overflow-wrap:anywhere]">
+          <p className="text-edge-ink [overflow-wrap:anywhere]">
             {me} already evaluates {vendor} inside {via.join(', ')}. Adding it again authorises no new sender and costs {then - now} more{' '}
             {then - now === 1 ? 'lookup' : 'lookups'}.
           </p>

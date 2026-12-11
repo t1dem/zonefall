@@ -23,8 +23,12 @@
   --color-bar: oklch(0.42 0.03 262);
 
   --color-accent: oklch(0.52 0.19 262);
+  /* For big numbers and strips, where 3:1 is enough and the colour should still read as a warning. */
   --color-ok: oklch(0.56 0.13 158);
-  --color-edge: oklch(0.7 0.155 70);
+  --color-edge: oklch(0.65 0.14 70);
+  /* The same states as small text (verdicts, tree counts): 4.5:1 on white and on the grey panels, like fail. */
+  --color-ok-ink: oklch(0.52 0.122 158);
+  --color-edge-ink: oklch(0.54 0.122 65);
   --color-fail: oklch(0.56 0.21 27);
 
   --radius-sm: 6px;

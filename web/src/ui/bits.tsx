@@ -2,12 +2,12 @@ import { Fragment, type ReactNode } from 'react';
 
 // The verdict column of queries/lookups.cypher. PERMERROR within 10 lookups means the tree reaches a missing name.
 const VERDICT: Record<string, [string, string]> = {
-  OK: ['within the limit', 'text-ok'],
-  EDGE: ['on the edge', 'text-edge'],
+  OK: ['within the limit', 'text-ok-ink'],
+  EDGE: ['on the edge', 'text-edge-ink'],
   PERMERROR: ['past the limit', 'text-fail'],
   NO_SPF: ['no SPF record', 'text-ink-2'],
   NXDOMAIN: ['does not exist', 'text-ink-2'],
-  ERROR: ['no usable answer', 'text-edge'],
+  ERROR: ['no usable answer', 'text-edge-ink'],
   MACRO: ['macro, read per message', 'text-ink-2'],
 };
 
