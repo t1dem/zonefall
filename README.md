@@ -130,6 +130,16 @@ more names, and the record needs 10 of 10 lookups read to the end. GitHub contro
 A flat SPF checker counts one domain. Asking which sites a vendor's change reaches means walking the
 includes backwards across thousands of sites at once, which is what the graph is for.
 
+Who it is for: a domain owner about to add a sender, a mail vendor about to change its own record, and a
+team whose DNS files are edited by coding agents.
+
+Relate runs in single-file mode. The graph holds `Domain` nodes (one per name asked for SPF, with the
+record and its own `a`, `mx`, `exists` and `ptr` lookups), `INCLUDES` and `REDIRECTS` edges between them,
+and the `Org` that operates each one ([docs/MODEL.md](docs/MODEL.md)). One committed file means a fresh
+clone answers queries with no import step, and the CLI, the Python MCP server and the tests open the same
+store. The browser reads the same graph from `data/graph.json`, because the WASM build of 1.6.0 cannot
+open a `.rl` file yet.
+
 | | |
 |---|---|
 | One file | `store/zonefall.rl`, 1.1 MB, built by `make build` from `data/crawl.jsonl`. |
