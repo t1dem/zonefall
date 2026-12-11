@@ -4,7 +4,7 @@
 
 **An SPF record may spend 10 DNS lookups, and the vendors it includes spend some of them.<br>Zonefall shows which of the top 5,000 sites a change would push past 10, before it is published.**
 
-[**Open the app**](https://zonefall.t1demdev.workers.dev) · [For judges](#for-judges) · [For coding agents](agent/README.md) · [What the snapshot shows](data/FINDINGS.md)
+[**Open the app**](https://zonefall.t1demdev.workers.dev) · [Watch the film (1:23)](https://youtu.be/2_bul5q5bGk) · [For judges](#for-judges) · [For coding agents](agent/README.md) · [What the snapshot shows](data/FINDINGS.md)
 
 <img src="docs/img/devices.png" width="880" alt="Zonefall in a browser and on a phone. Browser: if spf.protection.outlook.com costs one more lookup, 60 more sites need more than 10. Phone: github.com needs 10 of 10 allowed lookups.">
 
