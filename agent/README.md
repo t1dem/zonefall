@@ -45,8 +45,10 @@ Or as `.mcp.json` in the project where you edit DNS (use absolute paths):
 
 ## Add it to Codex
 
-Codex CLI reads the same MCP server and the same skill file. Tested with `codex-cli` 0.177.1. From
-the repo root, after `make setup`:
+Codex CLI reads the same MCP server and the same skill file. The setup below was configured with
+`codex-cli` 0.177.1 (`codex mcp list` and the skill list confirm it), but no Codex agent session has
+run it yet; the question at the end of this section is the check. From the repo root, after
+`make setup`:
 
 ```bash
 codex mcp add zonefall --env RELATE_TELEMETRY=0 -- "$PWD/.venv/bin/python" "$PWD/agent/zonefall_mcp.py"
@@ -68,7 +70,7 @@ RELATE_TELEMETRY = "0"
 For one project only, put the skill in `.agents/skills/zonefall/SKILL.md` of that repo instead of
 your home folder. `codex mcp list` shows `zonefall ... enabled`, and `/skills` inside Codex lists
 `zonefall`. Then ask "use zonefall: can posthog.com add include:spf.protection.outlook.com as its
-first term?" and expect the same 11 lookups as in Claude Code.
+first term?" It should answer 11 lookups, as Claude Code does.
 
 ## Add it to Antigravity
 
@@ -150,9 +152,10 @@ it. Edits made through `Bash` (`sed -i`, a heredoc) do not trigger it.
 
 For Codex, the same hook goes in `~/.codex/hooks.json` (or `.codex/hooks.json` of a trusted
 project) with the matcher `apply_patch`, which covers every file edit Codex makes. Codex sends the
-patch instead of a file path; the hook reads the file names from it. Codex runs a new hook only
-after you trust it: open Codex and run `/hooks`. A patch Codex runs through the shell (an
-`apply_patch` heredoc) does not trigger it, the same limit as `Bash` edits in Claude Code.
+patch instead of a file path; the hook reads the file names from it. This follows the Codex hooks
+docs and is covered by `test_hook.py`, but has not been run inside a live Codex session. Codex runs
+a new hook only after you trust it: open Codex and run `/hooks`. A patch Codex runs through the
+shell (an `apply_patch` heredoc) does not trigger it, the same limit as `Bash` edits in Claude Code.
 
 ```json
 {

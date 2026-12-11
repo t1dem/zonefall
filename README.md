@@ -122,7 +122,7 @@ one reports the loop instead of a count.
 
 [`agent/`](agent) has an MCP server with two tools, `query` (any named query) and `whatif` (the
 transaction with rollback), and a skill file that tells an agent to consult it before editing an SPF
-record. It works in Claude Code, Codex and Antigravity; setup takes one or two commands, see
+record. It can be added to Claude Code, Codex and Antigravity; setup takes one or two commands, see
 [agent/README.md](agent/README.md).
 
 We ran the same agent (Claude Sonnet 5.5) with and without these tools, on tasks sealed before any
