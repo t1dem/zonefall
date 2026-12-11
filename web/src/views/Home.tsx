@@ -4,6 +4,7 @@ import { href } from '../route';
 
 const REPO = 'https://github.com/t1dem/zonefall';
 const AGENT = `${REPO}/tree/main/agent`;
+const FILM = 'https://youtu.be/2_bul5q5bGk';
 
 /**
  * The front page in two parts: what Zonefall does, with the field to try it, and where it runs.
@@ -29,6 +30,15 @@ function Hero() {
         SPF stops at 10 DNS lookups. Zonefall counts them for any domain in a Relate graph of the top 5,000 sites and shows which change makes the eleventh.
       </p>
       <DomainForm examples={false} focus className="mt-8 w-full max-w-[30rem] text-left" />
+      {/* The film lives on YouTube, so the repo stays small. */}
+      <a href={FILM} target="_blank" rel="noreferrer" className="group -mt-1 flex h-11 items-center gap-3 px-2 text-[15px] font-medium text-ink-2 transition-colors hover:text-ink">
+        <span className="grid size-8 place-items-center rounded-full bg-ink text-page transition-transform duration-300 group-hover:scale-110">
+          <svg viewBox="0 0 16 16" className="ml-0.5 size-3" fill="currentColor" aria-hidden>
+            <path d="M4 2.5v11l9.5-5.5z" />
+          </svg>
+        </span>
+        Watch the film <span className="text-ink-3 tabular-nums">1:23</span>
+      </a>
       <Eleven />
     </section>
   );
