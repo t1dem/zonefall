@@ -11,14 +11,14 @@ const SPEED = 28; // px per second
 /**
  * Top sites at or past the limit drift past on their own; a card opens that site's check. The list is
  * built ahead (scripts/reel.mjs), so the row is there on the first frame. The row is drawn twice side by
- * side and moves by one copy's width, so the loop has no seam. It stops under the pointer, and with
+ * side and moves by one copy's width, so the loop has no seam. It stops while the pointer is over it, and with
  * reduced motion it stands still and scrolls by hand instead.
  */
 export function Reel() {
   const cards = (copy: number) => sites.map((s) => <Card key={`${copy}-${s.seed}`} site={s} copy={copy} />);
   return (
-    <div className="group overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:overflow-x-auto">
-      <div style={{ animationDuration: `${(sites.length * CARD) / SPEED}s` }} className="reel flex w-max group-hover:[animation-play-state:paused]">
+    <div className="reel-row overflow-hidden py-1 [mask-image:linear-gradient(to_right,transparent,black_10%,black_90%,transparent)] motion-reduce:overflow-x-auto">
+      <div style={{ animationDuration: `${(sites.length * CARD) / SPEED}s` }} className="reel flex w-max">
         <div className="flex" aria-label="Top sites at or past the limit">
           {cards(0)}
         </div>
@@ -69,14 +69,14 @@ function Card({ site: s, copy }: { site: Site; copy: number }) {
 function Pips({ lookups, seen }: { lookups: number; seen: boolean }) {
   return (
     <span aria-hidden className={`mt-3 flex items-center gap-[3px] ${toneOf(lookups)}`}>
-      {Array.from({ length: Math.max(lookups, LIMIT) }, (_, i) => (
-        <span key={i} className="contents">
-          {i === LIMIT && <span className="mx-px h-3.5 w-0.5 shrink-0 rounded-full bg-ink" />}
-          <span className={`h-1.5 min-w-0 flex-1 overflow-hidden rounded-full bg-sunk ${i >= LIMIT ? 'opacity-50' : ''}`}>
-            {i < lookups && <span style={{ animationDelay: `${i * 35}ms` }} className={`block h-full origin-left rounded-full bg-current ${seen ? 'pip' : 'scale-x-0'}`} />}
-          </span>
-        </span>
-      ))}
+      {Array.from({ length: Math.max(lookups, LIMIT) }, (_, i) => [
+        i === LIMIT && <span key="limit" className="mx-px h-3.5 w-0.5 shrink-0 rounded-full bg-ink" />,
+        i < lookups ? (
+          <span key={i} style={{ animationDelay: `${i * 35}ms` }} className={`h-1.5 min-w-0 flex-1 origin-left rounded-full bg-current ${i >= LIMIT ? 'opacity-50' : ''} ${seen ? 'pip' : 'scale-x-0'}`} />
+        ) : (
+          <span key={i} className="h-1.5 min-w-0 flex-1 rounded-full bg-sunk" />
+        ),
+      ])}
     </span>
   );
 }

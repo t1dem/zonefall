@@ -4,10 +4,11 @@
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 
 const rows = (q) => JSON.parse(readFileSync(new URL(`../../tests/golden/${q}.json`, import.meta.url), 'utf8')).rows;
-// Every top site past 10, each followed by one at 9 or 10 (both by rank), so the row alternates the two.
-const past = rows('over_limit');
+// The 30 best-ranked sites past 10, each followed by one at 9 or 10, so the row alternates the two. At the
+// row's pace that is a five-minute loop; more cards would only add page weight nobody scrolls to.
+const SITES = 30;
 const near = rows('on_edge');
-const sites = past.flatMap((site, i) => (near[i] ? [site, near[i]] : [site]));
+const sites = rows('over_limit').slice(0, SITES).flatMap((site, i) => [site, near[i]]);
 
 for (const site of sites) {
   const file = new URL(`../public/favicons/${site.seed}.png`, import.meta.url);

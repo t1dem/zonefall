@@ -180,6 +180,9 @@ body {
 .reel {
   animation: reel linear infinite;
 }
+.reel-row:hover .reel {
+  animation-play-state: paused;
+}
 @media (prefers-reduced-motion: reduce) {
   .reel {
     animation: none;
